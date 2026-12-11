@@ -2,8 +2,10 @@ import { SchemaCache } from "../schema/cache";
 import { assessExtraction, SchemaDiscovery, type SchemaTester } from "../schema/discovery";
 import type { SchemaValidator } from "../schema/validator";
 import type { ResortDataSource } from "../climate/openMeteo";
-import { HolidayAnalyser, type RetryResult } from "../analysis/analyser";
+import { HolidayAnalyser, type AnalyserOptions, type RetryResult } from "../analysis/analyser";
 import type { LlmProvider } from "../llm/provider";
+import type { AltitudeEstimator } from "../score/elevation";
+import type { ResortFactsProvider } from "../shared/resortFacts";
 import type { DebugSink } from "../debug";
 import { englishTranslator } from "../i18n/english";
 import type { Translator } from "../i18n/translator";
@@ -28,6 +30,10 @@ export interface ServiceDeps {
   readonly createLlm: (settings: Settings) => LlmProvider;
   readonly progress: (text: string) => void;
   readonly debug: DebugSink;
+  /** Curated resort altitudes; omitted = none known. */
+  readonly facts?: ResortFactsProvider;
+  /** Fallback altitude guesses for resorts the facts don't know; omitted = no extra LLM call. */
+  readonly createAltitudeEstimator?: (llm: LlmProvider) => AltitudeEstimator;
   /** The translator for the user's current language; read on every run so a changed setting applies at once. */
   readonly translate?: () => Promise<Translator>;
   /** The traveller's switched-on priorities and note, read on every run. */
@@ -49,7 +55,8 @@ export class AnalysisService {
     if (!config) throw new Error(tr.t("errNoConfig"));
     progress(tr.t("statusRetrying"));
     const profile = (await this.deps.profile?.()) ?? EMPTY_PROFILE;
-    return new HolidayAnalyser(this.deps.createLlm(config), this.deps.climate, progress, tr, profile).retry(report, indexes);
+    const llm = this.deps.createLlm(config);
+    return new HolidayAnalyser(llm, this.deps.climate, progress, tr, profile, this.analyserOptions(llm)).retry(report, indexes);
   }
 
   async analyse(tabId: number, month: number | null, forceRelearn: boolean): Promise<AnalysisReport> {
@@ -91,6 +98,17 @@ export class AnalysisService {
     debug.record("final-extraction", { listings: result.listings, diagnostics: result.diagnostics });
     progress(tr.t("progFound", result.listings.length));
     const profile = (await this.deps.profile?.()) ?? EMPTY_PROFILE;
-    return new HolidayAnalyser(llm, this.deps.climate, progress, tr, profile).analyse(result.listings, month);
+    const report = await new HolidayAnalyser(llm, this.deps.climate, progress, tr, profile, this.analyserOptions(llm))
+      .analyse(result.listings, month);
+    debug.record("snow-scores", report.verdicts.map((v) => ({ index: v.index, snow: v.snow ?? null })));
+    return report;
+  }
+
+  /** The optional scoring collaborators, only when they were supplied. */
+  private analyserOptions(llm: LlmProvider): AnalyserOptions {
+    return {
+      ...(this.deps.facts ? { facts: this.deps.facts } : {}),
+      ...(this.deps.createAltitudeEstimator ? { altitudes: this.deps.createAltitudeEstimator(llm) } : {}),
+    };
   }
 }

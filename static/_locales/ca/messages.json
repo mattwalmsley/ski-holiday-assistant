@@ -689,6 +689,30 @@
       }
     }
   },
+  "noteAltitudeEstimated": {
+    "message": "L'altitud de «$ARG1$» és una estimació de la IA (sense verificar): pren-te la puntuació de neu amb prudència.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteAltitudeTown": {
+    "message": "L'altitud de «$ARG1$» és la del poble, no la de la cota més alta (sense verificar): la puntuació de neu pot ser massa baixa.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteAltitudeEstimateFailed": {
+    "message": "No s'ha pogut estimar l'altitud de les estacions ($ARG1$); les puntuacions fan servir l'altitud dels pobles.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
   "noticesTitle": {
     "message": "Avisos"
   },

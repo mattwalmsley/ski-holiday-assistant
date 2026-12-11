@@ -7,6 +7,8 @@ import { SchemaCache } from "../schema/cache";
 import { ChromeKeyValueStore } from "../schema/chromeStore";
 import { SchemaValidator } from "../schema/validator";
 import { translatorFromPreferences } from "../i18n/chromeLoader";
+import { bundledResortFacts } from "../resorts/bundled";
+import { LlmAltitudeEstimator } from "../score/elevation";
 import { createChromeSettings } from "../settings/chrome";
 import { AnalysisService, NoListingsError } from "./service";
 import { ChromeTabGateway } from "./tabGateway";
@@ -30,6 +32,8 @@ const service = new AnalysisService({
   cache: new SchemaCache(new ChromeKeyValueStore(), validator),
   gateway: new ChromeTabGateway(translate),
   climate: new OpenMeteoClient(fetcher),
+  facts: bundledResortFacts(),
+  createAltitudeEstimator: (llm) => new LlmAltitudeEstimator(llm),
   validator,
   debug,
   createLlm: (settings) => createProvider(settings, fetcher),

@@ -689,6 +689,30 @@
       }
     }
   },
+  "noteAltitudeEstimated": {
+    "message": "L'altitudine di «$ARG1$» è una stima dell'IA (non verificata): considera il punteggio neve con cautela.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteAltitudeTown": {
+    "message": "L'altitudine di «$ARG1$» è quella del paese, non della stazione più alta (non verificata): il punteggio neve potrebbe essere troppo basso.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteAltitudeEstimateFailed": {
+    "message": "Impossibile stimare l'altitudine delle località ($ARG1$); i punteggi usano l'altitudine dei paesi.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
   "noticesTitle": {
     "message": "Avvisi"
   },

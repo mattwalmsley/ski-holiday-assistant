@@ -689,6 +689,30 @@
       }
     }
   },
+  "noteAltitudeEstimated": {
+    "message": "Die Höhe für „$ARG1$“ ist eine KI-Schätzung (nicht geprüft); den Schneewert daher mit Vorsicht lesen.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteAltitudeTown": {
+    "message": "Die Höhe für „$ARG1$“ ist die des Ortes, nicht der Bergstation (nicht geprüft); der Schneewert ist womöglich zu niedrig.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteAltitudeEstimateFailed": {
+    "message": "Die Höhe der Skigebiete konnte nicht geschätzt werden ($ARG1$); die Werte nutzen stattdessen die Ortshöhe.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
   "noticesTitle": {
     "message": "Hinweise"
   },
