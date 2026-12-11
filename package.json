@@ -1,0 +1,20 @@
+{
+  "name": "ski-holiday-assistant",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "test": "vitest run",
+    "build": "node build.mjs",
+    "check": "npm run typecheck && npm run test && npm run build"
+  },
+  "devDependencies": {
+    "@types/chrome": "^0.0.300",
+    "@types/node": "^26.6.12",
+    "esbuild": "*",
+    "jsdom": "*",
+    "typescript": "*",
+    "vitest": "*"
+  }
+}

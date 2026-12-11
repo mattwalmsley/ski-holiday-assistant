@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Ski Holiday Assistant – Settings</title>
+  <style>
+    body { font: 14px/1.5 system-ui, sans-serif; max-width: 520px; margin: 32px auto; padding: 0 16px; color: #1d2733; }
+    label { display: block; margin-top: 14px; font-weight: 600; }
+    input, select { width: 100%; padding: 7px; margin-top: 4px; box-sizing: border-box; }
+    button { margin-top: 18px; padding: 8px 14px; }
+    .hint { color: #6b7785; font-size: 12px; font-weight: 400; }
+  </style>
+</head>
+<body>
+  <h1>Ski Holiday Assistant</h1>
+  <label>AI provider
+    <select id="provider">
+      <option value="anthropic">Claude (Anthropic)</option>
+      <option value="openai">ChatGPT (OpenAI)</option>
+      <option value="gemini">Gemini (Google)</option>
+      <option value="deepseek">DeepSeek</option>
+      <option value="custom">Custom (OpenAI-compatible, e.g. Ollama / OpenRouter)</option>
+    </select>
+  </label>
+  <label>API key
+    <input id="apiKey" type="password" autocomplete="off" />
+    <span class="hint">Stored only on this device (chrome.storage.local) and sent only to the provider you choose.</span>
+  </label>
+  <label>Model <span class="hint">(leave blank for default)</span>
+    <input id="model" type="text" />
+  </label>
+  <div id="baseUrlRow" hidden>
+    <label>Base URL
+      <input id="baseUrl" type="url" placeholder="http://localhost:11434/v1" />
+    </label>
+  </div>
+  <button id="save">Save</button> <span id="status"></span>
+  <p class="hint">Page content from booking sites is sent to your chosen provider when you click "Analyse". Nothing is sent automatically.</p>
+  <script src="options.js"></script>
+</body>
+</html>

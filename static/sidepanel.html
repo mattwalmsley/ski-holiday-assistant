@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <title>Ski Holiday Assistant</title>
+  <style>
+    body { font: 13px/1.45 system-ui, sans-serif; margin: 0; padding: 12px; color: #1d2733; }
+    h1 { font-size: 15px; margin: 0 0 8px; }
+    .bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
+    button { padding: 6px 10px; border: 1px solid #c4ccd6; background: #fff; border-radius: 6px; cursor: pointer; }
+    button.primary { background: #1a6fd6; color: #fff; border-color: #1a6fd6; }
+    button:disabled { opacity: .5; cursor: default; }
+    .status { color: #51606f; min-height: 1.4em; }
+    .status.error { color: #b3261e; }
+    .summary { background: #eef4fc; padding: 8px; border-radius: 6px; }
+    .note { color: #6b7785; font-size: 12px; margin: 4px 0; }
+    .card { border: 1px solid #dde3ea; border-radius: 8px; padding: 10px; margin: 10px 0; }
+    .card-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
+    .card h3 { font-size: 14px; margin: 0; }
+    .meta { color: #51606f; margin: 2px 0 6px; }
+    .badge { font-weight: 600; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
+    .badge.shigh { background: #d8f3e0; color: #17622f; }
+    .badge.smid { background: #fff0cc; color: #7a5600; }
+    .badge.slow { background: #fbdcd8; color: #8c1d13; }
+    .conf, .value { color: #51606f; margin: 2px 0; }
+    .flags { margin: 4px 0; padding-left: 18px; color: #8c1d13; }
+    table { border-collapse: collapse; margin-top: 6px; width: 100%; }
+    th, td { border-bottom: 1px solid #e5eaf0; padding: 2px 6px; text-align: right; }
+    th:first-child, td:first-child { text-align: left; }
+    footer { color: #6b7785; font-size: 11px; margin-top: 12px; }
+  </style>
+</head>
+<body>
+  <h1>❄ Ski Holiday Assistant</h1>
+  <div class="bar">
+    <label>Month
+      <select id="month">
+        <option value="auto">Auto-detect</option>
+        <option value="12">Dec</option><option value="1">Jan</option><option value="2">Feb</option>
+        <option value="3">Mar</option><option value="4">Apr</option>
+      </select>
+    </label>
+    <button id="analyse" class="primary">Analyse this page</button>
+    <button id="relearn" title="Forget the learned layout for this site and ask the AI again">Re-learn site</button>
+    <button id="open-options">Settings</button>
+    <button id="download-debug" title="Save a JSON report of the last run for debugging">Debug report</button>
+    <button id="copy-debug" title="Copy the same report to the clipboard">Copy</button>
+  </div>
+  <div id="status" class="status"></div>
+  <div id="results"></div>
+  <footer>Snow figures are historical reanalysis estimates, not a forecast. AI output can be wrong – check the resort's own snow reports.</footer>
+  <script src="sidepanel.js"></script>
+</body>
+</html>
