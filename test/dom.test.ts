@@ -111,11 +111,21 @@ describe("listing photos", () => {
 
   it("finds lazy-loaded, srcset and relative images, skipping data URIs and non-https", () => {
     expect(findImageUrl(card('<img src="data:image/gif;base64,AAAA" data-src="https://cdn.test/a.jpg">'))).toBe("https://cdn.test/a.jpg");
-    expect(findImageUrl(card('<img srcset="https://cdn.test/b.jpg 1x, https://cdn.test/b2.jpg 2x">'))).toBe("https://cdn.test/b.jpg");
+    expect(findImageUrl(card('<img srcset="https://cdn.test/b.jpg 1x, https://cdn.test/b2.jpg 2x">'))).toBe("https://cdn.test/b2.jpg");
     expect(findImageUrl(card('<picture><source srcset="https://cdn.test/c.webp 400w"><img></picture>'))).toBe("https://cdn.test/c.webp");
     expect(findImageUrl(card('<img src="http://insecure.test/d.jpg">'))).toBeNull();
     expect(findImageUrl(card('<img src="data:image/gif;base64,AAAA">'))).toBeNull();
     expect(findImageUrl(card("<p>no image</p>"))).toBeNull();
+  });
+
+  it("skips lazy-load placeholders and takes the widest source (Sunweb-style double <img>)", () => {
+    const html = `<img class="_4zOhMq_lazyImagePlaceholder _4zOhMq_lazyImage" src="https://cdn.test/blur-20.jpg">
+      <img class="_4zOhMq_image _4zOhMq_imageLoaded" src="https://cdn.test/photo-320.jpg"
+           srcset="https://cdn.test/photo-320.jpg 320w, https://cdn.test/photo-1280.jpg 1280w, https://cdn.test/photo-640.jpg 640w">`;
+    expect(findImageUrl(card(html))).toBe("https://cdn.test/photo-1280.jpg");
+    expect(findImageUrl(card('<img src="https://cdn.test/tiny.jpg" data-src="https://cdn.test/real.jpg">'))).toBe("https://cdn.test/real.jpg"); // lazy-load libraries keep the real URL in data-src
+    expect(findImageUrl(card('<img class="lazy-placeholder" src="https://cdn.test/blur.jpg" data-src="https://cdn.test/real.jpg">'))).toBe("https://cdn.test/real.jpg");
+    expect(findImageUrl(card('<img srcset="https://cdn.test/a.jpg 1x, https://cdn.test/a2.jpg 2x">'))).toBe("https://cdn.test/a2.jpg");
   });
 
   it("attaches the photo to extracted listings but keeps it out of the AI prompt fields", () => {

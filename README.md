@@ -35,4 +35,4 @@ Source map: `src/llm` provider adapters · `src/dom` reducer + card finder · `s
 
 ## Third-party assets
 - Icons: Material Design icons (Apache-2.0), paths bundled in `src/ui/icons.ts`.
-- Map: Leaflet (BSD-2-Clause); country outlines from Natural Earth (public domain) via `world-atlas` (ISC) and `topojson-client` (ISC), shipped as `countries-50m.json`. Map tiles are opt-in (Settings) and come from your own provider.
+- Map: Leaflet (BSD-2-Clause); country outlines from Natural Earth (public domain) via `world-atlas` (ISC) and `topojson-client` (ISC), shipped as `countries-50m.json`; cities and airports from Natural Earth too (`assets/places.json`, built by `scripts/build-places.py`). Map tiles are opt-in (Settings) and come from your own provider.

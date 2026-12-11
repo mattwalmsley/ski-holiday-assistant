@@ -1,6 +1,7 @@
 import type { FeatureCollection } from "geojson";
 import * as L from "leaflet";
 import type { MapPin } from "./pins";
+import { visiblePlaces, type Place, type PlacesSource } from "./places";
 
 /** What the side panel needs from a map; Leaflet is one implementation. */
 export interface MapView {
@@ -19,6 +20,8 @@ export interface MapOptions {
   /** Optional https tile template from the user's own provider; "" = offline outlines only. */
   readonly tileUrl: string;
   readonly outlines: OutlineSource;
+  /** Cities and airports labelled over the outlines; optional. */
+  readonly places?: PlacesSource;
   /** Called (at most once) when tiles repeatedly fail to load. */
   readonly onTileProblem?: (message: string) => void;
 }
@@ -40,6 +43,8 @@ export const TILE_PROBLEM =
 export class LeafletMapView implements MapView {
   private readonly map: L.Map;
   private readonly layer: L.LayerGroup;
+  private readonly placesLayer: L.LayerGroup;
+  private places: readonly Place[] = [];
   private handler: (pin: MapPin) => void = () => undefined;
 
   constructor(container: HTMLElement, options: MapOptions) {
@@ -53,7 +58,40 @@ export class LeafletMapView implements MapView {
         L.geoJSON(data, { style: () => ({ className: "country", weight: 1 }), interactive: false }).addTo(this.map).bringToBack();
       })
       .catch(() => undefined); // pins still work without outlines
+    this.placesLayer = L.layerGroup().addTo(this.map);
     this.layer = L.layerGroup().addTo(this.map);
+    if (options.places) {
+      void options.places
+        .load()
+        .then((places) => {
+          this.places = places;
+          this.map.on("moveend zoomend", () => this.drawPlaces());
+          this.drawPlaces();
+        })
+        .catch(() => undefined); // labels are a nicety
+    }
+  }
+
+  private drawPlaces(): void {
+    this.placesLayer.clearLayers();
+    const b = this.map.getBounds();
+    const shown = visiblePlaces(
+      this.places,
+      this.map.getZoom(),
+      { south: b.getSouth(), north: b.getNorth(), west: b.getWest(), east: b.getEast() },
+      (lat, lon) => this.map.latLngToContainerPoint([lat, lon]),
+    );
+    for (const place of shown) {
+      const label = document.createElement("span");
+      label.className = `place place-${place.kind}`;
+      label.textContent = place.kind === "airport" ? `✈ ${place.label}` : place.label; // text only
+      if (place.title) label.title = place.title;
+      L.marker([place.latitude, place.longitude], {
+        icon: L.divIcon({ html: label, className: "place-icon", iconSize: [0, 0] }),
+        interactive: false,
+        keyboard: false,
+      }).addTo(this.placesLayer);
+    }
   }
 
   private addTiles(url: string, onProblem?: (message: string) => void): void {

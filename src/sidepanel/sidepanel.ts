@@ -6,6 +6,7 @@ import type { PanelRequest, PanelResponse, ProgressMessage } from "../messages";
 import { CATEGORIES, DEFAULT_WEIGHTS, overallRating, ratingsFor, type Weights } from "../compare/ratings";
 import { LeafletMapView, type MapView } from "../map/mapView";
 import { ExtensionOutlines } from "../map/outlines";
+import { ExtensionPlaces } from "../map/places";
 import { cardId, dealId, dealKey, pinsFromDeals, pinsFromReport, type MapPin } from "../map/pins";
 import { DealsStore, dealsFromReport, topDeals } from "../deals/deals";
 import { createChromeSettings, sessionArea } from "../settings/chrome";
@@ -226,7 +227,7 @@ function thumb(url: string | undefined): HTMLImageElement | null {
   img.loading = "lazy";
   img.decoding = "async";
   img.referrerPolicy = "no-referrer";
-  img.width = img.height = 72;
+  img.width = img.height = 80;
   img.addEventListener("error", () => img.remove());
   img.src = url;
   return img;
@@ -416,6 +417,7 @@ function updateMap(): void {
       mapView = new LeafletMapView(mapEl, {
         tileUrl: p.tileUrl,
         outlines: new ExtensionOutlines(chrome.runtime.getURL("countries-50m.json"), (url) => fetch(url)),
+        places: new ExtensionPlaces(chrome.runtime.getURL("places.json"), (url) => fetch(url)),
         onTileProblem: (message) => { mapNote.textContent = message; mapNote.hidden = false; },
       });
       mapView.onSelect(focusTarget);

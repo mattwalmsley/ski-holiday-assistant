@@ -88,32 +88,64 @@ export class SchemaExtractor {
   }
 }
 
-const IMAGE_ATTRS: readonly string[] = ["src", "data-src", "data-lazy-src", "data-original"];
+const PLAIN_SRC_ATTRS: readonly string[] = ["data-src", "data-lazy-src", "data-original", "src"];
+/** Class/attribute hints that an <img> is a blurred or tiny stand-in shown until the real photo loads. */
+const PLACEHOLDER = /placeholder|blur|skeleton|lazyload-?pre|spacer|loading|1x1|pixel/i;
+const MAX_URL = 2000;
 
-/** First usable photo URL inside a card, handling lazy-loaded and srcset images. https only. */
-export function findImageUrl(card: Element): string | null {
-  const base = card.ownerDocument.baseURI;
-  const candidates: string[] = [];
-  for (const img of Array.from(card.querySelectorAll("img"))) {
-    for (const attr of IMAGE_ATTRS) candidates.push(img.getAttribute(attr) ?? "");
-    candidates.push(firstSrcset(img.getAttribute("srcset") ?? img.getAttribute("data-srcset") ?? ""));
-  }
-  for (const source of Array.from(card.querySelectorAll("picture source"))) {
-    candidates.push(firstSrcset(source.getAttribute("srcset") ?? ""));
-  }
-  for (const raw of candidates) {
-    const value = raw.trim();
-    if (value === "" || value.startsWith("data:")) continue;
-    try {
-      const url = new URL(value, base);
-      if (url.protocol === "https:" && url.href.length <= 2000) return url.href;
-    } catch {
-      // not a URL; try the next candidate
-    }
-  }
-  return null;
+interface Candidate {
+  readonly url: string;
+  /** Best guess at the image's pixel width; 0 when unknown. */
+  readonly width: number;
+  readonly placeholder: boolean;
 }
 
-function firstSrcset(srcset: string): string {
-  return srcset.split(",")[0]?.trim().split(/\s+/)[0] ?? "";
+/**
+ * The best photo URL inside a card, https only. Prefers real photos over lazy-load placeholders and
+ * the widest source available (srcset descriptors, then the width the browser actually loaded).
+ */
+export function findImageUrl(card: Element): string | null {
+  const base = card.ownerDocument.baseURI;
+  const candidates: Candidate[] = [];
+  for (const img of Array.from(card.querySelectorAll("img"))) {
+    const placeholder = PLACEHOLDER.test(img.className) || PLACEHOLDER.test(img.getAttribute("src") ?? "");
+    const loaded = (img as HTMLImageElement).naturalWidth || 0;
+    const sets = [img.getAttribute("srcset"), img.getAttribute("data-srcset")];
+    for (const set of sets) if (set) candidates.push(...fromSrcset(set, base, placeholder));
+    const current = (img as HTMLImageElement).currentSrc;
+    if (current) pushUrl(candidates, current, base, loaded, placeholder);
+    for (const attr of PLAIN_SRC_ATTRS) pushUrl(candidates, img.getAttribute(attr) ?? "", base, loaded, placeholder);
+  }
+  for (const source of Array.from(card.querySelectorAll("picture source"))) {
+    candidates.push(...fromSrcset(source.getAttribute("srcset") ?? "", base, false));
+  }
+  // Real photos first, then the widest; stable order (page order) otherwise.
+  const best = candidates
+    .map((c, order) => ({ c, order }))
+    .sort((a, b) => Number(a.c.placeholder) - Number(b.c.placeholder) || b.c.width - a.c.width || a.order - b.order)[0];
+  return best?.c.url ?? null;
+}
+
+function pushUrl(out: Candidate[], raw: string, base: string, width: number, placeholder: boolean): void {
+  const value = raw.trim();
+  if (value === "" || value.startsWith("data:")) return;
+  try {
+    const url = new URL(value, base);
+    if (url.protocol === "https:" && url.href.length <= MAX_URL) out.push({ url: url.href, width, placeholder });
+  } catch {
+    // not a URL
+  }
+}
+
+/** "a.jpg 400w, b.jpg 800w" (or 1x/2x) -> candidates carrying their declared width. */
+function fromSrcset(srcset: string, base: string, placeholder: boolean): Candidate[] {
+  const out: Candidate[] = [];
+  for (const part of srcset.split(/,\s+|,(?=\S+\s+\d)/)) {
+    const [url, descriptor] = part.trim().split(/\s+/);
+    if (!url) continue;
+    const n = Number.parseFloat(descriptor ?? "");
+    const width = Number.isFinite(n) ? (descriptor?.endsWith("x") ? n * 400 : n) : 0;
+    pushUrl(out, url, base, width, placeholder);
+  }
+  return out;
 }
