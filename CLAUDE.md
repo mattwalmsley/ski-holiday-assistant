@@ -30,7 +30,9 @@ on the extension card; removing the extension wipes its local settings (includin
 | `src/llm/` | Provider adapters behind `LlmProvider` (OpenAI-compatible, Gemini, Anthropic, DeepSeek) with retry/backoff; `models/` lists models per provider. |
 | `src/shared/resortFacts.ts`, `src/resorts/` | Stable `ResortFactsProvider` contract; curated `resorts.json` (ski-area altitude range, village altitude, coordinates) and the tolerant-matching `CuratedResortFactsProvider` (unknown resort -> `undefined`). |
 | `src/analysis/`, `src/climate/`, `src/compare/` | Analyser, Open-Meteo client, ratings and value scoring. |
+| `src/snow/` | Optional SnowSure source (REST, cached, retried, off by default) and `CompositeSnowSource`, which keeps Open-Meteo as the base. See `docs/snow-score.md#sources`. |
 | `src/auto/`, `src/deals/`, `src/map/` | Opt-in auto-analyse, session top deals, offline resort map. |
+| `src/score/` | Deterministic, explainable snow score (`snowScore.ts`) and altitude resolution / AI altitude estimates (`elevation.ts`); design in `docs/snow-score.md`. |
 | `src/sidepanel/`, `src/options/`, `src/ui/`, `src/settings/`, `src/theme.ts` | UI, settings storage, theming. |
 | `src/debug.ts` | Run log persisted to `chrome.storage.local` under `debug:lastRun`. |
 | `static/` | Manifest, HTML, CSS, icons; copied into `dist/` by `build.mjs`. |
@@ -83,3 +85,18 @@ alters the built extension. Docs-only changes don't need a bump.
 `static/manifest.json` has a fixed public `key` so the unpacked extension keeps a stable ID across reloads.
 It is a public key and safe to commit. Never commit a `.pem` private key. Chrome Web Store builds must drop the
 `key` field (see `docs/chrome-store.md`).
+
+## Reliability (Phase 0 + 3)
+- Real-HTML fixtures: `test/fixtures/{sunweb,igluski,crystalski}-real.html` are verbatim card HTML from users' debug
+  reports (already reduced by DomReducer). `test/realPages.test.ts` runs CardFinder -> sample -> extract on each.
+  `sunweb-like.html` / `igluski-like.html` are hand-made and only for older unit tests.
+- `src/context/searchContext.ts` reads dates, nights, party and paging from the results URL (Sunweb:
+  `DepartureDate[]`, `Duration[]` in days, `Participants[i][]` birthdates, `limit`/`offset`). Birthdates are dropped
+  after counting. The URL month beats card text; a month picked in the panel beats both.
+- `src/schema/priceTerms.ts` types each listing's price (per person/total, party, flights, lift pass, board, nights).
+- Safety in `AnalysisService`: `PageGuard` deny-list (checkout/account URLs) + visible password/card fields;
+  `MeteredLlm`/`UsageMeter` cap AI requests per browser session (default 60) and feed the panel meter; runs are
+  dropped if the tab moved; automatic re-learn at most once per page load (`loadId` from the content script).
+- `CardWatcher` (content script) reports lazy-loaded cards; the panel only offers "Analyse again". "Analyse next
+  page" follows the URL's paging, one page per click. Nothing crawls by itself.
+- Debug reports redact key-shaped strings (`clipLongStrings` in `src/debug.ts`).

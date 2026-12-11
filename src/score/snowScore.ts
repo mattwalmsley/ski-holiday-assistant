@@ -1,11 +1,20 @@
 import type {
-  ClimateYear, ElevationInfo, SnowAssessment, SnowScoreBreakdown, SnowScoreComponent,
+  ClimateYear, ElevationInfo, ElevationSource, SnowAssessment, SnowInputSource, SnowScoreBreakdown, SnowScoreComponent,
 } from "../types";
+
+/** SnowSure's monthly climatology for the travel month; replaces the Open-Meteo snowfall mean when present. */
+export interface SnowfallNorm {
+  readonly monthlySnowfallCm: number | null;
+  readonly monthlySeasons: number | null;
+}
 
 /** Everything the deterministic score depends on. Same input, same output: no clock, no I/O. */
 export interface SnowScoreInput {
   readonly elevation: ElevationInfo;
+  /** Open-Meteo history for the travel month. */
   readonly years: readonly ClimateYear[];
+  /** Optional SnowSure snowfall norm (see docs/snow-score.md, "Sources"). */
+  readonly snowSure?: SnowfallNorm | null;
 }
 
 export interface ScoreCalculator {
@@ -55,8 +64,11 @@ function mean(values: readonly number[]): number | null {
 }
 
 const sourceNote = (e: ElevationInfo): string =>
-  e.referenceSource === "resort-facts" ? "verified" : e.referenceSource === "llm-estimate" ? "AI estimate, unverified"
-    : e.referenceSource === "geocoder" ? "town altitude, top unknown" : "unknown";
+  e.referenceSource === "resort-facts" ? "verified" : e.referenceSource === "snowsure" ? "SnowSure, unverified"
+    : e.referenceSource === "llm-estimate" ? "AI estimate, unverified"
+      : e.referenceSource === "geocoder" ? "town altitude, top unknown" : "unknown";
+
+const altitudeSource = (s: ElevationSource): SnowInputSource => (s === "unknown" ? "none" : s);
 
 /**
  * Deterministic snow-reliability score. Each component maps one measured input onto 0..1;
@@ -71,7 +83,7 @@ export class DeterministicSnowScoreCalculator implements ScoreCalculator {
     const coverage = available.reduce((a, s) => a + s.weight, 0);
 
     const components: SnowScoreComponent[] = this.specs.map((spec) => {
-      const { value, detail } = raw[spec.id];
+      const { value, detail, source } = raw[spec.id];
       const normalised = value === null ? null : normalise(value, spec.ramp);
       const points = normalised === null || coverage === 0 ? 0 : (9 * spec.weight * normalised) / coverage;
       return {
@@ -79,6 +91,7 @@ export class DeterministicSnowScoreCalculator implements ScoreCalculator {
         value: value === null ? null : round1(value),
         normalised: normalised === null ? null : round3(normalised),
         points: round1(points),
+        source: value === null ? "none" : source,
       };
     });
 
@@ -97,11 +110,13 @@ export class DeterministicSnowScoreCalculator implements ScoreCalculator {
     };
   }
 
-  private measure(input: SnowScoreInput): Record<ComponentId, { value: number | null; detail: string }> {
+  private measure(input: SnowScoreInput): Record<ComponentId, { value: number | null; detail: string; source: SnowInputSource }> {
     const { elevation, years } = input;
     const withDays = years.filter((y) => y.days > 0);
     const coldShare = mean(withDays.map((y) => (100 * y.daysBelowFreezing) / y.days));
-    const snowfall = mean(years.map((y) => y.snowfallCm));
+    const openMeteoSnowfall = mean(years.map((y) => y.snowfallCm));
+    const norm = input.snowSure?.monthlySnowfallCm ?? null;
+    const seasons = input.snowSure?.monthlySeasons ?? null;
     const coverYears = withDays.filter((y): y is ClimateYear & { daysWithSnowDepth: number } => y.daysWithSnowDepth !== null);
     const coverShare = mean(coverYears.map((y) => (100 * y.daysWithSnowDepth) / y.days));
     const flYears = years.map((y) => y.meanFreezingLevelM).filter((v): v is number => v !== null);
@@ -112,24 +127,35 @@ export class DeterministicSnowScoreCalculator implements ScoreCalculator {
 
     return {
       altitude: {
+        source: altitudeSource(elevation.referenceSource),
         value: elevation.referenceM,
         detail: elevation.referenceM === null ? "Altitude unknown"
           : `Top station ${Math.round(elevation.referenceM)} m (${sourceNote(elevation)})`,
       },
       coldDays: {
+        source: "open-meteo",
         value: coldShare,
         detail: coldShare === null ? "No temperature data" : `${Math.round(coldShare)}% of days below 0 °C at the top, over ${yrs}`,
       },
-      snowfall: {
-        value: snowfall,
-        detail: snowfall === null ? "No snowfall data" : `${Math.round(snowfall)} cm of snowfall in the month on average, over ${yrs}`,
-      },
+      snowfall: norm !== null
+        ? {
+          source: "snowsure",
+          value: norm,
+          detail: `${Math.round(norm)} cm of snowfall in the month on average${seasons !== null ? `, over ${seasons} seasons` : ""} (SnowSure)`,
+        }
+        : {
+          source: "open-meteo",
+          value: openMeteoSnowfall,
+          detail: openMeteoSnowfall === null ? "No snowfall data" : `${Math.round(openMeteoSnowfall)} cm of snowfall in the month on average, over ${yrs} (Open-Meteo)`,
+        },
       snowCover: {
+        source: "open-meteo",
         value: coverShare,
         detail: coverShare === null ? "No snow-depth data"
           : `${Math.round(coverShare)}% of days with at least ${SNOW_DEPTH_THRESHOLD_M * 100} cm modelled snow depth`,
       },
       freezingLevel: {
+        source: "open-meteo",
         value: margin,
         detail: margin === null || freezingLevel === null
           ? "Freezing level or resort base unknown"

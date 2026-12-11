@@ -938,6 +938,169 @@
       }
     }
   },
+  "errSensitivePage": {
+    "message": "This looks like a booking, payment or account page, so nothing from it is sent to the AI. Go back to the search results and try there."
+  },
+  "errLearnFailed": {
+    "message": "$ARG1$ Open Troubleshooting and download the report to see what was tried.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errRelearnOnce": {
+    "message": "The layout was already learned once on this page load, so no more AI requests are spent on it automatically. $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errLearnAgainHint": {
+    "message": "Reload the page and try again, or press Re-learn site."
+  },
+  "errUsageLimit": {
+    "message": "This browser session has used its $ARG1$ AI requests, so nothing more is sent. Press Reset next to the usage line to carry on.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteMonthFromSearch": {
+    "message": "Travel month taken from your search (departing $ARG1$).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "usageMeter": {
+    "message": "AI requests this session: $ARG1$ of $ARG2$ (about $ARG3$ tokens)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      }
+    }
+  },
+  "usageReset": {
+    "message": "Reset"
+  },
+  "cardsAppeared": {
+    "message": "$ARG1$ more listings have loaded on the page since the analysis.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnAnalyseLoaded": {
+    "message": "Analyse again"
+  },
+  "btnNextPage": {
+    "message": "Analyse next page"
+  },
+  "noteAltitudeSnowSure": {
+    "message": "Altitude for \"$ARG1$\" comes from SnowSure (not in the checked resort list).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteSnowSureUnknown": {
+    "message": "SnowSure doesn't list \"$ARG1$\", so only Open-Meteo was used for it.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteSnowSureDown": {
+    "message": "SnowSure couldn't be reached, so Open-Meteo alone was used for: $ARG1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "sectionSnowData": {
+    "message": "Snow data"
+  },
+  "snowDataHint": {
+    "message": "Snow history always comes from Open-Meteo (free ERA5 weather reanalysis)."
+  },
+  "labelSnowSure": {
+    "message": "Also use SnowSure (snowsure.ai) for snowfall averages, altitudes and today's snow report"
+  },
+  "snowSureHint": {
+    "message": "Off by default. When on, the extension asks SnowSure for its resort list and then for each resort on the page you analyse, by SnowSure's own resort id. Nothing else is sent: no listings, prices, page content or API keys. As with any web request, SnowSure sees your IP address. Chrome asks you to allow access to www.snowsure.ai. SnowSure's terms allow personal, non-commercial use with credit, which the panel shows."
+  },
+  "snowSurePermDenied": {
+    "message": "SnowSure stays off: access to www.snowsure.ai was not allowed."
+  },
+  "snowBreakdown": {
+    "message": "Snow score inputs and sources"
+  },
+  "snowBaseLine": {
+    "message": "Base score $ARG1$/10, AI adjustment $ARG2$, final $ARG3$/10 ($ARG4$).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      },
+      "arg4": {
+        "content": "$4"
+      }
+    }
+  },
+  "srcOpenMeteo": {
+    "message": "Open-Meteo"
+  },
+  "srcSnowSure": {
+    "message": "SnowSure"
+  },
+  "srcResortFacts": {
+    "message": "checked resort list"
+  },
+  "srcLlmEstimate": {
+    "message": "AI estimate"
+  },
+  "srcGeocoder": {
+    "message": "place search"
+  },
+  "srcNone": {
+    "message": "no data"
+  },
+  "snowSureCredit": {
+    "message": "Data by SnowSure.com"
+  },
+  "snowSureNow": {
+    "message": "SnowSure today: base $ARG1$, last 7 days $ARG2$, next 14 days $ARG3$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      }
+    }
+  },
   "checkKey": {
     "message": "Check key"
   },

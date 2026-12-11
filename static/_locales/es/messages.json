@@ -938,6 +938,169 @@
       }
     }
   },
+  "errSensitivePage": {
+    "message": "Parece una página de reserva, pago o cuenta, así que no se envía nada de ella a la IA. Vuelve a los resultados de búsqueda e inténtalo allí."
+  },
+  "errLearnFailed": {
+    "message": "$ARG1$ Abre Solución de problemas y descarga el informe para ver qué se intentó.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errRelearnOnce": {
+    "message": "El diseño ya se aprendió una vez en esta carga de página, así que no se gastan más solicitudes de IA automáticamente. $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errLearnAgainHint": {
+    "message": "Recarga la página e inténtalo de nuevo, o pulsa Reaprender sitio."
+  },
+  "errUsageLimit": {
+    "message": "Esta sesión del navegador ha usado sus $ARG1$ solicitudes de IA, así que no se envía nada más. Pulsa Restablecer junto a la línea de uso para continuar.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteMonthFromSearch": {
+    "message": "Mes del viaje tomado de tu búsqueda (salida el $ARG1$).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "usageMeter": {
+    "message": "Solicitudes de IA en esta sesión: $ARG1$ de $ARG2$ (unos $ARG3$ tokens)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      }
+    }
+  },
+  "usageReset": {
+    "message": "Restablecer"
+  },
+  "cardsAppeared": {
+    "message": "Se han cargado $ARG1$ anuncios más en la página desde el análisis.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnAnalyseLoaded": {
+    "message": "Analizar de nuevo"
+  },
+  "btnNextPage": {
+    "message": "Analizar la página siguiente"
+  },
+  "noteAltitudeSnowSure": {
+    "message": "La altitud de «$ARG1$» viene de SnowSure (no está en la lista verificada de estaciones).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteSnowSureUnknown": {
+    "message": "SnowSure no incluye «$ARG1$», así que solo se usó Open-Meteo.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteSnowSureDown": {
+    "message": "No se pudo contactar con SnowSure, así que solo se usó Open-Meteo para: $ARG1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "sectionSnowData": {
+    "message": "Datos de nieve"
+  },
+  "snowDataHint": {
+    "message": "El historial de nieve siempre procede de Open-Meteo (reanálisis meteorológico ERA5 gratuito)."
+  },
+  "labelSnowSure": {
+    "message": "Usar también SnowSure (snowsure.ai) para promedios de nevadas, altitudes y el parte de nieve de hoy"
+  },
+  "snowSureHint": {
+    "message": "Desactivado por defecto. Si se activa, la extensión pide a SnowSure su lista de estaciones y luego cada estación de la página que analizas, por el identificador propio de SnowSure. No se envía nada más: ni anuncios, ni precios, ni contenido de la página, ni claves de API. Como en cualquier petición web, SnowSure ve tu dirección IP. Chrome te pide permiso para acceder a www.snowsure.ai. Las condiciones de SnowSure permiten un uso personal y no comercial citando la fuente, que el panel muestra."
+  },
+  "snowSurePermDenied": {
+    "message": "SnowSure sigue desactivado: no se permitió el acceso a www.snowsure.ai."
+  },
+  "snowBreakdown": {
+    "message": "Datos y fuentes de la nota de nieve"
+  },
+  "snowBaseLine": {
+    "message": "Nota base $ARG1$/10, ajuste de la IA $ARG2$, nota final $ARG3$/10 ($ARG4$).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      },
+      "arg4": {
+        "content": "$4"
+      }
+    }
+  },
+  "srcOpenMeteo": {
+    "message": "Open-Meteo"
+  },
+  "srcSnowSure": {
+    "message": "SnowSure"
+  },
+  "srcResortFacts": {
+    "message": "lista verificada de estaciones"
+  },
+  "srcLlmEstimate": {
+    "message": "estimación de la IA"
+  },
+  "srcGeocoder": {
+    "message": "búsqueda de lugar"
+  },
+  "srcNone": {
+    "message": "sin datos"
+  },
+  "snowSureCredit": {
+    "message": "Data by SnowSure.com"
+  },
+  "snowSureNow": {
+    "message": "SnowSure hoy: base $ARG1$, últimos 7 días $ARG2$, próximos 14 días $ARG3$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      }
+    }
+  },
   "checkKey": {
     "message": "Comprobar clave"
   },
