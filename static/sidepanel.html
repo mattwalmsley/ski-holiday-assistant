@@ -8,7 +8,7 @@
   <link rel="stylesheet" href="theme.css" />
   <link rel="stylesheet" href="leaflet.css" />
   <style>
-    .app { padding: 14px; }
+    .app { padding: 12px 14px; max-width: 44rem; }
     header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
     h1.lockup { margin: 0; line-height: 0; min-width: 0; }
     h1.lockup img { height: 28px; width: auto; max-width: 100%; }
@@ -21,12 +21,11 @@
     }
     .header-actions { display: flex; gap: 6px; flex: none; }
     .controls { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px; box-shadow: var(--shadow); }
-    /* Two equal-width buttons that never outgrow the panel, whatever the label length. */
-    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .btn { min-width: 0; min-height: 36px; padding: 5px 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; font-size: 13px; line-height: 1.15; text-align: center; }
-    .btn .btn-label { min-width: 0; overflow-wrap: anywhere; }
-    .btn [data-icon], .btn .ico { flex: none; }
-    .btn.busy [data-icon] { display: none; }
+    /* Two text-only buttons of one fixed width: they never stretch with the panel, and only
+       shrink (equally, wrapping their text) when the panel is too narrow for both. */
+    .actions { display: flex; gap: 8px; }
+    .btn { flex: 0 1 9.5rem; min-width: 0; height: 36px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; font-size: 13px; line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
+    @media (max-width: 360px) { .btn { height: auto; min-height: 36px; padding: 4px 8px; } }
     .btn .spinner { margin: 0; flex: none; }
     .options-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 8px; }
     .month { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12.5px; min-width: 0; }
@@ -138,8 +137,8 @@
     </header>
     <section class="controls" data-i18n-attr="aria-label:analysePage" aria-label="Analyse this page">
       <div class="actions">
-        <button id="analyse" class="primary btn" type="button" data-i18n-attr="title:analysePage" title="Analyse this page"><span data-icon="analyse" data-size="18"></span><span class="btn-label" data-i18n="btnAnalyse">Analyse page</span></button>
-        <button id="relearn" class="btn" type="button" data-i18n-attr="title:relearnTitle" title="Re-learn this site's layout: forget it and ask the AI again"><span data-icon="relearn" data-size="18"></span><span class="btn-label" data-i18n="btnRelearn">Re-learn site</span></button>
+        <button id="analyse" class="primary btn" type="button" data-i18n-attr="title:analysePage" title="Analyse this page"><span class="btn-label" data-i18n="btnAnalyse">Analyse page</span></button>
+        <button id="relearn" class="btn" type="button" data-i18n-attr="title:relearnTitle" title="Re-learn this site's layout: forget it and ask the AI again"><span class="btn-label" data-i18n="btnRelearn">Re-learn site</span></button>
       </div>
       <div class="options-row">
         <label class="month"><span data-i18n="travelMonth">Travel month</span>

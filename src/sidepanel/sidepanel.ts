@@ -425,6 +425,7 @@ async function mountPriorities(current: Weights, note: string): Promise<void> {
 
 async function initTheme(): Promise<void> {
   await initLanguage();
+  void renderDeals(); // the first render ran before the language was loaded
   const loaded = await preferences.load();
   weights = loaded.weights;
   await mountPriorities(loaded.weights, loaded.note);
