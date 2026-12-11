@@ -1165,5 +1165,75 @@
   },
   "keyWrongShape": {
     "message": "No parece una clave de este proveedor, así que no se ha enviado. Comprueba que has elegido el proveedor correcto."
+  },
+  "cmpButton": {
+    "message": "Comparar"
+  },
+  "cmpHint": {
+    "message": "Marca de 2 a 4 ofertas fijadas para compararlas. Copiar y Exportar usan las marcadas, o todas si no hay ninguna."
+  },
+  "cmpPrice": {
+    "message": "Precio"
+  },
+  "cmpDates": {
+    "message": "Fechas"
+  },
+  "cmpBoard": {
+    "message": "Régimen"
+  },
+  "cmpVillageAlt": {
+    "message": "Altitud del pueblo"
+  },
+  "cmpTopAlt": {
+    "message": "Altitud máx. de remontes"
+  },
+  "cmpVertical": {
+    "message": "Desnivel"
+  },
+  "cmpGlacier": {
+    "message": "Esquí en glaciar"
+  },
+  "cmpBest": {
+    "message": "Mejor"
+  },
+  "cmpClose": {
+    "message": "Cerrar"
+  },
+  "cmpDiffNote": {
+    "message": "Las filas sombreadas difieren entre ofertas. Los precios solo se ordenan si todos están en la misma moneda."
+  },
+  "cmpPickMore": {
+    "message": "Marca al menos 2 y como máximo 4 ofertas para comparar."
+  },
+  "cmpSelect": {
+    "message": "Seleccionar $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "copySummary": {
+    "message": "Copiar resumen"
+  },
+  "copiedSummary": {
+    "message": "Copiado"
+  },
+  "exportCsv": {
+    "message": "Exportar CSV"
+  },
+  "exportSummaryTitle": {
+    "message": "Ofertas de esquí que estoy considerando"
+  },
+  "exportCaveat": {
+    "message": "Guardado el $ARG1$: el precio puede haber cambiado",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "exportCaveatShort": {
+    "message": "Precio guardado: puede haber cambiado"
   }
 }

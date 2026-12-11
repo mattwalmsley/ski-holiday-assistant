@@ -1165,5 +1165,75 @@
   },
   "keyWrongShape": {
     "message": "Das sieht nicht nach einem Schlüssel dieses Anbieters aus, deshalb wurde er nicht gesendet. Prüfe, ob der richtige Anbieter gewählt ist."
+  },
+  "cmpButton": {
+    "message": "Vergleichen"
+  },
+  "cmpHint": {
+    "message": "Hake 2–4 angeheftete Angebote zum Vergleichen an. Kopieren und Exportieren nutzen die angehakten, oder alle, wenn keines angehakt ist."
+  },
+  "cmpPrice": {
+    "message": "Preis"
+  },
+  "cmpDates": {
+    "message": "Termine"
+  },
+  "cmpBoard": {
+    "message": "Verpflegung"
+  },
+  "cmpVillageAlt": {
+    "message": "Höhe des Orts"
+  },
+  "cmpTopAlt": {
+    "message": "Höchste Liftstation"
+  },
+  "cmpVertical": {
+    "message": "Höhenunterschied"
+  },
+  "cmpGlacier": {
+    "message": "Gletscherskifahren"
+  },
+  "cmpBest": {
+    "message": "Beste"
+  },
+  "cmpClose": {
+    "message": "Schließen"
+  },
+  "cmpDiffNote": {
+    "message": "Schattierte Zeilen unterscheiden sich zwischen den Angeboten. Preise werden nur gereiht, wenn alle in derselben Währung sind."
+  },
+  "cmpPickMore": {
+    "message": "Hake mindestens 2 und höchstens 4 Angebote zum Vergleichen an."
+  },
+  "cmpSelect": {
+    "message": "$ARG1$ auswählen",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "copySummary": {
+    "message": "Zusammenfassung kopieren"
+  },
+  "copiedSummary": {
+    "message": "Kopiert"
+  },
+  "exportCsv": {
+    "message": "Als CSV exportieren"
+  },
+  "exportSummaryTitle": {
+    "message": "Skiangebote, die ich in Betracht ziehe"
+  },
+  "exportCaveat": {
+    "message": "Gespeichert am $ARG1$ – Preis kann sich geändert haben",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "exportCaveatShort": {
+    "message": "Gespeicherter Preis – kann sich seitdem geändert haben"
   }
 }

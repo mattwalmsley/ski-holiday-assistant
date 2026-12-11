@@ -23,6 +23,9 @@ import { ExtensionPlaces } from "../map/places";
 import { cardId, dealId, dealKey, pinnedElementId, pinsFromDeals, pinsFromPinned, pinsFromReport, type MapPin } from "../map/pins";
 import { DealsStore, dealsFromReport, topDeals } from "../deals/deals";
 import { createChromeSettings, localArea, sessionArea } from "../settings/chrome";
+import { buildComparison, MAX_COMPARE, MIN_COMPARE } from "../pinned/compare";
+import { pinsCsv, summaryText } from "../pinned/export";
+import { bundledResortFacts } from "../resorts/bundled";
 import { MAX_PINNED, PinnedStore, pinFromDeal, pinFromListing, type PinnedDeal } from "../pinned/pinned";
 import { applyTheme, nextTheme, themeButtonLabel } from "../theme";
 import type { AnalysisReport, ListingVerdict, ReportNotice, ResortClimate } from "../types";
@@ -597,8 +600,12 @@ async function togglePin(deal: PinnedDeal): Promise<void> {
   await renderPinned();
 }
 
+/** Ids of the pinned deals ticked for comparing, copying or exporting. */
+const selectedPins = new Set<string>();
+
 async function renderPinned(): Promise<void> {
   pinnedDeals = await pinnedStore.all();
+  for (const id of [...selectedPins]) if (!pinnedDeals.some((p) => p.id === id)) selectedPins.delete(id);
   const box = $<HTMLDetailsElement>("pinned-box");
   const list = $("pinned-list");
   $("pinned-count").textContent = `${pinnedDeals.length}/${MAX_PINNED}`;
@@ -611,6 +618,14 @@ async function renderPinned(): Promise<void> {
   for (const p of pinnedDeals) {
     const li = el("li");
     li.id = pinnedElementId(p.id);
+    const pick = el("input", "pin-pick");
+    pick.type = "checkbox";
+    pick.checked = selectedPins.has(p.id);
+    pick.setAttribute("aria-label", t("cmpSelect", p.name));
+    pick.addEventListener("change", () => {
+      if (pick.checked) selectedPins.add(p.id);
+      else selectedPins.delete(p.id);
+    });
     const main = el("div", "pin-main");
     const photo = thumb(p.imageUrl);
     if (photo) main.append(photo);
@@ -637,7 +652,7 @@ async function renderPinned(): Promise<void> {
     info.append(el("div", "saved", t("pinnedSaved", format.date(p.pinnedAt))));
     main.append(info);
     const unpin = pinButton(p);
-    li.append(main, unpin);
+    li.append(pick, main, unpin);
     list.append(li);
   }
   pinnedPins = pinsFromPinned(pinnedDeals);
@@ -766,3 +781,83 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
 chrome.tabs.onRemoved.addListener((tabId) => auto.tabClosed(tabId));
 
 hydrateIcons(document);
+
+/** The ticked pinned deals, or every pinned deal when none are ticked. */
+const exportScope = (): PinnedDeal[] => (selectedPins.size > 0 ? pinnedDeals.filter((p) => selectedPins.has(p.id)) : pinnedDeals);
+
+function compareMessage(text: string): void {
+  const msg = $("compare-msg");
+  msg.textContent = text;
+  msg.hidden = text === "";
+}
+
+$("pinned-compare").addEventListener("click", () => {
+  const chosen = pinnedDeals.filter((p) => selectedPins.has(p.id));
+  const view = $("compare-view");
+  if (chosen.length < MIN_COMPARE || chosen.length > MAX_COMPARE) {
+    view.hidden = true;
+    compareMessage(t("cmpPickMore"));
+    return;
+  }
+  compareMessage("");
+  renderComparison(chosen);
+});
+
+function renderComparison(chosen: readonly PinnedDeal[]): void {
+  const view = $("compare-view");
+  view.replaceChildren();
+  const table = el("table");
+  const head = el("tr");
+  head.append(el("th"));
+  for (const p of chosen) {
+    const th = el("th");
+    th.scope = "col";
+    th.textContent = p.name;
+    head.append(th);
+  }
+  const thead = el("thead");
+  thead.append(head);
+  const body = el("tbody");
+  for (const row of buildComparison(chosen, bundledResortFacts())) {
+    const tr = el("tr", row.differs ? "diff" : undefined);
+    const label = el("th", undefined, t(row.labelKey));
+    label.scope = "row";
+    tr.append(label);
+    row.cells.forEach((cell, i) => {
+      const td = el("td", row.best.has(i) ? "best" : undefined);
+      if (cell.stars !== undefined) {
+        const wrap = el("div", "cell-stars");
+        wrap.append(mountains.render(cell.stars, t(row.labelKey)), el("span", "stars-num", `${format.number(cell.stars)}/5`));
+        td.append(wrap);
+      } else {
+        td.append(document.createTextNode(cell.text));
+      }
+      if (row.best.has(i)) td.append(el("span", "best-mark", t("cmpBest")));
+      tr.append(td);
+    });
+    body.append(tr);
+  }
+  table.append(thead, body);
+  const close = el("button", "sm", t("cmpClose"));
+  close.type = "button";
+  close.addEventListener("click", () => { view.hidden = true; });
+  view.append(table, el("p", "hint", t("cmpDiffNote")), close);
+  view.hidden = false;
+}
+
+$("pinned-copy").addEventListener("click", () => {
+  const scope = exportScope();
+  if (scope.length === 0) return;
+  void navigator.clipboard.writeText(summaryText(scope, tr, (iso) => format.date(iso))).then(() => compareMessage(t("copiedSummary")));
+});
+
+$("pinned-csv").addEventListener("click", () => {
+  const scope = exportScope();
+  if (scope.length === 0) return;
+  const url = URL.createObjectURL(new Blob([pinsCsv(scope, tr)], { type: "text/csv;charset=utf-8" }));
+  const a = el("a");
+  a.href = url;
+  a.download = "ski-pinned-deals.csv";
+  a.click();
+  URL.revokeObjectURL(url);
+});

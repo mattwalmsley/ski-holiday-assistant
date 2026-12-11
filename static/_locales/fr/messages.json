@@ -1165,5 +1165,75 @@
   },
   "keyWrongShape": {
     "message": "Cela ne ressemble pas à une clé de ce fournisseur : elle n'a donc pas été envoyée. Vérifiez le fournisseur choisi."
+  },
+  "cmpButton": {
+    "message": "Comparer"
+  },
+  "cmpHint": {
+    "message": "Cochez 2 à 4 offres épinglées pour les comparer. Copier et Exporter utilisent les offres cochées, ou toutes si aucune n'est cochée."
+  },
+  "cmpPrice": {
+    "message": "Prix"
+  },
+  "cmpDates": {
+    "message": "Dates"
+  },
+  "cmpBoard": {
+    "message": "Formule"
+  },
+  "cmpVillageAlt": {
+    "message": "Altitude du village"
+  },
+  "cmpTopAlt": {
+    "message": "Altitude max. des remontées"
+  },
+  "cmpVertical": {
+    "message": "Dénivelé"
+  },
+  "cmpGlacier": {
+    "message": "Ski sur glacier"
+  },
+  "cmpBest": {
+    "message": "Meilleur"
+  },
+  "cmpClose": {
+    "message": "Fermer"
+  },
+  "cmpDiffNote": {
+    "message": "Les lignes grisées diffèrent selon les offres. Les prix ne sont classés que s'ils sont tous dans la même devise."
+  },
+  "cmpPickMore": {
+    "message": "Cochez au moins 2 et au plus 4 offres à comparer."
+  },
+  "cmpSelect": {
+    "message": "Sélectionner $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "copySummary": {
+    "message": "Copier le résumé"
+  },
+  "copiedSummary": {
+    "message": "Copié"
+  },
+  "exportCsv": {
+    "message": "Exporter en CSV"
+  },
+  "exportSummaryTitle": {
+    "message": "Offres de ski que j'envisage"
+  },
+  "exportCaveat": {
+    "message": "Enregistré le $ARG1$ – le prix a pu changer",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "exportCaveatShort": {
+    "message": "Prix enregistré – a pu changer depuis"
   }
 }

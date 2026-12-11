@@ -23,6 +23,8 @@ export interface PinnedDeal {
   readonly priceText: string | null;
   readonly price: number | null;
   readonly currency: string | null;
+  /** Board basis as the listing showed it ("Half Board"), when known. */
+  readonly board?: string;
   /** 1-5 stars per category at the time, for the categories that had data. */
   readonly ratings: Readonly<Record<string, number>>;
   /** Weighted overall (1-5) at the time of pinning, or null. */
@@ -35,6 +37,12 @@ export interface PinnedDeal {
   readonly locationUnverified?: boolean;
   /** ISO timestamp. */
   readonly pinnedAt: string;
+}
+
+/** "4/5" style score for text exports: the weighted overall when saved, otherwise the snow score on the same 1-5 scale. */
+export function overallLabel(p: PinnedDeal, snowWord = "snow"): string | null {
+  if (p.overall !== null) return `${Math.round(p.overall * 10) / 10}/5`;
+  return p.snowScore !== null ? `${Math.round(p.snowScore / 2 * 10) / 10}/5 ${snowWord}` : null;
 }
 
 export const pinnedId = (site: string, name: string, dates: string | null, priceText: string | null): string =>
@@ -57,6 +65,7 @@ export function pinFromListing(report: AnalysisReport, index: number, pageUrl: s
     id: pinnedId(site, listing.name, listing.dates, listing.priceText),
     site, pageUrl, name: listing.name, location: listing.location, dates: listing.dates,
     priceText: listing.priceText, price: listing.price, currency: listing.currency,
+    ...(listing.board ? { board: listing.board } : {}),
     ratings: Object.fromEntries(Object.entries(ratings).filter((e): e is [string, number] => typeof e[1] === "number")),
     overall: overallRating(ratings, weights),
     snowScore: verdict?.snowScore ?? null,
@@ -131,7 +140,9 @@ function parsePinned(item: unknown): PinnedDeal | null {
   }
   const latitude = asNumber(r["latitude"]), longitude = asNumber(r["longitude"]);
   const image = asString(r["imageUrl"]);
+  const board = asString(r["board"]);
   return {
+    ...(board ? { board } : {}),
     id, site, pageUrl, name, pinnedAt, ratings,
     location: asString(r["location"]), dates: asString(r["dates"]), priceText: asString(r["priceText"]),
     price: asNumber(r["price"]), currency: asString(r["currency"]),

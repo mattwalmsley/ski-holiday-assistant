@@ -43,7 +43,7 @@ Legend: ✅ done · 🟡 partly · ⬜ not started. This replaces the earlier sc
 - One rating scale everywhere.
 - **Done when:** switching discipline/ability visibly changes slope-access reasoning and ranking, and a stated profile can't contradict the selectors without a prompt.
 
-## Phase 2 – Compare and share
+## Phase 2 – Compare and share  ✅ built in 0.5.0 (needs real-browser check)
 - Compare view for pinned deals: 2–4 side by side; rows = ratings, price, dates, board, resort facts; differences highlighted; best-in-row marked.
 - Share: "Copy summary" for a group chat (plain text with name, dates, price, score, link) and CSV export of pins. Optional PDF later.
 - Pins stay local-only and are never sent to the AI.

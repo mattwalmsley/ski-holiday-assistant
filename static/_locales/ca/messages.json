@@ -1165,5 +1165,75 @@
   },
   "keyWrongShape": {
     "message": "No sembla una clau d'aquest proveïdor, així que no s'ha enviat. Comprova que has triat el proveïdor correcte."
+  },
+  "cmpButton": {
+    "message": "Compara"
+  },
+  "cmpHint": {
+    "message": "Marca de 2 a 4 ofertes fixades per comparar-les. Copia i Exporta fan servir les marcades, o totes si no n'hi ha cap."
+  },
+  "cmpPrice": {
+    "message": "Preu"
+  },
+  "cmpDates": {
+    "message": "Dates"
+  },
+  "cmpBoard": {
+    "message": "Règim"
+  },
+  "cmpVillageAlt": {
+    "message": "Altitud del poble"
+  },
+  "cmpTopAlt": {
+    "message": "Altitud màx. de remuntadors"
+  },
+  "cmpVertical": {
+    "message": "Desnivell"
+  },
+  "cmpGlacier": {
+    "message": "Esquí en glacera"
+  },
+  "cmpBest": {
+    "message": "Millor"
+  },
+  "cmpClose": {
+    "message": "Tanca"
+  },
+  "cmpDiffNote": {
+    "message": "Les files ombrejades difereixen entre ofertes. Els preus només s'ordenen si tots són a la mateixa moneda."
+  },
+  "cmpPickMore": {
+    "message": "Marca almenys 2 i com a màxim 4 ofertes per comparar."
+  },
+  "cmpSelect": {
+    "message": "Selecciona $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "copySummary": {
+    "message": "Copia el resum"
+  },
+  "copiedSummary": {
+    "message": "Copiat"
+  },
+  "exportCsv": {
+    "message": "Exporta CSV"
+  },
+  "exportSummaryTitle": {
+    "message": "Ofertes d'esquí que estic considerant"
+  },
+  "exportCaveat": {
+    "message": "Desada el $ARG1$ – el preu pot haver canviat",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "exportCaveatShort": {
+    "message": "Preu desat – pot haver canviat"
   }
 }

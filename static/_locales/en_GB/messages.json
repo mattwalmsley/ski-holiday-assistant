@@ -1165,5 +1165,75 @@
   },
   "keyWrongShape": {
     "message": "This doesn't look like a key for this provider, so it wasn't sent. Check you picked the right provider."
+  },
+  "cmpButton": {
+    "message": "Compare"
+  },
+  "cmpHint": {
+    "message": "Tick 2–4 pinned deals to compare them. Copy and Export use the ticked deals, or all of them if none are ticked."
+  },
+  "cmpPrice": {
+    "message": "Price"
+  },
+  "cmpDates": {
+    "message": "Dates"
+  },
+  "cmpBoard": {
+    "message": "Board"
+  },
+  "cmpVillageAlt": {
+    "message": "Village altitude"
+  },
+  "cmpTopAlt": {
+    "message": "Top lift altitude"
+  },
+  "cmpVertical": {
+    "message": "Vertical drop"
+  },
+  "cmpGlacier": {
+    "message": "Glacier skiing"
+  },
+  "cmpBest": {
+    "message": "Best"
+  },
+  "cmpClose": {
+    "message": "Close"
+  },
+  "cmpDiffNote": {
+    "message": "Shaded rows differ between the deals. Prices are only ranked when all are in the same currency."
+  },
+  "cmpPickMore": {
+    "message": "Tick at least 2 and at most 4 deals to compare."
+  },
+  "cmpSelect": {
+    "message": "Select $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "copySummary": {
+    "message": "Copy summary"
+  },
+  "copiedSummary": {
+    "message": "Copied"
+  },
+  "exportCsv": {
+    "message": "Export CSV"
+  },
+  "exportSummaryTitle": {
+    "message": "Ski deals I'm considering"
+  },
+  "exportCaveat": {
+    "message": "Saved $ARG1$ – price may have changed",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "exportCaveatShort": {
+    "message": "Saved price – may have changed since"
   }
 }
