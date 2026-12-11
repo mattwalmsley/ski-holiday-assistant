@@ -1100,5 +1100,70 @@
         "content": "$3"
       }
     }
+  },
+  "checkKey": {
+    "message": "Comprobar clave"
+  },
+  "showKey": {
+    "message": "Mostrar clave"
+  },
+  "hideKey": {
+    "message": "Ocultar clave"
+  },
+  "keyChecking": {
+    "message": "Comprobando la clave con el proveedor…"
+  },
+  "keyOk": {
+    "message": "Clave aceptada. $ARG1$ modelos disponibles.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyInvalid": {
+    "message": "El proveedor ha rechazado esta clave. Comprueba que la has copiado entera y sin espacios."
+  },
+  "keyForbidden": {
+    "message": "La clave se ha reconocido, pero no tiene permiso para usar modelos. Revisa sus permisos o que la API esté activada."
+  },
+  "keyQuota": {
+    "message": "La clave funciona, pero no queda crédito o se ha alcanzado el límite de peticiones. Revisa la facturación o inténtalo dentro de un minuto."
+  },
+  "keyNetwork": {
+    "message": "No se ha podido contactar con el proveedor. Comprueba la conexión e inténtalo de nuevo."
+  },
+  "keyServer": {
+    "message": "El proveedor ha tenido un problema ($ARG1$). Inténtalo de nuevo en breve.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyNeedsBaseUrl": {
+    "message": "Introduce la URL base para comprobar esta clave."
+  },
+  "keyWrongProvider": {
+    "message": "Parece una clave de $ARG1$, así que no se ha enviado. Elige ese proveedor o pega la clave de este.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyOther": {
+    "message": "No se ha podido comprobar la clave. Aun así puedes guardarla."
+  },
+  "keyOtherStatus": {
+    "message": "No se ha podido comprobar la clave (error $ARG1$). Aun así puedes guardarla.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyWrongShape": {
+    "message": "No parece una clave de este proveedor, así que no se ha enviado. Comprueba que has elegido el proveedor correcto."
   }
 }

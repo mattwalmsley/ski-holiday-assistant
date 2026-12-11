@@ -32,8 +32,17 @@ export class ModelCatalog {
     private readonly ttlMs: number = DAY_MS,
   ) {}
 
+  /** Stores a list fetched elsewhere (e.g. by a key check), so the dropdown needn't ask again. Never stores the key. */
+  async remember(config: ListerConfig, models: readonly ModelInfo[]): Promise<void> {
+    if (models.length > 0) await this.cache.set(this.cacheKey(config), { at: this.now(), models });
+  }
+
+  private cacheKey(config: ListerConfig): string {
+    return `models:${config.provider}:${config.baseUrl ?? ""}`;
+  }
+
   async get(config: ListerConfig, forceRefresh = false): Promise<ModelChoices> {
-    const cacheKey = `models:${config.provider}:${config.baseUrl ?? ""}`;
+    const cacheKey = this.cacheKey(config);
     if (!forceRefresh) {
       const cached = this.readCache(await this.cache.get(cacheKey));
       if (cached) return { models: cached, source: "cache" };

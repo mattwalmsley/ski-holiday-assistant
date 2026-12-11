@@ -31,6 +31,24 @@
     .note-field label { display: block; font-weight: 600; }
     .note-field textarea { width: 100%; margin-top: 4px; resize: vertical; font: inherit; }
     .actions { margin-top: 18px; display: flex; gap: 10px; align-items: center; }
+    .row input { flex: 1; margin-top: 4px; min-width: 0; }
+    .key-status { display: flex; gap: 6px; align-items: flex-start; margin-top: 6px; font-size: 13px; }
+    .key-status svg { flex: none; margin-top: 2px; }
+    .key-status[data-key-state="ok"] svg { color: var(--rate-high); }
+    .key-status[data-key-state="bad"] svg { color: var(--rate-low); }
+    .key-status[data-key-state="checking"] { color: var(--muted); }
+    .key-status[data-key-state="checking"] svg { animation: key-spin 1s linear infinite; }
+    #apiKey[data-key-state="ok"] { border-color: var(--rate-high); }
+    #apiKey[data-key-state="bad"] { border-color: var(--rate-low); }
+    #apiKey.key-flash[data-key-state="ok"] { animation: key-flash-ok 0.9s ease-out; }
+    #apiKey.key-flash[data-key-state="bad"] { animation: key-flash-bad 0.9s ease-out; }
+    @keyframes key-flash-ok { from { box-shadow: 0 0 0 4px var(--rate-high); } to { box-shadow: 0 0 0 0 transparent; } }
+    @keyframes key-flash-bad { from { box-shadow: 0 0 0 4px var(--rate-low); } to { box-shadow: 0 0 0 0 transparent; } }
+    @keyframes key-spin { to { transform: rotate(-360deg); } }
+    @media (prefers-reduced-motion: reduce) {
+      #apiKey.key-flash[data-key-state] { animation: none; }
+      .key-status[data-key-state="checking"] svg { animation: none; }
+    }
   </style>
 </head>
 <body>
@@ -47,8 +65,13 @@
         <option value="custom" data-i18n="providerCustom">Custom (OpenAI-compatible, e.g. Ollama / OpenRouter)</option>
       </select>
       <label for="apiKey" data-i18n="labelApiKey">API key</label>
-      <input id="apiKey" type="password" autocomplete="off" />
-      <span class="hint" data-i18n="apiKeyHint">Kept on this device and sent only to the provider you choose.</span>
+      <div class="row">
+        <input id="apiKey" type="password" autocomplete="off" spellcheck="false" aria-describedby="keyStatus apiKeyHint" />
+        <button id="toggleKey" type="button" class="icon" aria-pressed="false" data-i18n-attr="aria-label:showKey;title:showKey" aria-label="Show key" title="Show key"><span data-icon="visibility"></span></button>
+        <button id="checkKey" type="button" data-i18n="checkKey">Check key</button>
+      </div>
+      <div id="keyStatus" class="key-status" role="status" aria-live="polite" hidden></div>
+      <span id="apiKeyHint" class="hint" data-i18n="apiKeyHint">Kept on this device and sent only to the provider you choose.</span>
       <label for="modelSelect" data-i18n="labelModel">Model</label>
       <div class="row">
         <select id="modelSelect" aria-describedby="modelHint"></select>

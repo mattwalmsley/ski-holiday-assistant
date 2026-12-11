@@ -1100,5 +1100,70 @@
         "content": "$3"
       }
     }
+  },
+  "checkKey": {
+    "message": "Check key"
+  },
+  "showKey": {
+    "message": "Show key"
+  },
+  "hideKey": {
+    "message": "Hide key"
+  },
+  "keyChecking": {
+    "message": "Checking the key with the provider…"
+  },
+  "keyOk": {
+    "message": "Key accepted. $ARG1$ models available.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyInvalid": {
+    "message": "The provider rejected this key. Check it was copied in full, with no spaces."
+  },
+  "keyForbidden": {
+    "message": "The key was recognised but isn't allowed to use models. Check its permissions, or that the API is enabled for it."
+  },
+  "keyQuota": {
+    "message": "The key works, but it's out of credit or rate-limited. Check billing, or try again in a minute."
+  },
+  "keyNetwork": {
+    "message": "Couldn't reach the provider. Check your connection, then try again."
+  },
+  "keyServer": {
+    "message": "The provider had a problem ($ARG1$). Try again shortly.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyNeedsBaseUrl": {
+    "message": "Enter the base URL to check this key."
+  },
+  "keyWrongProvider": {
+    "message": "This looks like a $ARG1$ key, so it wasn't sent. Pick that provider, or paste the key for this one.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyOther": {
+    "message": "The key couldn't be checked. You can still save it."
+  },
+  "keyOtherStatus": {
+    "message": "The key couldn't be checked (error $ARG1$). You can still save it.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyWrongShape": {
+    "message": "This doesn't look like a key for this provider, so it wasn't sent. Check you picked the right provider."
   }
 }
