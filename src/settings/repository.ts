@@ -1,7 +1,7 @@
 import type { ProviderId, Settings } from "../types";
 import { asRecord, asString } from "../util";
 
-/** What one provider remembers: its own key, model choice and (custom only) base URL. */
+/** What one provider remembers: its own key, model choice and base URL (kept for the custom provider only; dropped for others when read or saved). */
 export interface ProviderEntry {
   readonly apiKey: string;
   readonly model: string;
@@ -63,7 +63,7 @@ export function parseBook(value: unknown): ProviderBook | null {
   const entries: Partial<Record<ProviderId, ProviderEntry>> = {};
   for (const id of PROVIDERS) {
     const entry = parseEntry(providers[id]);
-    if (entry) entries[id] = entry;
+    if (entry) entries[id] = id === "custom" || !entry.baseUrl ? entry : { apiKey: entry.apiKey, model: entry.model };
   }
   return { active, entries };
 }

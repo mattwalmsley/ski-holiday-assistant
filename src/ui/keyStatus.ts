@@ -14,7 +14,7 @@ const PROVIDER_NAMES: Readonly<Record<ProviderId, string>> = {
   custom: "OpenAI-compatible",
 };
 
-/** The message for a rejected key. Keys are written out in full so the i18n test can find them. */
+/** The message for a rejected key. Each i18n message id is a literal string so the i18n test can find it. */
 export function problemText(t: Translate, problem: KeyProblem, status?: number, looksLike?: ProviderId): string {
   switch (problem) {
     case "invalid":
