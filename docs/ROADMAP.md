@@ -6,7 +6,7 @@ Rules for every phase: `npm run check` is green; anything fixed against a real p
 
 Priority order: 0 → 1 → 2 → 3 → 4 → 5 → 6 → 7 → 8.
 
-## Status (read from the code, 11 Dec 2026, v0.2.17; Phase 1 added in v0.3.0)
+## Status (read from the code, 11 Dec 2026, v0.2.17; Phase 1 added in v0.4.0)
 
 Legend: ✅ done · 🟡 partly · ⬜ not started. This replaces the earlier screenshot-based status.
 
@@ -33,7 +33,7 @@ Legend: ✅ done · 🟡 partly · ⬜ not started. This replaces the earlier sc
 - Keep the debug-report button; confirm it contains no API keys. ✅ (button exists)
 - **Done when:** real-HTML fixture tests pass in `npm run check`. 🟡 (needs the real HTML)
 
-## Phase 1 – Personal fit (skill, discipline, presets) ✅ built in 0.3.0 (needs real-browser check)
+## Phase 1 – Personal fit (skill, discipline, presets) ✅ built in 0.4.0 (needs real-browser check)
 - Discipline (ski / snowboard / both) and ability (beginner / intermediate / advanced) as first-class inputs, stored locally, passed to the analyser and used in slope-access scoring.
 - Presets ("Intermediate snowboarder", "Family with young kids", "Après-focused group", "Beginner couple") that set the selectors in one click.
 - Optional: "Suggest settings from my note" – the LLM maps the free-text box onto the selectors; the user confirms before applying.
