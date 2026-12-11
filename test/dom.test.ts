@@ -137,3 +137,21 @@ describe("listing photos", () => {
     expect(result.listings[0]?.extras).toEqual({});
   });
 });
+
+describe("DomReducer keeps the price when a bloated card is clipped", () => {
+  it("appends the price area after the truncation marker", () => {
+    const bloat = "<p>flight details and gallery markup</p>".repeat(400);
+    const doc = parse(
+      `<section data-test-id="hotel-card"><h3>Hotel</h3>${bloat}<div class="price"><span>£</span><span data-test-id="price-amount">1080</span><span>pp</span></div></section>`,
+    );
+    const out = new DomReducer({ maxChars: 2000, maxTextPerNode: 120, maxAttrChars: 80 }).reduce(doc.body.firstElementChild as Element);
+    expect(out.length).toBeLessThanOrEqual(2100);
+    expect(out).toContain("…[truncated]<!-- price areas -->");
+    expect(out).toContain('data-test-id="price-amount">1080');
+  });
+
+  it("is unchanged for cards that fit", () => {
+    const doc = parse(`<div><span>£10</span></div>`);
+    expect(new DomReducer().reduce(doc.body.firstElementChild as Element)).toBe("<div><span>£10</span></div>");
+  });
+});

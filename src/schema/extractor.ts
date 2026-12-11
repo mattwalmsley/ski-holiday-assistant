@@ -2,6 +2,7 @@ import type { ExtractionDiagnostics, ExtractionResult, ExtractionSchema, FieldRu
 
 const CURRENCIES: Readonly<Record<string, string>> = { "£": "GBP", "€": "EUR", "$": "USD", CHF: "CHF" };
 const PRICE = /(£|€|\$|CHF)\s?(\d[\d.,]*)/;
+const CURRENCY_SYMBOL = /£|€|\$|CHF/;
 
 /** Applies a validated schema to a document. Pure DOM work, no LLM, no network. */
 export class SchemaExtractor {
@@ -40,10 +41,28 @@ export class SchemaExtractor {
   private readFields(card: Element, schema: ExtractionSchema): Record<string, string> {
     const values: Record<string, string> = {};
     for (const [key, rule] of Object.entries(schema.fields)) {
-      const value = this.readField(card, rule);
+      let value = this.readField(card, rule);
+      if (value && key === "price") value = this.withCurrency(card, rule, value);
       if (value) values[key] = value;
     }
     return values;
+  }
+
+  /**
+   * Sites often split a price across elements (`<span>£</span><span>1080</span><span>pp</span>`), so the
+   * selector the AI picks yields a bare "1080". Borrow the symbol from the enclosing element when so.
+   */
+  private withCurrency(card: Element, rule: FieldRule, value: string): string {
+    if (CURRENCY_SYMBOL.test(value) || !/^\d[\d.,]*$/.test(value) || rule.selector === "" || rule.attribute) return value;
+    const target = card.querySelector(rule.selector);
+    for (let el = target?.parentElement ?? null, hops = 0; el && hops < 3 && card.contains(el); el = el.parentElement, hops++) {
+      const text = (el.textContent ?? "").replace(/\s+/g, " ");
+      const at = text.indexOf(value);
+      const before = at > 0 ? text.slice(Math.max(0, at - 6), at) : "";
+      const symbol = /(£|€|\$|CHF)\s?$/.exec(before)?.[1];
+      if (symbol) return `${symbol}${value}`;
+    }
+    return value;
   }
 
   private toListing(values: Record<string, string>, imageUrl: string | null): Listing | null {
