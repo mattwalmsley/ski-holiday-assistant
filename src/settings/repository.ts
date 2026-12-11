@@ -48,7 +48,7 @@ function parseEntry(value: unknown): ProviderEntry | null {
 }
 
 /**
- * Reads the stored value in either format. Format 1 (before 0.4.2) held one key for whichever
+ * Reads the stored value in either format. Format 1 (before 0.4.3) held one key for whichever
  * provider was selected; it becomes that provider's entry, so the key is never lost or moved.
  */
 export function parseBook(value: unknown): ProviderBook | null {
