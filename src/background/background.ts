@@ -13,6 +13,8 @@ import { createChromeSettings, sessionArea } from "../settings/chrome";
 import { UsageLimitError, UsageMeter } from "../llm/usage";
 import type { ErrorCode } from "../messages";
 import { AnalysisService, BlockedPageError, LearnFailedError, NoListingsError, StaleRunError } from "./service";
+import { CompositeSnowSource } from "../snow/composite";
+import { createSnowSureSource } from "../snow/chrome";
 import { ChromeTabGateway } from "./tabGateway";
 
 const fetcher = (url: string, init?: RequestInit): Promise<Response> => fetch(url, init);
@@ -46,7 +48,8 @@ const service = new AnalysisService({
   translate,
   cache: new SchemaCache(new ChromeKeyValueStore(), validator),
   gateway: new ChromeTabGateway(translate),
-  climate: new OpenMeteoClient(fetcher),
+  // Open-Meteo always; SnowSure added only when the user switched it on (Settings > Snow data).
+  climate: new CompositeSnowSource(new OpenMeteoClient(fetcher), createSnowSureSource(fetcher, debug)),
   facts: bundledResortFacts(),
   createAltitudeEstimator: (llm) => new LlmAltitudeEstimator(llm),
   validator,

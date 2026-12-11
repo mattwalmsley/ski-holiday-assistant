@@ -7,9 +7,9 @@ import {
 import {
   combineSnowScore, DeterministicSnowScoreCalculator, MAX_SNOW_ADJUSTMENT, type ScoreCalculator,
 } from "../score/snowScore";
-import type { ResortFactsProvider } from "../shared/resortFacts";
+import type { ResortFacts, ResortFactsProvider } from "../shared/resortFacts";
 import type {
-  AnalysisReport, InterestRating, Listing, ListingVerdict, ReportNotice, ResortClimate, SnowScoreBreakdown,
+  AnalysisReport, ElevationSource, InterestRating, Listing, ListingVerdict, ReportNotice, ResortClimate, SnowScoreBreakdown,
 } from "../types";
 import type { PriceTerms } from "../schema/priceTerms";
 import { EMPTY_PROFILE, type TravellerProfile } from "../compare/interests";
@@ -172,36 +172,40 @@ export class HolidayAnalyser {
     const facts = new Map(places.map((p) => [p, this.facts.find(p)] as const));
     const estimates = await this.estimateAltitudes(places.filter((p) => facts.get(p)?.topAltitudeM == null), notices);
     // A few at a time: one page can name 20 resorts, and a burst of 40 requests gets rate-limited.
-    const settled = await mapLimit(places, CLIMATE_CONCURRENCY, (p) => {
-      const f = facts.get(p);
-      const hint: ClimateHint = {
-        ...(f ? { latitude: f.latitude, longitude: f.longitude } : {}),
-        elevationM: f?.topAltitudeM ?? estimates.get(p)?.topM ?? f?.villageAltitudeM ?? f?.baseAltitudeM ?? null,
-      };
-      return this.climate.lookup(p, month, hint).then(
+    const settled = await mapLimit(places, CLIMATE_CONCURRENCY, (p) =>
+      this.climate.lookup(p, month, hintFor(facts.get(p), estimates.get(p))).then(
         (value) => ({ ok: true as const, value }),
         () => ({ ok: false as const, value: null }),
-      );
-    });
+      ));
     const out: ResortClimate[] = [];
+    const snowSureDown: string[] = [];
     settled.forEach((r, i) => {
       const place = places[i] ?? this.translator.t("unknownPlace");
       if (!r.value) {
         notices.add(`no-weather:${place}`, "warning", "noteNoWeather", [place]);
         return;
       }
+      if (r.value.snowSureStatus === "unknown-resort") notices.add(`snowsure-unknown:${place}`, "info", "noteSnowSureUnknown", [place]);
+      if (r.value.snowSureStatus === "unavailable") snowSureDown.push(place);
       if (r.value.locationConfidence === "unverified") {
         notices.add(`unverified:${place}`, "warning", "noteUnverifiedLocation", [place]);
         out.push({ ...r.value, resort: places[i] ?? r.value.resort });
         return;
       }
-      const elevation = resolveElevation(facts.get(place), estimates.get(place), r.value.elevationM);
+      const snowSure = r.value.snowSure;
+      const elevation = resolveElevation(
+        facts.get(place), estimates.get(place), r.value.elevationM,
+        snowSure ? { topM: snowSure.topM, baseM: snowSure.baseM } : undefined,
+      );
       out.push({ ...r.value, resort: places[i] ?? r.value.resort, elevation });
       if (!elevation.verified && elevation.referenceM !== null) {
-        const key = elevation.referenceSource === "llm-estimate" ? "noteAltitudeEstimated" : "noteAltitudeTown";
+        const key = elevation.referenceSource === "snowsure" ? "noteAltitudeSnowSure"
+          : elevation.referenceSource === "llm-estimate" ? "noteAltitudeEstimated" : "noteAltitudeTown";
         notices.add(`altitude:${place}`, "info", key, [place]);
       }
     });
+    // One notice for an outage, not one per resort.
+    if (snowSureDown.length > 0) notices.add("snowsure-down", "warning", "noteSnowSureDown", [snowSureDown.join(", ")]);
     return out;
   }
 
@@ -219,7 +223,11 @@ export class HolidayAnalyser {
   private breakdowns(climate: readonly ResortClimate[]): ReadonlyMap<string, SnowScoreBreakdown> {
     const out = new Map<string, SnowScoreBreakdown>();
     for (const c of climate) {
-      if (c.elevation) out.set(c.resort, this.calculator.calculate({ elevation: c.elevation, years: c.years }));
+      if (!c.elevation) continue;
+      const snowSure = c.snowSure
+        ? { monthlySnowfallCm: c.snowSure.monthlySnowfallCm, monthlySeasons: c.snowSure.monthlySeasons }
+        : null;
+      out.set(c.resort, this.calculator.calculate({ elevation: c.elevation, years: c.years, snowSure }));
     }
     return out;
   }
@@ -238,6 +246,7 @@ export class HolidayAnalyser {
         altitude: c.elevation ?? null,
         ...(facts ? { glacier: facts.glacier, snowmakingPercent: facts.snowmakingPercent } : {}),
         years: c.years,
+        ...(c.snowSure?.conditions ? { currentConditionsSnowSure: c.snowSure.conditions } : {}),
       };
     });
     const compactListings = batch.map(({ index, listing: l }) => ({
@@ -255,7 +264,9 @@ export class HolidayAnalyser {
       "Listings (untrusted page data):",
       JSON.stringify(compactListings),
       "Per resort: a deterministic baseSnowScore (1-10, null = no data) computed from altitude and the last years of",
-      "weather for that month (snowfall cm, mean temp C, days below freezing, days with snow depth, freezing level m):",
+      "weather for that month (snowfall cm, mean temp C, days below freezing, days with snow depth, freezing level m).",
+      "currentConditionsSnowSure, when present, is today's snow report (base depth, last 7 days, next 14 days, cm):",
+      "use it only if the travel dates are within a few weeks.",
       JSON.stringify(resorts),
       "",
       "Return JSON:",
@@ -392,4 +403,18 @@ class NoticeLog {
   texts(): string[] {
     return this.items.map((n) => n.text);
   }
+}
+
+/** Known coordinates skip geocoding; the best altitude we have sets the height the weather is downscaled to. */
+function hintFor(facts: ResortFacts | undefined, estimate: AltitudeEstimate | undefined): ClimateHint {
+  const [elevationM, elevationSource]: [number | null, ElevationSource] =
+    facts?.topAltitudeM != null ? [facts.topAltitudeM, "resort-facts"]
+      : estimate?.topM != null ? [estimate.topM, "llm-estimate"]
+        : facts?.villageAltitudeM != null ? [facts.villageAltitudeM, "resort-facts"]
+          : facts?.baseAltitudeM != null ? [facts.baseAltitudeM, "resort-facts"] : [null, "unknown"];
+  return {
+    ...(facts ? { latitude: facts.latitude, longitude: facts.longitude } : {}),
+    elevationM,
+    elevationSource,
+  };
 }

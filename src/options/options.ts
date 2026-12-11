@@ -14,6 +14,8 @@ import { localizeDocument } from "../i18n/localize";
 import { SUPPORTED_LOCALES } from "../i18n/locales";
 import type { Translator } from "../i18n/translator";
 import type { ProviderId } from "../types";
+import { snowSurePreference } from "../snow/chrome";
+import { SNOWSURE_PERMISSION } from "../snow/snowSureSource";
 
 const { settings: repo, preferences } = createChromeSettings();
 const catalog = new ModelCatalog(
@@ -36,6 +38,9 @@ const prioritiesEl = $<HTMLDivElement>("priorities");
 const tileUrl = $<HTMLInputElement>("tileUrl");
 const status = $<HTMLSpanElement>("status");
 const language = $<HTMLSelectElement>("language");
+const snowSure = $<HTMLInputElement>("snowSure");
+const snowSureStatus = $<HTMLSpanElement>("snowSureStatus");
+const snowSurePref = snowSurePreference();
 
 let tr: Translator = englishTranslator();
 const t = (key: string, ...subs: ReadonlyArray<string | number>): string => tr.t(key, ...subs);
@@ -105,6 +110,7 @@ async function init(): Promise<void> {
   theme.value = prefs.theme;
   backup.checked = prefs.backupToAccount;
   tileUrl.value = prefs.tileUrl;
+  snowSure.checked = (await snowSurePref.enabled()) && (await chrome.permissions.contains({ origins: [SNOWSURE_PERMISSION] }));
   applyTheme(document.documentElement, prefs.theme);
   coreEditor = new PrioritiesEditor(document, tr, CATEGORIES, { showSource: true, withNote: false });
   profileEditor = new ProfileEditor(document, tr);
@@ -133,6 +139,26 @@ modelSelect.addEventListener("change", () => {
   if (!model.hidden) model.focus();
 });
 $("refreshModels").addEventListener("click", () => void loadModels(true));
+// Saved at once (not with "Save"): the permission prompt has to come straight from this click.
+snowSure.addEventListener("change", () => {
+  void (async () => {
+    snowSureStatus.textContent = "";
+    if (snowSure.checked) {
+      const granted = await chrome.permissions.request({ origins: [SNOWSURE_PERMISSION] }).catch(() => false);
+      if (!granted) {
+        snowSure.checked = false;
+        snowSureStatus.textContent = t("snowSurePermDenied");
+        return;
+      }
+    } else {
+      await chrome.permissions.remove({ origins: [SNOWSURE_PERMISSION] }).catch(() => false);
+    }
+    await snowSurePref.setEnabled(snowSure.checked);
+    snowSureStatus.textContent = t("saved");
+  })().catch((err: unknown) => {
+    snowSureStatus.textContent = err instanceof Error ? err.message : String(err);
+  });
+});
 theme.addEventListener("change", () => applyTheme(document.documentElement, theme.value as ThemePreference));
 
 $("save").addEventListener("click", () => {

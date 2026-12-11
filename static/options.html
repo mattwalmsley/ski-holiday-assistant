@@ -71,6 +71,15 @@
       <p class="hint" data-i18n="prioritiesHint">Choose what matters to you. The AI rates each listing on every priority you switch on, using the listing text and what it knows of the resort, and marks any rating it is guessing from little evidence. "Off" leaves a priority out. Up to 6 are used per analysis.</p>
       <div id="priorities"></div>
     </section>
+    <section class="panel" aria-labelledby="snowdata">
+      <h2 id="snowdata" data-i18n="sectionSnowData">Snow data</h2>
+      <p class="hint" data-i18n="snowDataHint">Snow history always comes from Open-Meteo (free ERA5 weather reanalysis).</p>
+      <label class="inline"><input id="snowSure" type="checkbox" />
+        <span><span data-i18n="labelSnowSure">Also use SnowSure (snowsure.ai) for snowfall averages, altitudes and today's snow report</span>
+        <span class="hint"><br /><span data-i18n="snowSureHint">Off by default. When on, the extension asks SnowSure for its resort list and then for each resort on the page you analyse, by SnowSure's own resort id. Nothing else is sent: no listings, prices, page content or API keys. As with any web request, SnowSure sees your IP address. Chrome asks you to allow access to www.snowsure.ai. SnowSure's terms allow personal, non-commercial use with credit, which the panel shows.</span></span></span>
+      </label>
+      <span id="snowSureStatus" class="hint" role="status"></span>
+    </section>
     <section class="panel" aria-labelledby="look">
       <h2 id="look" data-i18n="sectionAppearance">Appearance, language and backup</h2>
       <label for="theme" data-i18n="labelTheme">Theme</label>

@@ -1006,5 +1006,99 @@
   },
   "btnNextPage": {
     "message": "Analitza la pàgina següent"
+  },
+  "noteAltitudeSnowSure": {
+    "message": "L'altitud de «$ARG1$» ve de SnowSure (no és a la llista verificada d'estacions).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteSnowSureUnknown": {
+    "message": "SnowSure no inclou «$ARG1$», així que només s'ha fet servir Open-Meteo.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteSnowSureDown": {
+    "message": "No s'ha pogut contactar amb SnowSure, així que només s'ha fet servir Open-Meteo per a: $ARG1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "sectionSnowData": {
+    "message": "Dades de neu"
+  },
+  "snowDataHint": {
+    "message": "L'historial de neu sempre prové d'Open-Meteo (reanàlisi meteorològica ERA5 gratuïta)."
+  },
+  "labelSnowSure": {
+    "message": "Fer servir també SnowSure (snowsure.ai) per a mitjanes de nevades, altituds i el comunicat de neu d'avui"
+  },
+  "snowSureHint": {
+    "message": "Desactivat per defecte. Si s'activa, l'extensió demana a SnowSure la seva llista d'estacions i després cada estació de la pàgina que analitzes, per l'identificador propi de SnowSure. No s'envia res més: ni anuncis, ni preus, ni contingut de la pàgina, ni claus d'API. Com en qualsevol petició web, SnowSure veu la teva adreça IP. Chrome et demana permís per accedir a www.snowsure.ai. Les condicions de SnowSure permeten un ús personal i no comercial citant la font, que el panell mostra."
+  },
+  "snowSurePermDenied": {
+    "message": "SnowSure continua desactivat: no s'ha permès l'accés a www.snowsure.ai."
+  },
+  "snowBreakdown": {
+    "message": "Dades i fonts de la nota de neu"
+  },
+  "snowBaseLine": {
+    "message": "Nota base $ARG1$/10, ajust de la IA $ARG2$, nota final $ARG3$/10 ($ARG4$).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      },
+      "arg4": {
+        "content": "$4"
+      }
+    }
+  },
+  "srcOpenMeteo": {
+    "message": "Open-Meteo"
+  },
+  "srcSnowSure": {
+    "message": "SnowSure"
+  },
+  "srcResortFacts": {
+    "message": "llista verificada d'estacions"
+  },
+  "srcLlmEstimate": {
+    "message": "estimació de la IA"
+  },
+  "srcGeocoder": {
+    "message": "cerca de lloc"
+  },
+  "srcNone": {
+    "message": "sense dades"
+  },
+  "snowSureCredit": {
+    "message": "Data by SnowSure.com"
+  },
+  "snowSureNow": {
+    "message": "SnowSure avui: base $ARG1$, últims 7 dies $ARG2$, propers 14 dies $ARG3$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      }
+    }
   }
 }

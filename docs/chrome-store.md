@@ -32,7 +32,7 @@ The marquee tile shows an illustrative card ("Example resort · March"). It is p
 > • Optional auto-analyse for the next page of the same search; it pauses by itself when you leave the site.
 > • Bring your own AI key: works with Claude, ChatGPT, Gemini, DeepSeek or any OpenAI-compatible endpoint such as Ollama.
 >
-> Privacy: page content is sent to the AI provider you choose only when you click Analyse (or when you've switched on auto-analyse). Resort names go to Open-Meteo for weather. No account, no analytics, no tracking.
+> Privacy: page content is sent to the AI provider you choose only when you click Analyse (or when you've switched on auto-analyse). Resort names go to Open-Meteo for weather, and, only if you switch on SnowSure, resort ids go to SnowSure. No account, no analytics, no tracking.
 >
 > Snow figures are historical estimates, not a forecast. AI output can be wrong; check the resort's own snow reports. This extension is independent and not affiliated with any booking site or AI provider named above.
 
@@ -53,6 +53,7 @@ The extension ships `_locales/` for 11 locales (see README). The store dashboard
 > **Data sent to third parties, only on your action.**
 > - *Your chosen AI provider* (Anthropic, OpenAI, Google, DeepSeek, or an endpoint you configure): when you click Analyse or Re-learn (or have enabled auto-analyse for a page you already analysed), the extension sends a reduced sample of the page's listing markup and the extracted listing details (names, locations, dates, prices, board type) together with your API key, which is used as that provider's credential. The provider's own privacy policy applies to that data. The extension does not send cookies, form contents or anything outside the listing area.
 > - *Open-Meteo* (open-meteo.com): resort/place names (geocoding) and coordinates (historical weather) to fetch snow and temperature history. No key or identifier is sent.
+> - *SnowSure* (snowsure.ai), **only if you switch it on** in Settings > Snow data: a request for SnowSure's public resort list, then, for each resort on the analysed page that matches that list, requests for that resort's data using SnowSure's own resort id. No listing text, prices, page content, key or identifier is sent; as with any web request, SnowSure receives your IP address. Replies are cached on your device. SnowSure's terms and privacy policy (snowsure.ai/terms, snowsure.ai/privacy) apply.
 > - *Map tiles (only if you configure a tile URL)*: tile requests go to the provider you entered.
 > - *The booking site's image servers*: listing photos are loaded directly from the site you are viewing, without sending a Referer.
 >
@@ -78,6 +79,7 @@ Paste into the "Privacy practices" tab. Be ready for a reviewer to ask about `ta
 | Host permissions: Open-Meteo (geocoding + archive) | Fetch historical snow/temperature data for the resorts. |
 | Host permissions: api.openai.com, generativelanguage.googleapis.com, api.anthropic.com, api.deepseek.com | Send the analysis request to the AI provider the user chose, and list its models. |
 | Optional host permissions `https://*/*` | Requested one site at a time, from a user click, for the booking site being analysed; never granted up front. Needed because the sites are not known in advance ("works on any booking site"). |
+| Optional host permission `https://www.snowsure.ai/*` | Requested from the user's click only when they switch on the optional SnowSure snow-data source in Settings (off by default), and removed when they switch it off. Used to read SnowSure's public resort list and per-resort snow data (read-only GET requests, no credentials). Listed explicitly although `https://*/*` would cover it, so the purpose is clear. |
 | Optional host permission `http://localhost/*` | Lets the user point the extension at a local model server such as Ollama. Requested only if configured. |
 
 No remote code: all scripts, Leaflet, and map data are bundled in the package; the default MV3 CSP applies and there is no `eval`.
@@ -112,4 +114,5 @@ Likely answers; confirm against the final build:
 - The kit's text was set in **Outfit** and **Inter** (SIL Open Font License, free for commercial use). The fonts are outlined in the SVG/PNG artwork and **not** bundled in the extension, which uses the system font stack, so no font licence text needs shipping. If you ever embed the fonts, include the OFL notice.
 - Material Design icons (Apache-2.0) are bundled as SVG paths; Leaflet (BSD-2-Clause), world-atlas/topojson-client (ISC), Natural Earth data (public domain). Attribution is in the README; consider an in-app "About / licences" line before launch.
 - The name "Ski Holiday Assistant" is descriptive and generic, so it is hard to protect and may collide with others; check the store and trademark registers if you care.
+- SnowSure data: its terms (updated 2026-12-08) allow showing its data in your own app with a visible, followable "Data by SnowSure.com" credit (the panel shows it next to the score inputs) and upstream credits from the `credits` field; general use is "personal, non-commercial". The extension is free, but **Matt: email info@snowsure.ai before a public store release** to confirm a free, open-source extension used by many people is fine, and ask about rate limits per user. Bulk copying needs an API key; the extension only fetches what an analysis needs and caches it.
 - Don't imply endorsement by Sunweb, Crystal Ski, Igluski or the AI providers; the description above says so.

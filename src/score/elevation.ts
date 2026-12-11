@@ -68,13 +68,15 @@ export class LlmAltitudeEstimator implements AltitudeEstimator {
 }
 
 /**
- * Pick the altitudes used for scoring. Order of trust: curated facts (verified), then the AI's
- * estimate (unverified), then the geocoder's point height (a town, so it understates the top).
+ * Pick the altitudes used for scoring. Order of trust: curated facts (verified), then SnowSure's resort
+ * data (third-party, unverified), then the AI's estimate (unverified), then the geocoder's point height
+ * (a town, so it understates the top).
  */
 export function resolveElevation(
   facts: ResortFacts | undefined,
   estimate: AltitudeEstimate | undefined,
   geocoderM: number | null,
+  snowSure?: AltitudeEstimate,
 ): ElevationInfo {
   const pick = (
     candidates: ReadonlyArray<readonly [number | null | undefined, ElevationInfo["referenceSource"]]>,
@@ -82,10 +84,13 @@ export function resolveElevation(
     for (const [m, source] of candidates) if (m !== null && m !== undefined) return { m, source };
     return { m: null, source: "unknown" };
   };
-  const top = pick([[facts?.topAltitudeM, "resort-facts"], [estimate?.topM, "llm-estimate"], [geocoderM, "geocoder"]]);
+  const top = pick([
+    [facts?.topAltitudeM, "resort-facts"], [plausible(snowSure?.topM ?? null), "snowsure"],
+    [estimate?.topM, "llm-estimate"], [geocoderM, "geocoder"],
+  ]);
   const base = pick([
     [facts?.baseAltitudeM, "resort-facts"], [facts?.villageAltitudeM, "resort-facts"],
-    [estimate?.baseM, "llm-estimate"], [geocoderM, "geocoder"],
+    [plausible(snowSure?.baseM ?? null), "snowsure"], [estimate?.baseM, "llm-estimate"], [geocoderM, "geocoder"],
   ]);
   return {
     referenceM: top.m,
