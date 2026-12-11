@@ -28,6 +28,7 @@ on the extension card; removing the extension wipes its local settings (includin
 | `src/dom/` | `cardFinder` (repeated priced blocks), `reducer` (shrinks cards for the prompt), `pageSampler`. |
 | `src/schema/` | `validator` (syntax only, DOM-free), `extractor` (selector checks + per-field diagnostics), `discovery` (LLM loop with feedback), `cache` / `chromeStore`. |
 | `src/llm/` | Provider adapters behind `LlmProvider` (OpenAI-compatible, Gemini, Anthropic, DeepSeek) with retry/backoff; `models/` lists models per provider. |
+| `src/shared/resortFacts.ts`, `src/resorts/` | Stable `ResortFactsProvider` contract; curated `resorts.json` (ski-area altitude range, village altitude, coordinates) and the tolerant-matching `CuratedResortFactsProvider` (unknown resort -> `undefined`). |
 | `src/analysis/`, `src/climate/`, `src/compare/` | Analyser, Open-Meteo client, ratings and value scoring. |
 | `src/auto/`, `src/deals/`, `src/map/` | Opt-in auto-analyse, session top deals, offline resort map. |
 | `src/sidepanel/`, `src/options/`, `src/ui/`, `src/settings/`, `src/theme.ts` | UI, settings storage, theming. |
