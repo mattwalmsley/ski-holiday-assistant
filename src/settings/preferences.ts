@@ -10,9 +10,11 @@ export interface Preferences {
   readonly backupToAccount: boolean;
   /** How much each rating category counts (0 = hidden). */
   readonly weights: Weights;
+  /** Optional https tile URL template for the map ({z}/{x}/{y}); empty = OpenStreetMap. */
+  readonly tileUrl: string;
 }
 
-export const DEFAULT_PREFERENCES: Preferences = { theme: "system", backupToAccount: false, weights: DEFAULT_WEIGHTS };
+export const DEFAULT_PREFERENCES: Preferences = { theme: "system", backupToAccount: false, weights: DEFAULT_WEIGHTS, tileUrl: "" };
 const KEY = "preferences";
 
 /** Non-secret UI preferences; never contains the API key. */
@@ -26,6 +28,7 @@ export class PreferencesRepository {
       theme: theme === "light" || theme === "dark" ? theme : "system",
       backupToAccount: raw?.["backupToAccount"] === true,
       weights: parseWeights(raw?.["weights"]),
+      tileUrl: asString(raw?.["tileUrl"]) ?? "",
     };
   }
 

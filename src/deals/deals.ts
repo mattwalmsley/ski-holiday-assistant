@@ -16,6 +16,9 @@ export interface Deal {
   readonly snowScore: number;
   readonly dealScore: number;
   readonly seenAt: string;
+  /** Where the resort is, when the weather lookup found it (for the map). */
+  readonly latitude?: number;
+  readonly longitude?: number;
 }
 
 const KEY = "sessionDeals";
@@ -38,7 +41,9 @@ export function dealsFromReport(report: AnalysisReport, pageUrl: string, now: Da
     const verdict = report.verdicts.find((v) => v.index === index);
     if (!verdict) return;
     const factor = valueFactor(listing.price, typical);
+    const place = report.climate.find((c) => c.resort === listing.location);
     deals.push({
+      ...(place ? { latitude: place.latitude, longitude: place.longitude } : {}),
       site, pageUrl, name: listing.name, location: listing.location, dates: listing.dates,
       priceText: listing.priceText, price: listing.price, currency: listing.currency,
       snowScore: verdict.snowScore, dealScore: Math.round(verdict.snowScore * factor * 10) / 10,

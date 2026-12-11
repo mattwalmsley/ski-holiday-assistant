@@ -11,10 +11,14 @@
   },
   "devDependencies": {
     "@types/chrome": "^0.0.300",
+    "@types/leaflet": "^1.9.23",
     "@types/node": "^26.6.12",
     "esbuild": "*",
     "jsdom": "*",
     "typescript": "*",
     "vitest": "*"
+  },
+  "dependencies": {
+    "leaflet": "^1.9.4"
   }
 }

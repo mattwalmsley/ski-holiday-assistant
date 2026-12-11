@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Ski Holiday Assistant</title>
   <link rel="stylesheet" href="theme.css" />
+  <link rel="stylesheet" href="leaflet.css" />
   <style>
     .app { padding: 14px; }
     header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
@@ -56,6 +57,12 @@
     .deals a:hover { text-decoration: underline; }
     .deals .site { color: var(--muted); font-size: 12px; }
     .deals button { font-size: 12px; padding: 3px 8px; }
+    .map-section { margin: 10px 0; }
+    .map-section > summary { cursor: pointer; font-weight: 600; margin-bottom: 6px; }
+    .map { height: 220px; border-radius: 12px; border: 1px solid var(--border); overflow: hidden; background: var(--surface-2); }
+    :root[data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9); }
+    @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9); } }
+    .pulse { outline: 2px solid var(--accent); outline-offset: 2px; }
     footer { color: var(--muted); font-size: 11.5px; margin-top: 16px; }
   </style>
 </head>
@@ -89,6 +96,11 @@
       </details>
     </section>
     <div id="status" class="status" role="status" aria-live="polite"></div>
+    <details id="map-section" class="map-section" open>
+      <summary>Map</summary>
+      <div id="map" class="map" role="region" aria-label="Map of the resorts"></div>
+      <p id="map-hint" class="hint">Analyse a page to see its resorts here. Blue pins are this page, orange are your top deals.</p>
+    </details>
     <div id="results"></div>
     <section class="deals" aria-labelledby="deals-title">
       <h2 id="deals-title">Top 5 deals this session <button id="clear-deals" type="button">Clear</button></h2>

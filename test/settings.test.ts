@@ -51,8 +51,8 @@ describe("ChromeSettingsRepository", () => {
 describe("PreferencesRepository", () => {
   it("defaults to system theme and no backup, and round-trips", async () => {
     const repo = new PreferencesRepository(new MemoryArea());
-    expect(await repo.load()).toEqual({ theme: "system", backupToAccount: false, weights: DEFAULT_WEIGHTS });
-    await repo.save({ theme: "dark", backupToAccount: true, weights: DEFAULT_WEIGHTS });
-    expect(await repo.load()).toEqual({ theme: "dark", backupToAccount: true, weights: DEFAULT_WEIGHTS });
+    expect(await repo.load()).toEqual({ theme: "system", backupToAccount: false, weights: DEFAULT_WEIGHTS, tileUrl: "" });
+    await repo.save({ theme: "dark", backupToAccount: true, weights: DEFAULT_WEIGHTS, tileUrl: "" });
+    expect(await repo.load()).toEqual({ theme: "dark", backupToAccount: true, weights: DEFAULT_WEIGHTS, tileUrl: "" });
   });
 });
