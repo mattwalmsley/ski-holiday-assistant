@@ -25,4 +25,15 @@ describe("mountain rating", () => {
     expect(el.querySelectorAll(".mtn-on.half")).toHaveLength(1);
     expect(el.querySelectorAll(".mtn-base")).toHaveLength(5);
   });
+
+  it("draws a 1-10 score as a coloured mountain badge with a spoken label", () => {
+    const rating = new MountainRating(document, englishTranslator());
+    const badge = rating.scoreBadge(8, "Snow-sureness");
+    expect(badge.className).toContain("shigh");
+    expect(badge.textContent).toBe("8/10");
+    expect(badge.getAttribute("aria-label")).toBe("Snow-sureness: 8 out of 10");
+    expect(badge.querySelectorAll("svg")).toHaveLength(1);
+    expect(rating.scoreBadge(5, "x").className).toContain("smid");
+    expect(rating.scoreBadge(2, "x").className).toContain("slow");
+  });
 });

@@ -721,9 +721,6 @@
   "pinnedHint": {
     "message": "Salvate solo su questo dispositivo e mai inviate all'IA. I prezzi cambiano: controlla il sito prima di prenotare."
   },
-  "pinnedEmpty": {
-    "message": "Ancora nulla di fissato. Usa Fissa su un'offerta per tenerla qui."
-  },
   "pinnedFull": {
     "message": "Hai fissato il massimo di $ARG1$ offerte. Rimuovine una per aggiungerne un'altra.",
     "placeholders": {
@@ -731,12 +728,6 @@
         "content": "$1"
       }
     }
-  },
-  "pinButton": {
-    "message": "Fissa"
-  },
-  "unpinButton": {
-    "message": "Rimuovi"
   },
   "pinnedSaved": {
     "message": "Salvata il $ARG1$ – controlla il prezzo attuale sul sito",
@@ -748,5 +739,25 @@
   },
   "mapHint": {
     "message": "I segnaposto blu sono le località di questa pagina, quelli arancioni le tue migliori offerte, quelli verdi le offerte fissate. I segnaposto vuoti sono luoghi non confermati. Fai clic su un segnaposto per raggiungerla."
+  },
+  "pinButton": {
+    "message": "Fissa offerta"
+  },
+  "unpinButton": {
+    "message": "Rimuovi offerta"
+  },
+  "pinnedEmpty": {
+    "message": "Ancora nulla di fissato. Usa la puntina su un'offerta per tenerla qui."
+  },
+  "scoreLabel10": {
+    "message": "$ARG1$: $ARG2$ su 10",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
   }
 }

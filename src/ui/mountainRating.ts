@@ -43,6 +43,26 @@ export class MountainRating {
     return wrap;
   }
 
+  /** One small mountain for badges next to a number ("8/10"); decorative, the badge carries the label. */
+  mark(): HTMLElement {
+    const cell = this.doc.createElement("span");
+    cell.className = "mtn mtn-mark";
+    cell.setAttribute("aria-hidden", "true");
+    const svg = this.peak("mtn-on full");
+    cell.append(svg);
+    return cell;
+  }
+
+  /** A 1-10 score as a coloured badge: a mountain, the number, and an accessible label. */
+  scoreBadge(score: number, categoryLabel: string): HTMLElement {
+    const badge = this.doc.createElement("span");
+    badge.className = `badge s${score >= 7 ? "high" : score >= 4 ? "mid" : "low"}`;
+    badge.setAttribute("role", "img");
+    badge.setAttribute("aria-label", this.translator.t("scoreLabel10", categoryLabel, score));
+    badge.append(this.mark(), this.doc.createTextNode(`${score}/10`));
+    return badge;
+  }
+
   private peak(className: string): SVGSVGElement {
     const svg = this.doc.createElementNS(SVG_NS, "svg");
     svg.setAttribute("viewBox", "0 0 26 22");

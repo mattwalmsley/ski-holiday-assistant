@@ -721,9 +721,6 @@
   "pinnedHint": {
     "message": "Saved on this device only and never sent to the AI. Prices change, so check the site before you book."
   },
-  "pinnedEmpty": {
-    "message": "Nothing pinned yet. Use Pin on a listing to keep it here."
-  },
   "pinnedFull": {
     "message": "You've pinned the maximum of $ARG1$ deals. Unpin one to add another.",
     "placeholders": {
@@ -731,12 +728,6 @@
         "content": "$1"
       }
     }
-  },
-  "pinButton": {
-    "message": "Pin"
-  },
-  "unpinButton": {
-    "message": "Unpin"
   },
   "pinnedSaved": {
     "message": "Saved $ARG1$ – check the site for the current price",
@@ -748,5 +739,25 @@
   },
   "mapHint": {
     "message": "Blue pins are this page's resorts, orange are your top deals, green are pinned. Hollow pins are unconfirmed places. Click a pin to jump to it."
+  },
+  "pinButton": {
+    "message": "Pin deal"
+  },
+  "unpinButton": {
+    "message": "Unpin deal"
+  },
+  "pinnedEmpty": {
+    "message": "Nothing pinned yet. Use the pin on a listing to keep it here."
+  },
+  "scoreLabel10": {
+    "message": "$ARG1$: $ARG2$ out of 10",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
   }
 }

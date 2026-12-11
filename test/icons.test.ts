@@ -25,4 +25,20 @@ describe("icons", () => {
     expect(document.querySelector("button svg")?.getAttribute("height")).toBe("24");
     expect(document.querySelector('[data-icon="nope"]')?.children).toHaveLength(0);
   });
+
+  it("has outline and filled pin icons, drawn from bundled Material paths", () => {
+    for (const name of ["pin", "pinFilled"]) {
+      const svg = iconSvg(name as "pin");
+      expect(svg.querySelectorAll("path")).toHaveLength(1);
+      expect(svg.getAttribute("aria-hidden")).toBe("true");
+    }
+    expect(iconSvg("pin").querySelector("path")?.getAttribute("d")).not.toBe(iconSvg("pinFilled").querySelector("path")?.getAttribute("d"));
+  });
+
+  it("no snowflake glyphs remain in the panel source or pages", async () => {
+    const { readFileSync } = await import("node:fs");
+    for (const f of ["src/sidepanel/sidepanel.ts", "src/map/pins.ts", "static/sidepanel.html", "static/options.html"]) {
+      expect(readFileSync(f, "utf8"), f).not.toContain("\u2744");
+    }
+  });
 });

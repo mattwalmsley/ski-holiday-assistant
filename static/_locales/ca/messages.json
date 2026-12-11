@@ -721,9 +721,6 @@
   "pinnedHint": {
     "message": "Es desen només en aquest dispositiu i mai no s'envien a la IA. Els preus canvien: comprova el lloc abans de reservar."
   },
-  "pinnedEmpty": {
-    "message": "Encara no hi ha res fixat. Utilitza Fixa en una oferta per conservar-la aquí."
-  },
   "pinnedFull": {
     "message": "Has fixat el màxim de $ARG1$ ofertes. Deixa de fixar-ne una per afegir-ne una altra.",
     "placeholders": {
@@ -731,12 +728,6 @@
         "content": "$1"
       }
     }
-  },
-  "pinButton": {
-    "message": "Fixa"
-  },
-  "unpinButton": {
-    "message": "Deixa de fixar"
   },
   "pinnedSaved": {
     "message": "Desada el $ARG1$ – comprova el preu actual al lloc",
@@ -748,5 +739,25 @@
   },
   "mapHint": {
     "message": "Els marcadors blaus són les estacions d'aquesta pàgina, els taronges les teves millors ofertes i els verds les fixades. Els marcadors buits són llocs sense confirmar. Fes clic en un marcador per anar-hi."
+  },
+  "pinButton": {
+    "message": "Fixa l'oferta"
+  },
+  "unpinButton": {
+    "message": "Deixa de fixar l'oferta"
+  },
+  "pinnedEmpty": {
+    "message": "Encara no hi ha res fixat. Utilitza la xinxeta en una oferta per conservar-la aquí."
+  },
+  "scoreLabel10": {
+    "message": "$ARG1$: $ARG2$ de 10",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
   }
 }

@@ -84,7 +84,7 @@ export function pinsFromDeals(deals: readonly Deal[]): MapPin[] {
       latitude: d.latitude,
       longitude: d.longitude as number,
       label: d.name,
-      detail: [d.priceText, `❄ ${d.snowScore}/10`].filter(Boolean).join(" · "),
+      detail: [d.priceText, `${d.snowScore}/10`].filter(Boolean).join(" · "),
       targetId: dealId(dealKey(d)),
       ...(d.locationUnverified ? { uncertain: true } : {}),
     });

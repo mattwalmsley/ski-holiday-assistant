@@ -721,9 +721,6 @@
   "pinnedHint": {
     "message": "Nur auf diesem Gerät gespeichert und nie an die KI gesendet. Preise ändern sich – prüfe die Seite vor der Buchung."
   },
-  "pinnedEmpty": {
-    "message": "Noch nichts angeheftet. Nutze „Anheften“ bei einem Angebot, um es hier zu behalten."
-  },
   "pinnedFull": {
     "message": "Du hast die maximal $ARG1$ Angebote angeheftet. Löse eines, um ein weiteres anzuheften.",
     "placeholders": {
@@ -731,12 +728,6 @@
         "content": "$1"
       }
     }
-  },
-  "pinButton": {
-    "message": "Anheften"
-  },
-  "unpinButton": {
-    "message": "Lösen"
   },
   "pinnedSaved": {
     "message": "Gespeichert am $ARG1$ – aktuellen Preis auf der Seite prüfen",
@@ -748,5 +739,25 @@
   },
   "mapHint": {
     "message": "Blaue Markierungen sind die Skigebiete dieser Seite, orange deine besten Angebote, grüne die angehefteten. Hohle Markierungen sind unbestätigte Orte. Klicke auf eine Markierung, um dorthin zu springen."
+  },
+  "pinButton": {
+    "message": "Angebot anheften"
+  },
+  "unpinButton": {
+    "message": "Angebot lösen"
+  },
+  "pinnedEmpty": {
+    "message": "Noch nichts angeheftet. Nutze die Stecknadel bei einem Angebot, um es hier zu behalten."
+  },
+  "scoreLabel10": {
+    "message": "$ARG1$: $ARG2$ von 10",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
   }
 }

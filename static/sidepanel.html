@@ -53,8 +53,14 @@
     .pinned-list .site { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
     .pinned-list .badge { display: inline-block; width: fit-content; margin: 3px 0; }
     .pinned-list .saved { color: var(--muted); font-size: 11.5px; }
-    .pin-btn { font-size: 12px; min-height: 26px; padding: 2px 9px; flex: none; }
+    .pin-btn { flex: none; padding: 3px 5px; min-height: 26px; line-height: 0; color: var(--muted); }
     .pin-btn[aria-pressed="true"] { background: var(--good-bg); color: var(--good-fg); border-color: var(--rate-high); }
+    .deal-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
+    .deal-top { display: flex; align-items: center; gap: 6px; }
+    .deal-side .price { font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .badge { display: inline-flex; align-items: center; gap: 4px; }
+    .badge .mtn-mark { width: 14px; height: 12px; color: inherit; }
+    .badge .mtn-mark .mtn-on { color: inherit; }
     .card-head .pin-btn { margin-top: 2px; }
     .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
     .status .status-actions { display: inline-flex; gap: 6px; margin-left: 8px; vertical-align: middle; }

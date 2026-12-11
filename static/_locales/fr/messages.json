@@ -721,9 +721,6 @@
   "pinnedHint": {
     "message": "Enregistrées sur cet appareil uniquement et jamais envoyées à l'IA. Les prix changent : vérifiez le site avant de réserver."
   },
-  "pinnedEmpty": {
-    "message": "Rien d'épinglé pour l'instant. Utilisez Épingler sur une offre pour la garder ici."
-  },
   "pinnedFull": {
     "message": "Vous avez épinglé le maximum de $ARG1$ offres. Désépinglez-en une pour en ajouter une autre.",
     "placeholders": {
@@ -731,12 +728,6 @@
         "content": "$1"
       }
     }
-  },
-  "pinButton": {
-    "message": "Épingler"
-  },
-  "unpinButton": {
-    "message": "Désépingler"
   },
   "pinnedSaved": {
     "message": "Enregistré le $ARG1$ – vérifiez le prix actuel sur le site",
@@ -748,5 +739,25 @@
   },
   "mapHint": {
     "message": "Les repères bleus sont les stations de cette page, les orange vos meilleures offres, les verts les offres épinglées. Les repères creux sont des lieux non confirmés. Cliquez sur un repère pour y accéder."
+  },
+  "pinButton": {
+    "message": "Épingler l'offre"
+  },
+  "unpinButton": {
+    "message": "Désépingler l'offre"
+  },
+  "pinnedEmpty": {
+    "message": "Rien d'épinglé pour l'instant. Utilisez l'épingle sur une offre pour la garder ici."
+  },
+  "scoreLabel10": {
+    "message": "$ARG1$ : $ARG2$ sur 10",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
   }
 }

@@ -283,10 +283,6 @@ function thumb(url: string | undefined): HTMLImageElement | null {
   return img;
 }
 
-function bucket(score: number): "low" | "mid" | "high" {
-  return score >= 7 ? "high" : score >= 4 ? "mid" : "low";
-}
-
 const CONFIDENCE_KEY: Readonly<Record<ListingVerdict["confidence"], string>> = { low: "confLow", medium: "confMedium", high: "confHigh" };
 
 function verdictBlocks(v: ListingVerdict): HTMLElement[] {
@@ -494,9 +490,10 @@ async function renderDeals(): Promise<void> {
     info.append(el("div", "site", [d.location, d.dates, d.site].filter(Boolean).join(" · ")));
     left.append(info);
     const right = el("div");
-    right.append(el("div", `badge s${bucket(d.snowScore)}`, `❄ ${d.snowScore}/10`));
-    right.append(pinButton(pinFromDeal(d)));
-    right.append(el("div", "site", d.priceText ?? ""));
+    const top = el("div", "deal-top");
+    top.append(mountains.scoreBadge(d.snowScore, t("catSnow")), pinButton(pinFromDeal(d)));
+    right.className = "deal-side";
+    right.append(top, el("div", "price", d.priceText ?? ""));
     li.append(left, right);
     dealsList.append(li);
   }
@@ -504,24 +501,27 @@ async function renderDeals(): Promise<void> {
 
 /** A Pin/Unpin toggle for one deal; every such button is kept in step by `syncPinButtons`. */
 function pinButton(deal: PinnedDeal): HTMLButtonElement {
-  const button = el("button", "pin-btn");
+  const button = el("button", "icon pin-btn");
   button.type = "button";
   button.dataset["pinId"] = deal.id;
-  paintPin(button, pinnedDeals.some((p) => p.id === deal.id), deal.name);
+  button.dataset["pinName"] = deal.name;
+  paintPin(button, pinnedDeals.some((p) => p.id === deal.id));
   button.addEventListener("click", () => void togglePin(deal));
   return button;
 }
 
-function paintPin(button: HTMLButtonElement, pinned: boolean, name: string): void {
-  button.textContent = pinned ? t("unpinButton") : t("pinButton");
+/** Filled pin when pinned, outline when not; the tooltip and label say what a click will do. */
+function paintPin(button: HTMLButtonElement, pinned: boolean): void {
+  const label = pinned ? t("unpinButton") : t("pinButton");
+  button.replaceChildren(iconSvg(pinned ? "pinFilled" : "pin", 18));
+  button.title = label;
   button.setAttribute("aria-pressed", String(pinned));
-  button.setAttribute("aria-label", `${pinned ? t("unpinButton") : t("pinButton")}: ${name}`);
+  button.setAttribute("aria-label", `${label}: ${button.dataset["pinName"] ?? ""}`);
 }
 
 function syncPinButtons(): void {
   for (const button of document.querySelectorAll<HTMLButtonElement>("button[data-pin-id]")) {
-    const id = button.dataset["pinId"] ?? "";
-    paintPin(button, pinnedDeals.some((p) => p.id === id), button.getAttribute("aria-label")?.split(": ").slice(1).join(": ") ?? "");
+    paintPin(button, pinnedDeals.some((p) => p.id === button.dataset["pinId"]));
   }
 }
 
@@ -570,7 +570,7 @@ async function renderPinned(): Promise<void> {
       score.append(mountains.render(p.overall, t("overall")), el("span", "overall-num", format.rating(p.overall)));
       info.append(score);
     } else if (p.snowScore !== null) {
-      info.append(el("div", `badge s${bucket(p.snowScore)}`, `❄ ${p.snowScore}/10`));
+      info.append(mountains.scoreBadge(p.snowScore, t("catSnow")));
     }
     info.append(el("div", "saved", t("pinnedSaved", format.date(p.pinnedAt))));
     main.append(info);
