@@ -37,7 +37,7 @@ export function resolveTileUrl(custom: string): string | null {
 }
 
 /** Glacier 500 for this page, Alpenglow 500 for top deals (brand palette). */
-const COLOURS = { page: "#2F74E0", deal: "#FF6B3D" } as const;
+const COLOURS = { page: "#2F74E0", deal: "#FF6B3D", pinned: "#1F9D6B" } as const;
 export const TILE_PROBLEM =
   "The map tiles didn't load. Check the tile URL and key in Settings (an ad or privacy blocker that strips Referer headers can also cause this), or clear the field to use the offline map.";
 
@@ -115,9 +115,9 @@ export class LeafletMapView implements MapView {
     this.layer.clearLayers();
     for (const pin of pins) {
       const marker = L.circleMarker([pin.latitude, pin.longitude], {
-        radius: pin.kind === "deal" ? 7 : 8,
-        color: "#ffffff",
-        weight: 2,
+        radius: pin.kind === "page" ? 8 : 7,
+        color: pin.kind === "pinned" ? "#0C2548" : "#ffffff",
+        weight: pin.kind === "pinned" ? 3 : 2,
         fillColor: COLOURS[pin.kind],
         fillOpacity: pin.uncertain ? 0.15 : 0.95,
         ...(pin.uncertain ? { dashArray: "3 3", color: COLOURS[pin.kind] } : {}),

@@ -55,7 +55,7 @@ The extension ships `_locales/` for 11 locales (see README). The store dashboard
 > - *Map tiles (only if you configure a tile URL)*: tile requests go to the provider you entered.
 > - *The booking site's image servers*: listing photos are loaded directly from the site you are viewing, without sending a Referer.
 >
-> **Data stored on your device.** Your settings and API key (Chrome extension storage, local), learned page layouts, the latest debug log, preferences, and, in memory only for the browser session, your top deals and the auto-analyse counter. If you turn on "Back up settings to my Chrome account", your settings including the API key are stored in Chrome sync storage, controlled by your Google account.
+> **Data stored on your device.** Your settings and API key (Chrome extension storage, local), learned page layouts, the latest debug log, preferences, and, in memory only for the browser session, your top deals and the auto-analyse counter. Deals you pin (up to 10: name, resort, price, dates, ratings, photo link, page link and date saved) are kept in Chrome extension local storage on your device until you unpin them or remove the extension; they are never synced, never sent to the AI provider or to us. If you turn on "Back up settings to my Chrome account", your settings including the API key are stored in Chrome sync storage, controlled by your Google account.
 >
 > **What we collect.** Nothing. The developer operates no server, receives no data, uses no analytics or advertising and sells no data.
 >

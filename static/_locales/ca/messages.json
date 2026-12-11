@@ -70,9 +70,6 @@
   "mapLabel": {
     "message": "Mapa de les estacions"
   },
-  "mapHint": {
-    "message": "Els marcadors blaus són les estacions d'aquesta pàgina i els taronges, les teves millors ofertes. Fes clic en un marcador per anar-hi."
-  },
   "mapTileProblem": {
     "message": "No s'han carregat les tesel·les del mapa. Comprova l'URL i la clau de les tesel·les a la Configuració (un bloquejador d'anuncis o de privadesa que elimini la capçalera Referer també pot causar-ho) o buida el camp per utilitzar el mapa sense connexió."
   },
@@ -717,5 +714,39 @@
         "content": "$1"
       }
     }
+  },
+  "pinnedTitle": {
+    "message": "Ofertes fixades"
+  },
+  "pinnedHint": {
+    "message": "Es desen només en aquest dispositiu i mai no s'envien a la IA. Els preus canvien: comprova el lloc abans de reservar."
+  },
+  "pinnedEmpty": {
+    "message": "Encara no hi ha res fixat. Utilitza Fixa en una oferta per conservar-la aquí."
+  },
+  "pinnedFull": {
+    "message": "Has fixat el màxim de $ARG1$ ofertes. Deixa de fixar-ne una per afegir-ne una altra.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "pinButton": {
+    "message": "Fixa"
+  },
+  "unpinButton": {
+    "message": "Deixa de fixar"
+  },
+  "pinnedSaved": {
+    "message": "Desada el $ARG1$ – comprova el preu actual al lloc",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mapHint": {
+    "message": "Els marcadors blaus són les estacions d'aquesta pàgina, els taronges les teves millors ofertes i els verds les fixades. Els marcadors buits són llocs sense confirmar. Fes clic en un marcador per anar-hi."
   }
 }

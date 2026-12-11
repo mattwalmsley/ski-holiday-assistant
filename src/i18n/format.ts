@@ -17,6 +17,12 @@ export class LocaleFormat {
     return new Intl.NumberFormat(this.tag, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(value);
   }
 
+  /** A short calendar date from an ISO timestamp, e.g. "11 Dec 2026". */
+  date(iso: string): string {
+    const when = new Date(iso);
+    return Number.isNaN(when.getTime()) ? "" : new Intl.DateTimeFormat(this.tag, { dateStyle: "medium" }).format(when);
+  }
+
   month(month: number): string {
     return new Intl.DateTimeFormat(this.tag, { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2024, month - 1, 15)));
   }

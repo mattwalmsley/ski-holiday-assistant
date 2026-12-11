@@ -15,6 +15,7 @@ locally. Snow reliability is grounded in years of historical weather (Open-Meteo
 ## What it does
 - **Your language:** English (UK, US, Canada), French (France, Canada), Spanish, German (Germany, Switzerland, Austria), Italian and Catalan. Defaults to the browser language; change it in Settings. The AI is asked to answer in the chosen language, and numbers, units and month names follow it. Translations are machine-drafted and await native-speaker review.
 - **Your priorities:** switch on extra ratings (après-ski, family, food, bars, luxury, beginners, off-piste, snowboard, spa, quiet, cross-country, off-slope) and add a note about what matters to you; the AI rates only those, and marks ratings it is guessing. Quick access in the side panel, full control in Settings.
+- **Pinned deals:** pin up to 10 listings (from a card or the Top 5) to keep them across browser restarts, each with a snapshot of its name, resort, price, dates, ratings, photo link and the date saved, plus a link back to the page and a green pin on the map. At the limit it tells you instead of dropping an older pin. Saved in this browser's local extension storage only; never synced and never sent to the AI.
 - **Notices:** minor problems (no weather for a resort, an unconfirmed location, a batch the AI provider was too busy to rate) sit in one collapsed, dismissable section, with a one-click retry for just the missing listings.
 - **Resort facts:** locations and altitudes come from a curated dataset of 190 resorts first (from the resort-facts PR), and only then from a geocoder that is filtered by country, mountain region and altitude; places it cannot confirm are shown hollow and get no weather data.
 - **Compare at a glance:** colour-coded 1–5 mountain ratings per category (filled in halves, with the number beside them so colour is never the only signal) with a weighted overall rating (you choose the weights in Settings); the AI's explanation sits behind a toggle.
@@ -42,6 +43,7 @@ Layouts are learned, not hard-coded, so other sites often work. Tested with real
 ## Privacy
 - Page content (the layout sample and listing text) is sent to **your chosen AI provider** only when you press Analyse
   (or when you have turned on auto-analyse for the page you analysed). Resort names go to Open-Meteo for weather.
+- Pinned deals are stored locally in the extension (up to 10 snapshots), never synced and never sent to the AI.
 - Your API key is stored on your device in Chrome extension storage. An optional, off-by-default backup puts settings
   in your Chrome account's sync storage.
 - There is no developer server, no analytics and no tracking. Avoid analysing logged-in or checkout pages.

@@ -17,9 +17,10 @@ import { mergeRetry } from "../analysis/retry";
 import { LeafletMapView, type MapView } from "../map/mapView";
 import { ExtensionOutlines } from "../map/outlines";
 import { ExtensionPlaces } from "../map/places";
-import { cardId, dealId, dealKey, pinsFromDeals, pinsFromReport, type MapPin } from "../map/pins";
+import { cardId, dealId, dealKey, pinnedElementId, pinsFromDeals, pinsFromPinned, pinsFromReport, type MapPin } from "../map/pins";
 import { DealsStore, dealsFromReport, topDeals } from "../deals/deals";
-import { createChromeSettings, sessionArea } from "../settings/chrome";
+import { createChromeSettings, localArea, sessionArea } from "../settings/chrome";
+import { MAX_PINNED, PinnedStore, pinFromDeal, pinFromListing, type PinnedDeal } from "../pinned/pinned";
 import { applyTheme, nextTheme, themeButtonLabel } from "../theme";
 import type { AnalysisReport, ListingVerdict, ReportNotice, ResortClimate } from "../types";
 
@@ -226,6 +227,8 @@ function render(report: AnalysisReport): void {
     const text = el("div", "card-text");
     const head = el("div", "card-head");
     head.append(el("h3", undefined, listing.name));
+    const cardPin = lastRun ? pinFromListing(report, index, lastRun.url, weights) : null;
+    if (cardPin) head.append(pinButton(cardPin));
     if (overall !== null) {
       const score = el("div", "overall");
       score.append(mountains.render(overall, t("overall")), el("span", "overall-num", format.rating(overall)));
@@ -426,6 +429,7 @@ async function mountPriorities(current: Weights, note: string): Promise<void> {
 async function initTheme(): Promise<void> {
   await initLanguage();
   void renderDeals(); // the first render ran before the language was loaded
+  void renderPinned();
   const loaded = await preferences.load();
   weights = loaded.weights;
   await mountPriorities(loaded.weights, loaded.note);
@@ -447,6 +451,8 @@ async function initTheme(): Promise<void> {
 void initTheme();
 
 const deals = new DealsStore(sessionArea());
+const pinnedStore = new PinnedStore(localArea());
+let pinnedDeals: PinnedDeal[] = [];
 const dealsList = $<HTMLOListElement>("deals-list");
 
 function safeHttpUrl(url: string): string | null {
@@ -489,11 +495,96 @@ async function renderDeals(): Promise<void> {
     left.append(info);
     const right = el("div");
     right.append(el("div", `badge s${bucket(d.snowScore)}`, `❄ ${d.snowScore}/10`));
+    right.append(pinButton(pinFromDeal(d)));
     right.append(el("div", "site", d.priceText ?? ""));
     li.append(left, right);
     dealsList.append(li);
   }
 }
+
+/** A Pin/Unpin toggle for one deal; every such button is kept in step by `syncPinButtons`. */
+function pinButton(deal: PinnedDeal): HTMLButtonElement {
+  const button = el("button", "pin-btn");
+  button.type = "button";
+  button.dataset["pinId"] = deal.id;
+  paintPin(button, pinnedDeals.some((p) => p.id === deal.id), deal.name);
+  button.addEventListener("click", () => void togglePin(deal));
+  return button;
+}
+
+function paintPin(button: HTMLButtonElement, pinned: boolean, name: string): void {
+  button.textContent = pinned ? t("unpinButton") : t("pinButton");
+  button.setAttribute("aria-pressed", String(pinned));
+  button.setAttribute("aria-label", `${pinned ? t("unpinButton") : t("pinButton")}: ${name}`);
+}
+
+function syncPinButtons(): void {
+  for (const button of document.querySelectorAll<HTMLButtonElement>("button[data-pin-id]")) {
+    const id = button.dataset["pinId"] ?? "";
+    paintPin(button, pinnedDeals.some((p) => p.id === id), button.getAttribute("aria-label")?.split(": ").slice(1).join(": ") ?? "");
+  }
+}
+
+async function togglePin(deal: PinnedDeal): Promise<void> {
+  if (pinnedDeals.some((p) => p.id === deal.id)) {
+    await pinnedStore.remove(deal.id);
+  } else if ((await pinnedStore.add(deal)) === "full") {
+    $<HTMLDetailsElement>("pinned-box").open = true;
+    setStatus(t("pinnedFull", MAX_PINNED), false);
+  }
+  await renderPinned();
+}
+
+async function renderPinned(): Promise<void> {
+  pinnedDeals = await pinnedStore.all();
+  const box = $<HTMLDetailsElement>("pinned-box");
+  const list = $("pinned-list");
+  $("pinned-count").textContent = `${pinnedDeals.length}/${MAX_PINNED}`;
+  const full = $("pinned-full");
+  full.hidden = pinnedDeals.length < MAX_PINNED;
+  full.textContent = t("pinnedFull", MAX_PINNED);
+  $("pinned-clear").hidden = pinnedDeals.length === 0;
+  list.replaceChildren();
+  if (pinnedDeals.length === 0) list.append(el("li", "note", t("pinnedEmpty")));
+  for (const p of pinnedDeals) {
+    const li = el("li");
+    li.id = pinnedElementId(p.id);
+    const main = el("div", "pin-main");
+    const photo = thumb(p.imageUrl);
+    if (photo) main.append(photo);
+    const info = el("div");
+    const href = safeHttpUrl(p.pageUrl);
+    if (href) {
+      const a = el("a", undefined, p.name);
+      a.href = href;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.title = t("dealOpenTitle");
+      info.append(a);
+    } else {
+      info.append(el("strong", undefined, p.name));
+    }
+    info.append(el("div", "site", [p.location, p.dates, p.priceText, p.site].filter(Boolean).join(" · ")));
+    if (p.overall !== null) {
+      const score = el("div", "overall");
+      score.append(mountains.render(p.overall, t("overall")), el("span", "overall-num", format.rating(p.overall)));
+      info.append(score);
+    } else if (p.snowScore !== null) {
+      info.append(el("div", `badge s${bucket(p.snowScore)}`, `❄ ${p.snowScore}/10`));
+    }
+    info.append(el("div", "saved", t("pinnedSaved", format.date(p.pinnedAt))));
+    main.append(info);
+    const unpin = pinButton(p);
+    li.append(main, unpin);
+    list.append(li);
+  }
+  pinnedPins = pinsFromPinned(pinnedDeals);
+  updateMap();
+  syncPinButtons();
+}
+
+$("pinned-clear").addEventListener("click", () => void pinnedStore.clear().then(renderPinned));
+void renderPinned();
 
 $("clear-deals").addEventListener("click", () => void deals.clear().then(renderDeals));
 void renderDeals();
@@ -517,6 +608,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
 
 // --- Map: pins for this page's resorts and the session's top deals; clicking a pin focuses its card.
 let pagePins: MapPin[] = [];
+let pinnedPins: MapPin[] = [];
 let dealPins: MapPin[] = [];
 let mapView: MapView | null = null;
 const mapSection = $<HTMLDetailsElement>("map-section");
@@ -533,7 +625,7 @@ function focusTarget(pin: MapPin): void {
 }
 
 function updateMap(): void {
-  const pins = [...pagePins, ...dealPins];
+  const pins = [...pagePins, ...dealPins, ...pinnedPins];
   const first = mapSection.hidden && pins.length > 0;
   mapSection.hidden = pins.length === 0;
   if (first) mapSection.open = true;
@@ -548,7 +640,7 @@ function updateMap(): void {
         onTileProblem: () => { mapNote.textContent = t("mapTileProblem"); mapNote.hidden = false; },
       });
       mapView.onSelect(focusTarget);
-      mapView.setPins([...pagePins, ...dealPins]);
+      mapView.setPins([...pagePins, ...dealPins, ...pinnedPins]);
     });
     return;
   }

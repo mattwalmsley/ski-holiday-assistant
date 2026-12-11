@@ -70,9 +70,6 @@
   "mapLabel": {
     "message": "Mappa delle località sciistiche"
   },
-  "mapHint": {
-    "message": "I segnaposto blu sono le località di questa pagina, quelli arancioni le tue migliori offerte. Fai clic su un segnaposto per raggiungerla."
-  },
   "mapTileProblem": {
     "message": "Le tessere della mappa non sono state caricate. Controlla l'URL e la chiave delle tessere nelle Impostazioni (anche un blocco di pubblicità o privacy che rimuove l'intestazione Referer può esserne la causa) oppure svuota il campo per usare la mappa offline."
   },
@@ -717,5 +714,39 @@
         "content": "$1"
       }
     }
+  },
+  "pinnedTitle": {
+    "message": "Offerte fissate"
+  },
+  "pinnedHint": {
+    "message": "Salvate solo su questo dispositivo e mai inviate all'IA. I prezzi cambiano: controlla il sito prima di prenotare."
+  },
+  "pinnedEmpty": {
+    "message": "Ancora nulla di fissato. Usa Fissa su un'offerta per tenerla qui."
+  },
+  "pinnedFull": {
+    "message": "Hai fissato il massimo di $ARG1$ offerte. Rimuovine una per aggiungerne un'altra.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "pinButton": {
+    "message": "Fissa"
+  },
+  "unpinButton": {
+    "message": "Rimuovi"
+  },
+  "pinnedSaved": {
+    "message": "Salvata il $ARG1$ – controlla il prezzo attuale sul sito",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mapHint": {
+    "message": "I segnaposto blu sono le località di questa pagina, quelli arancioni le tue migliori offerte, quelli verdi le offerte fissate. I segnaposto vuoti sono luoghi non confermati. Fai clic su un segnaposto per raggiungerla."
   }
 }

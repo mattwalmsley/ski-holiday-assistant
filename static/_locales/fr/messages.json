@@ -70,9 +70,6 @@
   "mapLabel": {
     "message": "Carte des stations"
   },
-  "mapHint": {
-    "message": "Les repères bleus sont les stations de cette page, les orange vos meilleures offres. Cliquez sur un repère pour y accéder."
-  },
   "mapTileProblem": {
     "message": "Les tuiles de la carte ne se sont pas chargées. Vérifiez l'URL et la clé des tuiles dans les paramètres (un bloqueur de publicités ou de traçage qui supprime l'en-tête Referer peut aussi en être la cause), ou videz le champ pour utiliser la carte hors ligne."
   },
@@ -717,5 +714,39 @@
         "content": "$1"
       }
     }
+  },
+  "pinnedTitle": {
+    "message": "Offres épinglées"
+  },
+  "pinnedHint": {
+    "message": "Enregistrées sur cet appareil uniquement et jamais envoyées à l'IA. Les prix changent : vérifiez le site avant de réserver."
+  },
+  "pinnedEmpty": {
+    "message": "Rien d'épinglé pour l'instant. Utilisez Épingler sur une offre pour la garder ici."
+  },
+  "pinnedFull": {
+    "message": "Vous avez épinglé le maximum de $ARG1$ offres. Désépinglez-en une pour en ajouter une autre.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "pinButton": {
+    "message": "Épingler"
+  },
+  "unpinButton": {
+    "message": "Désépingler"
+  },
+  "pinnedSaved": {
+    "message": "Enregistré le $ARG1$ – vérifiez le prix actuel sur le site",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mapHint": {
+    "message": "Les repères bleus sont les stations de cette page, les orange vos meilleures offres, les verts les offres épinglées. Les repères creux sont des lieux non confirmés. Cliquez sur un repère pour y accéder."
   }
 }

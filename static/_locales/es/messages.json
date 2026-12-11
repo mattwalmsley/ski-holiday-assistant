@@ -70,9 +70,6 @@
   "mapLabel": {
     "message": "Mapa de las estaciones"
   },
-  "mapHint": {
-    "message": "Los marcadores azules son las estaciones de esta página y los naranjas, tus mejores ofertas. Haz clic en un marcador para ir a ella."
-  },
   "mapTileProblem": {
     "message": "No se cargaron los mosaicos del mapa. Revisa la URL y la clave de los mosaicos en Ajustes (un bloqueador de anuncios o de privacidad que elimine la cabecera Referer también puede causarlo) o vacía el campo para usar el mapa sin conexión."
   },
@@ -717,5 +714,39 @@
         "content": "$1"
       }
     }
+  },
+  "pinnedTitle": {
+    "message": "Ofertas fijadas"
+  },
+  "pinnedHint": {
+    "message": "Se guardan solo en este dispositivo y nunca se envían a la IA. Los precios cambian: comprueba el sitio antes de reservar."
+  },
+  "pinnedEmpty": {
+    "message": "Aún no hay nada fijado. Usa Fijar en una oferta para guardarla aquí."
+  },
+  "pinnedFull": {
+    "message": "Has fijado el máximo de $ARG1$ ofertas. Desfija una para añadir otra.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "pinButton": {
+    "message": "Fijar"
+  },
+  "unpinButton": {
+    "message": "Desfijar"
+  },
+  "pinnedSaved": {
+    "message": "Guardado el $ARG1$: consulta el sitio para ver el precio actual",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mapHint": {
+    "message": "Los marcadores azules son las estaciones de esta página, los naranjas tus mejores ofertas y los verdes las fijadas. Los marcadores huecos son lugares sin confirmar. Haz clic en un marcador para ir a ella."
   }
 }

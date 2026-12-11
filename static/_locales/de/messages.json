@@ -70,9 +70,6 @@
   "mapLabel": {
     "message": "Karte der Skigebiete"
   },
-  "mapHint": {
-    "message": "Blaue Markierungen sind die Skigebiete dieser Seite, orange deine besten Angebote. Klicke auf eine Markierung, um dorthin zu springen."
-  },
   "mapTileProblem": {
     "message": "Die Kartenkacheln wurden nicht geladen. Prüfe die Kachel-URL und den Schlüssel in den Einstellungen (auch ein Werbe- oder Datenschutzblocker, der den Referer-Header entfernt, kann die Ursache sein) oder leere das Feld, um die Offline-Karte zu verwenden."
   },
@@ -717,5 +714,39 @@
         "content": "$1"
       }
     }
+  },
+  "pinnedTitle": {
+    "message": "Angeheftete Angebote"
+  },
+  "pinnedHint": {
+    "message": "Nur auf diesem Gerät gespeichert und nie an die KI gesendet. Preise ändern sich – prüfe die Seite vor der Buchung."
+  },
+  "pinnedEmpty": {
+    "message": "Noch nichts angeheftet. Nutze „Anheften“ bei einem Angebot, um es hier zu behalten."
+  },
+  "pinnedFull": {
+    "message": "Du hast die maximal $ARG1$ Angebote angeheftet. Löse eines, um ein weiteres anzuheften.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "pinButton": {
+    "message": "Anheften"
+  },
+  "unpinButton": {
+    "message": "Lösen"
+  },
+  "pinnedSaved": {
+    "message": "Gespeichert am $ARG1$ – aktuellen Preis auf der Seite prüfen",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mapHint": {
+    "message": "Blaue Markierungen sind die Skigebiete dieser Seite, orange deine besten Angebote, grüne die angehefteten. Hohle Markierungen sind unbestätigte Orte. Klicke auf eine Markierung, um dorthin zu springen."
   }
 }

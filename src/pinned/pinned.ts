@@ -1,0 +1,143 @@
+import { overallRating, ratingsFor, type Weights } from "../compare/ratings";
+import type { Deal } from "../deals/deals";
+import type { StorageAreaLike } from "../settings/repository";
+import type { AnalysisReport } from "../types";
+import { asNumber, asRecord, asString } from "../util";
+
+/** The most deals a user can pin; reaching it is reported, never silently evicting an older pin. */
+export const MAX_PINNED = 10;
+const KEY = "pinnedDeals";
+
+/**
+ * A listing the user pinned, saved as a snapshot so it can be viewed after leaving the page.
+ * Prices and availability change, so the UI shows `pinnedAt` and tells the user to check the site.
+ */
+export interface PinnedDeal {
+  /** Stable identity: the same listing pinned twice is one pin. */
+  readonly id: string;
+  readonly site: string;
+  readonly pageUrl: string;
+  readonly name: string;
+  readonly location: string | null;
+  readonly dates: string | null;
+  readonly priceText: string | null;
+  readonly price: number | null;
+  readonly currency: string | null;
+  /** 1-5 stars per category at the time, for the categories that had data. */
+  readonly ratings: Readonly<Record<string, number>>;
+  /** Weighted overall (1-5) at the time of pinning, or null. */
+  readonly overall: number | null;
+  /** 1-10 snow score at the time of pinning, when known. */
+  readonly snowScore: number | null;
+  readonly imageUrl?: string;
+  readonly latitude?: number;
+  readonly longitude?: number;
+  readonly locationUnverified?: boolean;
+  /** ISO timestamp. */
+  readonly pinnedAt: string;
+}
+
+export const pinnedId = (site: string, name: string, dates: string | null, priceText: string | null): string =>
+  [site, name, dates ?? "", priceText ?? ""].join("|").replace(/[^\w|]+/g, "_");
+
+/** Snapshot of listing `index` of the report on screen. */
+export function pinFromListing(report: AnalysisReport, index: number, pageUrl: string, weights: Weights, now: Date = new Date()): PinnedDeal | null {
+  const listing = report.listings[index];
+  if (!listing) return null;
+  let site: string;
+  try {
+    site = new URL(pageUrl).host;
+  } catch {
+    return null;
+  }
+  const ratings = ratingsFor(report, index);
+  const place = report.climate.find((c) => c.resort === listing.location);
+  const verdict = report.verdicts.find((v) => v.index === index);
+  return {
+    id: pinnedId(site, listing.name, listing.dates, listing.priceText),
+    site, pageUrl, name: listing.name, location: listing.location, dates: listing.dates,
+    priceText: listing.priceText, price: listing.price, currency: listing.currency,
+    ratings: Object.fromEntries(Object.entries(ratings).filter((e): e is [string, number] => typeof e[1] === "number")),
+    overall: overallRating(ratings, weights),
+    snowScore: verdict?.snowScore ?? null,
+    ...(listing.imageUrl ? { imageUrl: listing.imageUrl } : {}),
+    ...(place ? { latitude: place.latitude, longitude: place.longitude } : {}),
+    ...(place?.locationConfidence === "unverified" ? { locationUnverified: true } : {}),
+    pinnedAt: now.toISOString(),
+  };
+}
+
+/** Snapshot of a Top 5 entry (it carries a snow score but not the per-category ratings). */
+export function pinFromDeal(deal: Deal, now: Date = new Date()): PinnedDeal {
+  return {
+    id: pinnedId(deal.site, deal.name, deal.dates, deal.priceText),
+    site: deal.site, pageUrl: deal.pageUrl, name: deal.name, location: deal.location, dates: deal.dates,
+    priceText: deal.priceText, price: deal.price, currency: deal.currency,
+    ratings: { snow: Math.min(5, Math.max(1, Math.round(deal.snowScore / 2))) },
+    overall: null,
+    snowScore: deal.snowScore,
+    ...(deal.imageUrl ? { imageUrl: deal.imageUrl } : {}),
+    ...(deal.latitude !== undefined && deal.longitude !== undefined ? { latitude: deal.latitude, longitude: deal.longitude } : {}),
+    ...(deal.locationUnverified ? { locationUnverified: true } : {}),
+    pinnedAt: now.toISOString(),
+  };
+}
+
+export type PinResult = "added" | "exists" | "full";
+
+/**
+ * Pinned deals persist in chrome.storage.local (this device only; never synced and never sent to the AI),
+ * separate from the in-memory session Top 5.
+ */
+export class PinnedStore {
+  constructor(private readonly area: StorageAreaLike) {}
+
+  async all(): Promise<PinnedDeal[]> {
+    const raw = (await this.area.get(KEY))[KEY];
+    return Array.isArray(raw) ? (raw as unknown[]).map(parsePinned).filter((p): p is PinnedDeal => p !== null).slice(0, MAX_PINNED) : [];
+  }
+
+  async has(id: string): Promise<boolean> {
+    return (await this.all()).some((p) => p.id === id);
+  }
+
+  /** Newest first. Never drops an existing pin to make room. */
+  async add(deal: PinnedDeal): Promise<PinResult> {
+    const current = await this.all();
+    if (current.some((p) => p.id === deal.id)) return "exists";
+    if (current.length >= MAX_PINNED) return "full";
+    await this.area.set({ [KEY]: [deal, ...current] });
+    return "added";
+  }
+
+  async remove(id: string): Promise<void> {
+    await this.area.set({ [KEY]: (await this.all()).filter((p) => p.id !== id) });
+  }
+
+  async clear(): Promise<void> {
+    await this.area.remove(KEY);
+  }
+}
+
+function parsePinned(item: unknown): PinnedDeal | null {
+  const r = asRecord(item);
+  const id = asString(r?.["id"]), name = asString(r?.["name"]), site = asString(r?.["site"]);
+  const pageUrl = asString(r?.["pageUrl"]), pinnedAt = asString(r?.["pinnedAt"]);
+  if (!r || !id || !name || !site || !pageUrl || !pinnedAt) return null;
+  const ratings: Record<string, number> = {};
+  for (const [key, value] of Object.entries(asRecord(r["ratings"]) ?? {})) {
+    const n = asNumber(value);
+    if (n !== null) ratings[key] = n;
+  }
+  const latitude = asNumber(r["latitude"]), longitude = asNumber(r["longitude"]);
+  const image = asString(r["imageUrl"]);
+  return {
+    id, site, pageUrl, name, pinnedAt, ratings,
+    location: asString(r["location"]), dates: asString(r["dates"]), priceText: asString(r["priceText"]),
+    price: asNumber(r["price"]), currency: asString(r["currency"]),
+    overall: asNumber(r["overall"]), snowScore: asNumber(r["snowScore"]),
+    ...(image ? { imageUrl: image } : {}),
+    ...(latitude !== null && longitude !== null ? { latitude, longitude } : {}),
+    ...(r["locationUnverified"] === true ? { locationUnverified: true } : {}),
+  };
+}

@@ -70,9 +70,6 @@
   "mapLabel": {
     "message": "Map of the resorts"
   },
-  "mapHint": {
-    "message": "Blue pins are this page's resorts, orange are your top deals. Click a pin to jump to it."
-  },
   "mapTileProblem": {
     "message": "The map tiles didn't load. Check the tile URL and key in Settings (an ad or privacy blocker that strips Referer headers can also cause this), or clear the field to use the offline map."
   },
@@ -717,5 +714,39 @@
         "content": "$1"
       }
     }
+  },
+  "pinnedTitle": {
+    "message": "Pinned deals"
+  },
+  "pinnedHint": {
+    "message": "Saved on this device only and never sent to the AI. Prices change, so check the site before you book."
+  },
+  "pinnedEmpty": {
+    "message": "Nothing pinned yet. Use Pin on a listing to keep it here."
+  },
+  "pinnedFull": {
+    "message": "You've pinned the maximum of $ARG1$ deals. Unpin one to add another.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "pinButton": {
+    "message": "Pin"
+  },
+  "unpinButton": {
+    "message": "Unpin"
+  },
+  "pinnedSaved": {
+    "message": "Saved $ARG1$ – check the site for the current price",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mapHint": {
+    "message": "Blue pins are this page's resorts, orange are your top deals, green are pinned. Hollow pins are unconfirmed places. Click a pin to jump to it."
   }
 }
