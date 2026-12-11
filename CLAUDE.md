@@ -32,6 +32,7 @@ on the extension card; removing the extension wipes its local settings (includin
 | `src/analysis/`, `src/climate/`, `src/compare/` | Analyser, Open-Meteo client, ratings and value scoring. |
 | `src/snow/` | Optional SnowSure source (REST, cached, retried, off by default) and `CompositeSnowSource`, which keeps Open-Meteo as the base. See `docs/snow-score.md#sources`. |
 | `src/auto/`, `src/deals/`, `src/map/` | Opt-in auto-analyse, session top deals, offline resort map. |
+| `src/score/` | Deterministic, explainable snow score (`snowScore.ts`) and altitude resolution / AI altitude estimates (`elevation.ts`); design in `docs/snow-score.md`. |
 | `src/sidepanel/`, `src/options/`, `src/ui/`, `src/settings/`, `src/theme.ts` | UI, settings storage, theming. |
 | `src/debug.ts` | Run log persisted to `chrome.storage.local` under `debug:lastRun`. |
 | `static/` | Manifest, HTML, CSS, icons; copied into `dist/` by `build.mjs`. |
