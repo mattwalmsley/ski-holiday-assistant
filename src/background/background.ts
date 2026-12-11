@@ -20,7 +20,7 @@ const translate = (): ReturnType<typeof translatorFromPreferences> => translator
 
 const profile = async (): Promise<TravellerProfile> => {
   const prefs = await preferences.load();
-  return { interests: enabledInterests(prefs.weights), note: prefs.note };
+  return { interests: enabledInterests(prefs.weights), note: prefs.note, discipline: prefs.discipline, ability: prefs.ability };
 };
 
 const service = new AnalysisService({
@@ -47,6 +47,13 @@ chrome.runtime.onMessage.addListener(
     if (message.type === "GET_DEBUG") {
       const meta = { extensionVersion: chrome.runtime.getManifest().version, generatedAt: new Date().toISOString() };
       void debug.buildReport(meta).then((text) => sendResponse({ kind: "debug", text }));
+      return true;
+    }
+    if (message.type === "SUGGEST") {
+      service
+        .suggestSettings(message.note)
+        .then((suggestion) => sendResponse({ kind: "suggestion", suggestion }))
+        .catch((err: unknown) => sendResponse({ kind: "error", error: err instanceof Error ? err.message : String(err) }));
       return true;
     }
     if (message.type === "RETRY") {

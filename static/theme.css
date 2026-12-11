@@ -53,3 +53,22 @@ button.icon, button.sm, .deals button, .notices-actions button, .status-actions 
 button.icon { min-width: var(--control-h-sm); padding: 3px 7px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
 .hint { color: var(--muted); font-size: 12px; font-weight: 400; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
+
+/* Traveller profile (preset, discipline, ability, filters, customise) - side panel and Settings */
+.profile-field { display: flex; flex-direction: column; gap: 2px; margin: 6px 0; font-size: 12.5px; }
+.profile-field select, .profile-field input { width: 100%; min-height: var(--control-h-sm); font-size: 12.5px; }
+.profile-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.profile-check { display: flex; align-items: center; gap: 6px; margin: 6px 0; font-size: 12.5px; }
+.profile-filters, .profile-customise { margin-top: 8px; font-size: 12.5px; }
+.profile-filters > summary, .profile-customise > summary { cursor: pointer; font-weight: 600; }
+.profile-suggest { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 8px; }
+.profile-proposal, .profile-conflicts { font-size: 12.5px; }
+.profile-proposal ul { margin: 4px 0 6px 18px; padding: 0; }
+.profile-proposal button, .profile-conflict button { margin: 2px 6px 2px 0; }
+.profile-conflict { margin-top: 8px; padding: 6px 8px; border: 1px solid var(--border-strong); border-radius: var(--r-card); background: var(--surface-2); }
+.profile-conflict p { margin: 0 0 4px; }
+.filters-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); margin: 6px 2px; }
+button.link-button { border: 0; background: none; color: var(--accent); padding: 0; min-height: 0; text-decoration: underline; }
+.why-up, .why-down { margin: 2px 0 0; font-size: 12px; }
+.why-up { color: var(--muted); }
+.why-down { color: var(--muted); }

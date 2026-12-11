@@ -2,6 +2,7 @@ import type { StorageAreaLike } from "./repository";
 import { cleanNote } from "../compare/interests";
 import { ALL_CATEGORIES, DEFAULT_WEIGHTS, type Weights } from "../compare/ratings";
 import { asNumber, asRecord, asString } from "../util";
+import { BOARD_FILTERS, DEFAULT_SELECTION, NO_FILTERS, findPreset, isAbility, isDiscipline, type Ability, type BoardFilter, type Discipline, type Filters } from "../compare/profile";
 import { isSupportedLocale, type LanguagePreference } from "../i18n/locales";
 
 export type ThemePreference = "system" | "light" | "dark";
@@ -18,9 +19,16 @@ export interface Preferences {
   readonly language: LanguagePreference;
   /** Optional free text: what matters to this traveller. Sent to the AI with the listings. */
   readonly note: string;
+  /** What the traveller rides; shapes the slope-access reasoning. Stored locally, sent to the AI only as a word. */
+  readonly discipline: Discipline;
+  readonly ability: Ability;
+  /** The preset last picked ("" = custom); cleared as soon as a selector is changed by hand. */
+  readonly preset: string;
+  /** Hard filters: deals that fail them are hidden. */
+  readonly filters: Filters;
 }
 
-export const DEFAULT_PREFERENCES: Preferences = { theme: "system", backupToAccount: false, weights: DEFAULT_WEIGHTS, tileUrl: "", language: "auto", note: "" };
+export const DEFAULT_PREFERENCES: Preferences = { theme: "system", backupToAccount: false, weights: DEFAULT_WEIGHTS, tileUrl: "", language: "auto", note: "", ...DEFAULT_SELECTION, preset: "", filters: NO_FILTERS };
 const KEY = "preferences";
 
 /** Non-secret UI preferences; never contains the API key. */
@@ -37,12 +45,27 @@ export class PreferencesRepository {
       tileUrl: asString(raw?.["tileUrl"]) ?? "",
       language: parseLanguage(raw?.["language"]),
       note: cleanNote(asString(raw?.["note"]) ?? ""),
+      discipline: isDiscipline(raw?.["discipline"]) ? raw["discipline"] : DEFAULT_SELECTION.discipline,
+      ability: isAbility(raw?.["ability"]) ? raw["ability"] : DEFAULT_SELECTION.ability,
+      preset: findPreset(asString(raw?.["preset"]) ?? "") ? (asString(raw?.["preset"]) ?? "") : "",
+      filters: parseFilters(raw?.["filters"]),
     };
   }
 
   async save(prefs: Preferences): Promise<void> {
     await this.area.set({ [KEY]: prefs });
   }
+}
+
+function parseFilters(raw: unknown): Filters {
+  const r = asRecord(raw);
+  const max = asNumber(r?.["maxPrice"]);
+  const board = asString(r?.["board"]);
+  return {
+    maxPrice: max !== null && max > 0 ? Math.round(max) : null,
+    skiInOut: r?.["skiInOut"] === true,
+    board: (BOARD_FILTERS as readonly string[]).includes(board ?? "") ? (board as BoardFilter) : "any",
+  };
 }
 
 function parseLanguage(raw: unknown): LanguagePreference {

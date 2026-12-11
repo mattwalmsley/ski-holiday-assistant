@@ -575,9 +575,6 @@
   "btnRelearn": {
     "message": "Seite neu lernen"
   },
-  "panelPriorities": {
-    "message": "Deine Prioritäten"
-  },
   "sectionPriorities": {
     "message": "Deine Prioritäten"
   },
@@ -749,14 +746,171 @@
   "pinnedEmpty": {
     "message": "Noch nichts angeheftet. Nutze die Stecknadel bei einem Angebot, um es hier zu behalten."
   },
-  "scoreLabel10": {
-    "message": "$ARG1$: $ARG2$ von 10",
+  "panelPriorities": {
+    "message": "Dein Profil"
+  },
+  "profilePreset": {
+    "message": "Ausgangspunkt"
+  },
+  "presetCustom": {
+    "message": "Benutzerdefiniert"
+  },
+  "presetIntermediateBoarder": {
+    "message": "Snowboarder mit mittlerem Niveau"
+  },
+  "presetFamilyYoungKids": {
+    "message": "Familie mit kleinen Kindern"
+  },
+  "presetApresGroup": {
+    "message": "Après-Ski-Gruppe"
+  },
+  "presetBeginnerCouple": {
+    "message": "Anfängerpaar"
+  },
+  "labelDiscipline": {
+    "message": "Fährt"
+  },
+  "disciplineSki": {
+    "message": "Ski"
+  },
+  "disciplineSnowboard": {
+    "message": "Snowboard"
+  },
+  "disciplineBoth": {
+    "message": "Beides"
+  },
+  "labelAbility": {
+    "message": "Niveau"
+  },
+  "abilityBeginner": {
+    "message": "Anfänger"
+  },
+  "abilityIntermediate": {
+    "message": "Fortgeschritten"
+  },
+  "abilityAdvanced": {
+    "message": "Experte"
+  },
+  "filtersTitle": {
+    "message": "Filter (blenden Angebote aus)"
+  },
+  "filterMaxPrice": {
+    "message": "Höchstpreis"
+  },
+  "filterNoLimit": {
+    "message": "Kein Limit"
+  },
+  "filterSkiInOut": {
+    "message": "Nur Ski-in/Ski-out"
+  },
+  "filterBoard": {
+    "message": "Verpflegung"
+  },
+  "boardAny": {
+    "message": "Beliebig"
+  },
+  "boardSelfcatering": {
+    "message": "Selbstverpflegung oder besser"
+  },
+  "boardBb": {
+    "message": "Frühstück oder besser"
+  },
+  "boardHalf": {
+    "message": "Halbpension oder besser"
+  },
+  "boardFull": {
+    "message": "Vollpension oder besser"
+  },
+  "boardAllinc": {
+    "message": "All inclusive"
+  },
+  "filtersHint": {
+    "message": "Filter blenden Angebote aus; Prioritäten ändern nur die Reihenfolge. Das Preislimit nutzt die Währung der jeweiligen Seite. Angebote ohne Preis oder Verpflegungsangabe bleiben sichtbar."
+  },
+  "customise": {
+    "message": "Anpassen"
+  },
+  "conflictDiscipline": {
+    "message": "Deine Notiz deutet auf $ARG1$ hin, aber „Fährt“ ist anders eingestellt.",
     "placeholders": {
       "arg1": {
         "content": "$1"
-      },
-      "arg2": {
-        "content": "$2"
+      }
+    }
+  },
+  "conflictAbility": {
+    "message": "Deine Notiz deutet auf das Niveau $ARG1$ hin, aber „Niveau“ ist anders eingestellt.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "conflictBoardOff": {
+    "message": "Du fährst Snowboard, aber die Priorität Snowboard ist aus. Auf $ARG1$ stellen?",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "conflictFix": {
+    "message": "Einstellungen anpassen"
+  },
+  "conflictKeep": {
+    "message": "Meine behalten"
+  },
+  "suggestButton": {
+    "message": "Einstellungen aus meiner Notiz vorschlagen"
+  },
+  "suggestHint": {
+    "message": "Sendet deine Notiz an deinen KI-Anbieter, nur wenn du hier drückst."
+  },
+  "suggestNeedNote": {
+    "message": "Schreibe zuerst eine Notiz."
+  },
+  "suggestWorking": {
+    "message": "Frage die KI…"
+  },
+  "suggestNone": {
+    "message": "Nichts zu ändern: Deine Einstellungen passen schon zur Notiz."
+  },
+  "suggestProposal": {
+    "message": "Die KI schlägt diese Änderungen vor:"
+  },
+  "suggestApply": {
+    "message": "Übernehmen"
+  },
+  "suggestCancel": {
+    "message": "Abbrechen"
+  },
+  "filtersHidden": {
+    "message": "$ARG1$ Angebot(e) durch deine Filter ausgeblendet.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "filtersShowAnyway": {
+    "message": "Trotzdem anzeigen"
+  },
+  "filtersHide": {
+    "message": "Wieder ausblenden"
+  },
+  "rankUp": {
+    "message": "Pluspunkte: $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "rankDown": {
+    "message": "Schwächen: $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
       }
     }
   }

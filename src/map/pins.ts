@@ -1,3 +1,4 @@
+import { snowStars } from "../compare/ratings";
 import type { Deal } from "../deals/deals";
 import type { PinnedDeal } from "../pinned/pinned";
 import type { AnalysisReport } from "../types";
@@ -84,7 +85,7 @@ export function pinsFromDeals(deals: readonly Deal[]): MapPin[] {
       latitude: d.latitude,
       longitude: d.longitude as number,
       label: d.name,
-      detail: [d.priceText, `${d.snowScore}/10`].filter(Boolean).join(" · "),
+      detail: [d.priceText, `${snowStars(d.snowScore)}/5`].filter(Boolean).join(" · "),
       targetId: dealId(dealKey(d)),
       ...(d.locationUnverified ? { uncertain: true } : {}),
     });

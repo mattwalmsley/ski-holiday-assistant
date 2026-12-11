@@ -7,6 +7,7 @@ import type { LlmProvider } from "../llm/provider";
 import type { DebugSink } from "../debug";
 import { englishTranslator } from "../i18n/english";
 import type { Translator } from "../i18n/translator";
+import { SettingsSuggester, type SuggestedSettings } from "../compare/suggest";
 import { EMPTY_PROFILE, type TravellerProfile } from "../compare/interests";
 import type { SettingsRepository } from "../settings/repository";
 import type {
@@ -39,6 +40,16 @@ export class NoListingsError extends Error {}
 
 export class AnalysisService {
   constructor(private readonly deps: ServiceDeps) {}
+
+  /** Maps the user's note onto selector values. Called only when the user asks; nothing is applied here. */
+  async suggestSettings(note: string): Promise<SuggestedSettings> {
+    const { settings, debug } = this.deps;
+    const tr = await (this.deps.translate?.() ?? Promise.resolve(englishTranslator()));
+    const config = await settings.load();
+    if (!config) throw new Error(tr.t("errNoConfig"));
+    debug.record("suggest-settings", { noteLength: note.length });
+    return new SettingsSuggester(this.deps.createLlm(config)).suggest(note);
+  }
 
   /** Rates only the listings a previous analysis could not rate (the panel merges the result into its report). */
   async retry(report: AnalysisReport, indexes: readonly number[]): Promise<RetryResult> {

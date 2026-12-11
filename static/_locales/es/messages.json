@@ -575,9 +575,6 @@
   "btnRelearn": {
     "message": "Reaprender sitio"
   },
-  "panelPriorities": {
-    "message": "Tus prioridades"
-  },
   "sectionPriorities": {
     "message": "Tus prioridades"
   },
@@ -749,14 +746,171 @@
   "pinnedEmpty": {
     "message": "Aún no hay nada fijado. Usa la chincheta en una oferta para guardarla aquí."
   },
-  "scoreLabel10": {
-    "message": "$ARG1$: $ARG2$ de 10",
+  "panelPriorities": {
+    "message": "Tu perfil"
+  },
+  "profilePreset": {
+    "message": "Punto de partida"
+  },
+  "presetCustom": {
+    "message": "Personalizado"
+  },
+  "presetIntermediateBoarder": {
+    "message": "Snowboarder de nivel intermedio"
+  },
+  "presetFamilyYoungKids": {
+    "message": "Familia con niños pequeños"
+  },
+  "presetApresGroup": {
+    "message": "Grupo centrado en el après-ski"
+  },
+  "presetBeginnerCouple": {
+    "message": "Pareja principiante"
+  },
+  "labelDiscipline": {
+    "message": "Practica"
+  },
+  "disciplineSki": {
+    "message": "Esquí"
+  },
+  "disciplineSnowboard": {
+    "message": "Snowboard"
+  },
+  "disciplineBoth": {
+    "message": "Ambos"
+  },
+  "labelAbility": {
+    "message": "Nivel"
+  },
+  "abilityBeginner": {
+    "message": "Principiante"
+  },
+  "abilityIntermediate": {
+    "message": "Intermedio"
+  },
+  "abilityAdvanced": {
+    "message": "Avanzado"
+  },
+  "filtersTitle": {
+    "message": "Filtros (ocultan ofertas)"
+  },
+  "filterMaxPrice": {
+    "message": "Precio máx."
+  },
+  "filterNoLimit": {
+    "message": "Sin límite"
+  },
+  "filterSkiInOut": {
+    "message": "Solo pie de pista"
+  },
+  "filterBoard": {
+    "message": "Régimen"
+  },
+  "boardAny": {
+    "message": "Cualquiera"
+  },
+  "boardSelfcatering": {
+    "message": "Sin comidas o mejor"
+  },
+  "boardBb": {
+    "message": "Alojamiento y desayuno o mejor"
+  },
+  "boardHalf": {
+    "message": "Media pensión o mejor"
+  },
+  "boardFull": {
+    "message": "Pensión completa o mejor"
+  },
+  "boardAllinc": {
+    "message": "Todo incluido"
+  },
+  "filtersHint": {
+    "message": "Los filtros ocultan ofertas; las prioridades solo cambian el orden. El límite de precio usa la moneda de cada sitio. Se mantienen las ofertas sin precio o sin régimen indicado."
+  },
+  "customise": {
+    "message": "Personalizar"
+  },
+  "conflictDiscipline": {
+    "message": "Tu nota sugiere $ARG1$, pero «Practica» está configurado de otra forma.",
     "placeholders": {
       "arg1": {
         "content": "$1"
-      },
-      "arg2": {
-        "content": "$2"
+      }
+    }
+  },
+  "conflictAbility": {
+    "message": "Tu nota sugiere el nivel $ARG1$, pero «Nivel» está configurado de otra forma.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "conflictBoardOff": {
+    "message": "Practicas snowboard, pero la prioridad Snowboard está desactivada. ¿Ponerla en $ARG1$?",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "conflictFix": {
+    "message": "Actualizar ajustes"
+  },
+  "conflictKeep": {
+    "message": "Mantener los míos"
+  },
+  "suggestButton": {
+    "message": "Sugerir ajustes según mi nota"
+  },
+  "suggestHint": {
+    "message": "Envía tu nota a tu proveedor de IA, solo cuando pulsas este botón."
+  },
+  "suggestNeedNote": {
+    "message": "Escribe primero una nota."
+  },
+  "suggestWorking": {
+    "message": "Preguntando a la IA…"
+  },
+  "suggestNone": {
+    "message": "Nada que cambiar: tus ajustes ya coinciden con tu nota."
+  },
+  "suggestProposal": {
+    "message": "La IA sugiere estos cambios:"
+  },
+  "suggestApply": {
+    "message": "Aplicar"
+  },
+  "suggestCancel": {
+    "message": "Cancelar"
+  },
+  "filtersHidden": {
+    "message": "$ARG1$ oferta(s) oculta(s) por tus filtros.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "filtersShowAnyway": {
+    "message": "Mostrar igualmente"
+  },
+  "filtersHide": {
+    "message": "Ocultar de nuevo"
+  },
+  "rankUp": {
+    "message": "Puntos fuertes: $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "rankDown": {
+    "message": "Puntos débiles: $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
       }
     }
   }

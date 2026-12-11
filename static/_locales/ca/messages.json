@@ -575,9 +575,6 @@
   "btnRelearn": {
     "message": "Reaprèn el lloc"
   },
-  "panelPriorities": {
-    "message": "Les teves prioritats"
-  },
   "sectionPriorities": {
     "message": "Les teves prioritats"
   },
@@ -749,14 +746,171 @@
   "pinnedEmpty": {
     "message": "Encara no hi ha res fixat. Utilitza la xinxeta en una oferta per conservar-la aquí."
   },
-  "scoreLabel10": {
-    "message": "$ARG1$: $ARG2$ de 10",
+  "panelPriorities": {
+    "message": "El teu perfil"
+  },
+  "profilePreset": {
+    "message": "Punt de partida"
+  },
+  "presetCustom": {
+    "message": "Personalitzat"
+  },
+  "presetIntermediateBoarder": {
+    "message": "Surfista de neu de nivell intermedi"
+  },
+  "presetFamilyYoungKids": {
+    "message": "Família amb nens petits"
+  },
+  "presetApresGroup": {
+    "message": "Grup centrat en l'après-ski"
+  },
+  "presetBeginnerCouple": {
+    "message": "Parella de principiants"
+  },
+  "labelDiscipline": {
+    "message": "Practica"
+  },
+  "disciplineSki": {
+    "message": "Esquí"
+  },
+  "disciplineSnowboard": {
+    "message": "Snowboard"
+  },
+  "disciplineBoth": {
+    "message": "Tots dos"
+  },
+  "labelAbility": {
+    "message": "Nivell"
+  },
+  "abilityBeginner": {
+    "message": "Principiant"
+  },
+  "abilityIntermediate": {
+    "message": "Intermedi"
+  },
+  "abilityAdvanced": {
+    "message": "Avançat"
+  },
+  "filtersTitle": {
+    "message": "Filtres (amaguen ofertes)"
+  },
+  "filterMaxPrice": {
+    "message": "Preu màx."
+  },
+  "filterNoLimit": {
+    "message": "Sense límit"
+  },
+  "filterSkiInOut": {
+    "message": "Només ski-in/ski-out"
+  },
+  "filterBoard": {
+    "message": "Règim"
+  },
+  "boardAny": {
+    "message": "Qualsevol"
+  },
+  "boardSelfcatering": {
+    "message": "Sense menjars o millor"
+  },
+  "boardBb": {
+    "message": "Allotjament i esmorzar o millor"
+  },
+  "boardHalf": {
+    "message": "Mitja pensió o millor"
+  },
+  "boardFull": {
+    "message": "Pensió completa o millor"
+  },
+  "boardAllinc": {
+    "message": "Tot inclòs"
+  },
+  "filtersHint": {
+    "message": "Els filtres amaguen ofertes; les prioritats només canvien l'ordre. El límit de preu fa servir la moneda de cada lloc. Es mantenen les ofertes sense preu o sense règim indicat."
+  },
+  "customise": {
+    "message": "Personalitza"
+  },
+  "conflictDiscipline": {
+    "message": "La teva nota suggereix $ARG1$, però «Practica» està configurat d'una altra manera.",
     "placeholders": {
       "arg1": {
         "content": "$1"
-      },
-      "arg2": {
-        "content": "$2"
+      }
+    }
+  },
+  "conflictAbility": {
+    "message": "La teva nota suggereix el nivell $ARG1$, però «Nivell» està configurat d'una altra manera.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "conflictBoardOff": {
+    "message": "Practiques snowboard, però la prioritat Snowboard està desactivada. La poses a $ARG1$?",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "conflictFix": {
+    "message": "Actualitza la configuració"
+  },
+  "conflictKeep": {
+    "message": "Mantén la meva"
+  },
+  "suggestButton": {
+    "message": "Suggereix ajustos a partir de la meva nota"
+  },
+  "suggestHint": {
+    "message": "Envia la teva nota al teu proveïdor d'IA, només quan prems aquest botó."
+  },
+  "suggestNeedNote": {
+    "message": "Escriu primer una nota."
+  },
+  "suggestWorking": {
+    "message": "Preguntant a la IA…"
+  },
+  "suggestNone": {
+    "message": "Res a canviar: els teus ajustos ja coincideixen amb la nota."
+  },
+  "suggestProposal": {
+    "message": "La IA suggereix aquests canvis:"
+  },
+  "suggestApply": {
+    "message": "Aplica"
+  },
+  "suggestCancel": {
+    "message": "Cancel·la"
+  },
+  "filtersHidden": {
+    "message": "$ARG1$ oferta/es amagada/es pels teus filtres.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "filtersShowAnyway": {
+    "message": "Mostra igualment"
+  },
+  "filtersHide": {
+    "message": "Amaga de nou"
+  },
+  "rankUp": {
+    "message": "Punts forts: $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "rankDown": {
+    "message": "Punts febles: $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
       }
     }
   }

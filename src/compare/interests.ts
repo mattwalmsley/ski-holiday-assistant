@@ -1,4 +1,5 @@
 import type { Weights } from "./ratings";
+import type { Ability, Discipline } from "./profile";
 
 /**
  * A personal priority the AI rates from the listing text and what it knows about the resort.
@@ -50,6 +51,8 @@ export function cleanNote(raw: string): string {
 export interface TravellerProfile {
   readonly interests: readonly InterestCategory[];
   readonly note: string;
+  readonly discipline: Discipline;
+  readonly ability: Ability;
 }
 
-export const EMPTY_PROFILE: TravellerProfile = { interests: [], note: "" };
+export const EMPTY_PROFILE: TravellerProfile = { interests: [], note: "", discipline: "both", ability: "intermediate" };

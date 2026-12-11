@@ -84,7 +84,7 @@ describe("rating with priorities", () => {
 });
 
 describe("analyser prompt", () => {
-  const profile = (ids: string[], note = "") => ({ interests: INTEREST_CATEGORIES.filter((c) => ids.includes(c.id)), note });
+  const profile = (ids: string[], note = "") => ({ interests: INTEREST_CATEGORIES.filter((c) => ids.includes(c.id)), note, discipline: "both" as const, ability: "intermediate" as const });
   const run = async (llm: Scripted, p: ReturnType<typeof profile>): Promise<AnalysisReport> =>
     new HolidayAnalyser(llm, climate, () => undefined, englishTranslator(), p).analyse([listing], 3);
 

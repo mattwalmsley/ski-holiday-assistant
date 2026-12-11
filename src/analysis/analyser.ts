@@ -2,6 +2,7 @@ import { LlmError, type LlmProvider } from "../llm/provider";
 import type { ResortDataSource } from "../climate/openMeteo";
 import type { AnalysisReport, InterestRating, Listing, ListingVerdict, ReportNotice, ResortClimate } from "../types";
 import { EMPTY_PROFILE, type TravellerProfile } from "../compare/interests";
+import { slopeAccessGuidance } from "../compare/profile";
 import { englishTranslator } from "../i18n/english";
 import type { Translator } from "../i18n/translator";
 import { asNumber, asRecord, asString, extractJson, inferMonth, mapLimit } from "../util";
@@ -193,8 +194,7 @@ export class HolidayAnalyser {
    */
   private interestPrompt(): string[] {
     const { interests, note } = this.profile;
-    if (interests.length === 0 && note === "") return [];
-    const lines: string[] = [""];
+    const lines: string[] = ["", slopeAccessGuidance(this.profile)];
     if (interests.length > 0) {
       lines.push(
         "The traveller also cares about these priorities. Add to EVERY verdict an \"interests\" object with one entry per id below:",
