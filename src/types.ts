@@ -24,6 +24,8 @@ export interface Listing {
   readonly price: number | null;
   readonly currency: string | null;
   readonly extras: Readonly<Record<string, string>>;
+  /** Absolute https URL of the listing photo shown on the page, if one was found. Never sent to the AI. */
+  readonly imageUrl?: string;
 }
 
 /** What a schema actually hit on the live page – the key evidence when learning fails. */

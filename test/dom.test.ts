@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { CardFinder } from "../src/dom/cardFinder";
 import { PageSampler } from "../src/dom/pageSampler";
 import { DomReducer } from "../src/dom/reducer";
+import { SchemaExtractor, findImageUrl } from "../src/schema/extractor";
+import { SchemaValidator } from "../src/schema/validator";
 import { loadFixture } from "./helpers";
 
 describe("CardFinder", () => {
@@ -101,5 +103,27 @@ describe("regressions: long class lists and modifier classes (Sunweb-style marku
     expect(sample?.cardCount).toBe(3);
     expect(sample?.cardHint).toBe('[data-qa="product-card"]');
     expect(parse(html).querySelectorAll(sample?.cardHint ?? "").length).toBe(3);
+  });
+});
+
+describe("listing photos", () => {
+  const card = (html: string): Element => parse(`<article>${html}</article>`).body.firstElementChild as Element;
+
+  it("finds lazy-loaded, srcset and relative images, skipping data URIs and non-https", () => {
+    expect(findImageUrl(card('<img src="data:image/gif;base64,AAAA" data-src="https://cdn.test/a.jpg">'))).toBe("https://cdn.test/a.jpg");
+    expect(findImageUrl(card('<img srcset="https://cdn.test/b.jpg 1x, https://cdn.test/b2.jpg 2x">'))).toBe("https://cdn.test/b.jpg");
+    expect(findImageUrl(card('<picture><source srcset="https://cdn.test/c.webp 400w"><img></picture>'))).toBe("https://cdn.test/c.webp");
+    expect(findImageUrl(card('<img src="http://insecure.test/d.jpg">'))).toBeNull();
+    expect(findImageUrl(card('<img src="data:image/gif;base64,AAAA">'))).toBeNull();
+    expect(findImageUrl(card("<p>no image</p>"))).toBeNull();
+  });
+
+  it("attaches the photo to extracted listings but keeps it out of the AI prompt fields", () => {
+    const doc = parse(`<div>${productCard("", "A", 5).replace("<h3", '<img src="https://cdn.test/a.jpg"><h3')}${productCard("", "B", 6)}</div>`);
+    const schema = new SchemaValidator().parse({ card: '[data-qa="product-card"]', fields: { name: "h3", price: ".Price_amount__z" } });
+    const result = new SchemaExtractor().extract(doc, schema);
+    expect(result.listings[0]?.imageUrl).toBe("https://cdn.test/a.jpg");
+    expect(result.listings[1]?.imageUrl).toBeUndefined();
+    expect(result.listings[0]?.extras).toEqual({});
   });
 });

@@ -1,6 +1,11 @@
+import { AutoAnalyseController, type AutoOutcome, type AutoStatus } from "../auto/autoAnalyser";
+import { RunTracker } from "../auto/runTracker";
+import { SessionBudget } from "../auto/sessionBudget";
+import { hydrateIcons, iconSvg } from "../ui/icons";
 import type { PanelRequest, PanelResponse, ProgressMessage } from "../messages";
 import { CATEGORIES, DEFAULT_WEIGHTS, overallRating, ratingsFor, type Weights } from "../compare/ratings";
 import { LeafletMapView, type MapView } from "../map/mapView";
+import { ExtensionOutlines } from "../map/outlines";
 import { cardId, dealId, dealKey, pinsFromDeals, pinsFromReport, type MapPin } from "../map/pins";
 import { DealsStore, dealsFromReport, topDeals } from "../deals/deals";
 import { createChromeSettings, sessionArea } from "../settings/chrome";
@@ -27,35 +32,79 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, t
   return node;
 }
 
+const tracker = new RunTracker();
+const sourceEl = $<HTMLParagraphElement>("source");
+const AUTO_LIMIT = 10;
+
+/** One analysis of one tab. Results are shown only if this is still the latest run and the tab is still on the same page. */
+async function execute(tabId: number, url: string, type: "ANALYSE" | "RELEARN", mode: "manual" | "auto"): Promise<AutoOutcome> {
+  if (mode === "manual" ? !(await ensureSiteAccess(url)) : !(await hasSiteAccess(url))) {
+    setStatus("Access to this site was not granted, so I can't read the listings.", true);
+    return "no-access";
+  }
+  const token = tracker.begin(tabId, url);
+  const month = monthSelect.value === "auto" ? null : Number.parseInt(monthSelect.value, 10);
+  const request: PanelRequest = type === "ANALYSE" ? { type, tabId, month } : { type, tabId };
+  analyseBtn.disabled = relearnBtn.disabled = true;
+  if (mode === "manual") resultsEl.replaceChildren();
+  resultsEl.setAttribute("aria-busy", "true");
+  setStatus(mode === "auto" ? "Analysing the new page…" : "Starting…", false);
+  try {
+    const response = (await chrome.runtime.sendMessage(request)) as PanelResponse;
+    const current = await chrome.tabs.get(tabId).catch(() => null);
+    if (!tracker.accepts(token, current?.url ?? null)) {
+      // A newer run replaced this one, or the tab moved on: these results belong to another page.
+      if (mode === "manual") setStatus("The page changed while I was analysing it, so I discarded those results. Analyse again.", true);
+      return "stale";
+    }
+    if (response.kind === "report") {
+      setStatus("", false);
+      resultsEl.replaceChildren();
+      render(response.report);
+      sourceEl.textContent = `Results for ${displayUrl(token.url)}`;
+      sourceEl.hidden = false;
+      await deals.record(dealsFromReport(response.report, token.url));
+      await renderDeals();
+      if (mode === "manual") await auto.anchorTo(tabId, token.url); // auto runs are re-anchored by the controller itself
+      return "done";
+    }
+    if (response.kind === "error") {
+      setStatus(response.error, true);
+      return /couldn't find a list of priced/i.test(response.error) ? "no-listings" : "error";
+    }
+    return "error";
+  } catch (err) {
+    setStatus(err instanceof Error ? err.message : String(err), true);
+    return "error";
+  } finally {
+    resultsEl.removeAttribute("aria-busy");
+    analyseBtn.disabled = relearnBtn.disabled = false;
+  }
+}
+
+function displayUrl(url: string): string {
+  try {
+    const u = new URL(url);
+    return `${u.host}${u.pathname}`;
+  } catch {
+    return url;
+  }
+}
+
 async function run(type: "ANALYSE" | "RELEARN"): Promise<void> {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (tab?.id === undefined) {
+  if (tab?.id === undefined || !tab.url) {
     setStatus("No active tab.", true);
     return;
   }
-  if (!(await ensureSiteAccess(tab.url))) {
-    setStatus("Access to this site was not granted, so I can't read the listings.", true);
-    return;
-  }
-  const month = monthSelect.value === "auto" ? null : Number.parseInt(monthSelect.value, 10);
-  const request: PanelRequest = type === "ANALYSE" ? { type, tabId: tab.id, month } : { type, tabId: tab.id };
-  analyseBtn.disabled = relearnBtn.disabled = true;
-  resultsEl.replaceChildren();
-  setStatus("Starting…", false);
+  await execute(tab.id, tab.url, type, "manual");
+}
+
+async function hasSiteAccess(url: string): Promise<boolean> {
   try {
-    const response = (await chrome.runtime.sendMessage(request)) as PanelResponse;
-    if (response.kind === "report") {
-      setStatus("", false);
-      render(response.report);
-      await deals.record(dealsFromReport(response.report, tab.url ?? ""));
-      await renderDeals();
-    } else if (response.kind === "error") {
-      setStatus(response.error, true);
-    }
-  } catch (err) {
-    setStatus(err instanceof Error ? err.message : String(err), true);
-  } finally {
-    analyseBtn.disabled = relearnBtn.disabled = false;
+    return await chrome.permissions.contains({ origins: [`${new URL(url).origin}/*`] });
+  } catch {
+    return false;
   }
 }
 
@@ -83,7 +132,8 @@ let weights: Weights = DEFAULT_WEIGHTS;
 
 /** Five snowflakes, `stars` of them filled. Screen readers get the number instead of the glyphs. */
 function flakes(stars: number, label: string): HTMLElement {
-  const wrap = el("span", "flakes");
+  const level = stars >= 4 ? "high" : stars >= 3 ? "mid" : "low";
+  const wrap = el("span", `flakes lvl-${level}`);
   wrap.setAttribute("role", "img");
   wrap.setAttribute("aria-label", `${label}: ${stars} out of 5`);
   for (let i = 1; i <= 5; i++) {
@@ -109,6 +159,10 @@ function render(report: AnalysisReport): void {
     const verdict = report.verdicts.find((v) => v.index === index);
     const card = el("section", "card");
     card.id = cardId(index);
+    const main = el("div", "card-main");
+    const photo = thumb(listing.imageUrl);
+    if (photo) main.append(photo);
+    const text = el("div", "card-text");
     const head = el("div", "card-head");
     head.append(el("h3", undefined, listing.name));
     if (overall !== null) {
@@ -116,15 +170,17 @@ function render(report: AnalysisReport): void {
       score.append(flakes(overall, "Overall"), el("span", "overall-num", overall.toFixed(1)));
       head.append(score);
     }
-    card.append(head);
-    card.append(el("p", "meta", [listing.location, listing.dates, listing.priceText].filter(Boolean).join(" · ")));
+    text.append(head);
+    text.append(el("p", "meta", [listing.location, listing.dates, listing.priceText].filter(Boolean).join(" · ")));
+    main.append(text);
+    card.append(main);
 
     const grid = el("dl", "ratings");
     for (const category of CATEGORIES) {
       const stars = ratings[category.id];
       if (stars === undefined || weights[category.id] <= 0) continue;
       const value = el("dd");
-      value.append(flakes(stars, category.label));
+      value.append(flakes(stars, category.label), el("span", "stars-num", `${stars}/5`));
       grid.append(el("dt", undefined, category.label), value);
     }
     card.append(grid);
@@ -140,6 +196,20 @@ function render(report: AnalysisReport): void {
   }
   pagePins = pinsFromReport(report, rows.map((r) => r.index));
   updateMap();
+}
+
+/** Listing photo straight from the site's CDN: lazy, no Referer sent, and removed if it fails to load. */
+function thumb(url: string | undefined): HTMLImageElement | null {
+  if (!url?.startsWith("https://")) return null;
+  const img = el("img", "thumb");
+  img.alt = "";
+  img.loading = "lazy";
+  img.decoding = "async";
+  img.referrerPolicy = "no-referrer";
+  img.width = img.height = 72;
+  img.addEventListener("error", () => img.remove());
+  img.src = url;
+  return img;
 }
 
 function bucket(score: number): "low" | "mid" | "high" {
@@ -259,7 +329,10 @@ async function renderDeals(): Promise<void> {
   for (const d of top) {
     const li = el("li");
     li.id = dealId(dealKey(d));
-    const left = el("div");
+    const left = el("div", "deal-main");
+    const dealPhoto = thumb(d.imageUrl);
+    if (dealPhoto) left.append(dealPhoto);
+    const info = el("div");
     const href = safeHttpUrl(d.pageUrl);
     if (href) {
       const a = el("a", undefined, d.name);
@@ -267,11 +340,12 @@ async function renderDeals(): Promise<void> {
       a.target = "_blank";
       a.rel = "noopener noreferrer";
       a.title = "Open the results page this was found on";
-      left.append(a);
+      info.append(a);
     } else {
-      left.append(el("strong", undefined, d.name));
+      info.append(el("strong", undefined, d.name));
     }
-    left.append(el("div", "site", [d.location, d.dates, d.site].filter(Boolean).join(" · ")));
+    info.append(el("div", "site", [d.location, d.dates, d.site].filter(Boolean).join(" · ")));
+    left.append(info);
     const right = el("div");
     right.append(el("div", `badge s${bucket(d.snowScore)}`, `❄ ${d.snowScore}/10`));
     right.append(el("div", "site", d.priceText ?? ""));
@@ -299,7 +373,7 @@ let dealPins: MapPin[] = [];
 let mapView: MapView | null = null;
 const mapSection = $<HTMLDetailsElement>("map-section");
 const mapEl = $<HTMLDivElement>("map");
-const mapHint = $<HTMLParagraphElement>("map-hint");
+const mapNote = $<HTMLParagraphElement>("map-note");
 
 function focusTarget(pin: MapPin): void {
   const target = document.getElementById(pin.targetId);
@@ -312,12 +386,18 @@ function focusTarget(pin: MapPin): void {
 
 function updateMap(): void {
   const pins = [...pagePins, ...dealPins];
-  mapHint.hidden = pins.length > 0;
-  if (pins.length === 0 && mapView === null) return;
+  const first = mapSection.hidden && pins.length > 0;
+  mapSection.hidden = pins.length === 0;
+  if (first) mapSection.open = true;
+  if (pins.length === 0) return;
   if (mapView === null) {
     void preferences.load().then((p) => {
       if (mapView !== null) return;
-      mapView = new LeafletMapView(mapEl, p.tileUrl);
+      mapView = new LeafletMapView(mapEl, {
+        tileUrl: p.tileUrl,
+        outlines: new ExtensionOutlines(chrome.runtime.getURL("countries-50m.json"), (url) => fetch(url)),
+        onTileProblem: (message) => { mapNote.textContent = message; mapNote.hidden = false; },
+      });
       mapView.onSelect(focusTarget);
       mapView.setPins([...pagePins, ...dealPins]);
     });
@@ -327,3 +407,59 @@ function updateMap(): void {
 }
 
 mapSection.addEventListener("toggle", () => mapView?.refresh());
+
+// --- Auto-analyse: see src/auto/autoAnalyser.ts for the safety rules.
+const session = sessionArea();
+const autoBox = $<HTMLInputElement>("auto");
+const autoStatusEl = $<HTMLParagraphElement>("auto-status");
+const AUTO_KEY = "autoEnabled";
+
+const PAUSE_TEXT: Readonly<Record<string, (host: string) => string>> = {
+  "left-site": (h) => `Paused: you left ${h}. Analyse a results page to carry on.`,
+  "left-results": (h) => `Paused: this isn't a results page on ${h}. Analyse one to carry on.`,
+  "no-listings": () => "Paused: no priced listings found on that page.",
+  "no-access": () => "Paused: I don't have access to this site yet. Press Analyse page once to allow it.",
+  limit: () => `Paused: reached ${AUTO_LIMIT} auto-analyses this session. Analyse manually, or untick and retick the box to reset.`,
+  error: () => "Paused: the last auto-analysis failed (see the message above).",
+};
+
+function showAutoStatus(status: AutoStatus): void {
+  autoStatusEl.className = status.mode === "paused" ? "auto-status paused" : "auto-status";
+  autoStatusEl.hidden = !status.enabled;
+  if (!status.enabled) return;
+  const host = status.host ?? "this site";
+  const text =
+    status.mode === "paused" ? (PAUSE_TEXT[status.reason ?? "error"] ?? PAUSE_TEXT["error"])?.(host) ?? ""
+    : status.mode === "waiting" ? "Page changed, analysing in a moment…"
+    : status.mode === "running" ? "Analysing the new page…"
+    : status.mode === "watching" ? `Watching ${host} · ${status.used} of ${status.limit} auto-analyses used this session.`
+    : "On. Analyse a results page to start watching it.";
+  autoStatusEl.replaceChildren(iconSvg(status.mode === "paused" ? "pause" : "sync"), document.createTextNode(` ${text}`));
+}
+
+const auto = new AutoAnalyseController({
+  run: async (tabId, url) => execute(tabId, url, "ANALYSE", "auto"),
+  scheduler: { set: (fn, ms) => window.setTimeout(fn, ms), clear: (h) => window.clearTimeout(h as number) },
+  budget: new SessionBudget(session),
+  onStatus: showAutoStatus,
+  now: () => Date.now(),
+  limit: AUTO_LIMIT,
+  debounceMs: 2000,
+  minGapMs: 5000,
+});
+
+autoBox.addEventListener("change", () => {
+  void session.set({ [AUTO_KEY]: autoBox.checked });
+  void auto.setEnabled(autoBox.checked);
+});
+void session.get(AUTO_KEY).then((v) => {
+  autoBox.checked = v[AUTO_KEY] === true;
+  void auto.setEnabled(autoBox.checked, false); // reopening the panel must not refill the budget
+});
+
+chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  if (changeInfo.url !== undefined || changeInfo.status === "complete") auto.onNavigated(tabId, tab.url, tab.active);
+});
+chrome.tabs.onRemoved.addListener((tabId) => auto.tabClosed(tabId));
+
+hydrateIcons(document);

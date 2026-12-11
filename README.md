@@ -32,3 +32,7 @@ Source map: `src/llm` provider adapters · `src/dom` reducer + card finder · `s
 - Open-Meteo is ERA5 reanalysis (~10-25 km): it under-represents high-altitude snowfall; the UI says so.
 - Default model names (gpt-4o-mini, gemini-2.0-flash, claude-sonnet-5-5) are editable in Settings.
 - Page content is sent to your chosen LLM only when you click Analyse; avoid logged-in/checkout pages.
+
+## Third-party assets
+- Icons: Material Design icons (Apache-2.0), paths bundled in `src/ui/icons.ts`.
+- Map: Leaflet (BSD-2-Clause); country outlines from Natural Earth (public domain) via `world-atlas` (ISC) and `topojson-client` (ISC), shipped as `countries-50m.json`. Map tiles are opt-in (Settings) and come from your own provider.

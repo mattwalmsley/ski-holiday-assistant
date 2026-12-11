@@ -14,7 +14,7 @@ export class SchemaExtractor {
     for (const card of cards) {
       const values = this.readFields(card, schema);
       for (const key of Object.keys(values)) fieldHits[key] = (fieldHits[key] ?? 0) + 1;
-      const listing = this.toListing(values);
+      const listing = this.toListing(values, findImageUrl(card));
       if (listing) listings.push(listing);
     }
     const diagnostics: ExtractionDiagnostics = { cardsMatched: cards.length, fieldHits };
@@ -46,7 +46,7 @@ export class SchemaExtractor {
     return values;
   }
 
-  private toListing(values: Record<string, string>): Listing | null {
+  private toListing(values: Record<string, string>, imageUrl: string | null): Listing | null {
     const name = values["name"];
     if (!name) return null;
 
@@ -62,6 +62,7 @@ export class SchemaExtractor {
       price: parsed?.amount ?? null,
       currency: parsed?.currency ?? null,
       extras: rest,
+      ...(imageUrl ? { imageUrl } : {}),
     };
   }
 
@@ -85,4 +86,34 @@ export class SchemaExtractor {
     const amount = Number.parseFloat(digits);
     return Number.isFinite(amount) ? { amount, currency: CURRENCIES[symbol] ?? symbol } : null;
   }
+}
+
+const IMAGE_ATTRS: readonly string[] = ["src", "data-src", "data-lazy-src", "data-original"];
+
+/** First usable photo URL inside a card, handling lazy-loaded and srcset images. https only. */
+export function findImageUrl(card: Element): string | null {
+  const base = card.ownerDocument.baseURI;
+  const candidates: string[] = [];
+  for (const img of Array.from(card.querySelectorAll("img"))) {
+    for (const attr of IMAGE_ATTRS) candidates.push(img.getAttribute(attr) ?? "");
+    candidates.push(firstSrcset(img.getAttribute("srcset") ?? img.getAttribute("data-srcset") ?? ""));
+  }
+  for (const source of Array.from(card.querySelectorAll("picture source"))) {
+    candidates.push(firstSrcset(source.getAttribute("srcset") ?? ""));
+  }
+  for (const raw of candidates) {
+    const value = raw.trim();
+    if (value === "" || value.startsWith("data:")) continue;
+    try {
+      const url = new URL(value, base);
+      if (url.protocol === "https:" && url.href.length <= 2000) return url.href;
+    } catch {
+      // not a URL; try the next candidate
+    }
+  }
+  return null;
+}
+
+function firstSrcset(srcset: string): string {
+  return srcset.split(",")[0]?.trim().split(/\s+/)[0] ?? "";
 }

@@ -1,3 +1,4 @@
+import type { FeatureCollection } from "geojson";
 import * as L from "leaflet";
 import type { MapPin } from "./pins";
 
@@ -9,26 +10,62 @@ export interface MapView {
   onSelect(handler: (pin: MapPin) => void): void;
 }
 
-export const OSM_TILES = "https://tile.openstreetmap.org/{z}/{x}/{y}.png";
-export const OSM_ATTRIBUTION = '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a> contributors';
+/** Supplies the offline country outlines drawn under the pins. */
+export interface OutlineSource {
+  load(): Promise<FeatureCollection>;
+}
 
-/** Only http(s) templates with the tile placeholders are accepted; anything else falls back to OSM. */
-export function resolveTileUrl(custom: string): string {
+export interface MapOptions {
+  /** Optional https tile template from the user's own provider; "" = offline outlines only. */
+  readonly tileUrl: string;
+  readonly outlines: OutlineSource;
+  /** Called (at most once) when tiles repeatedly fail to load. */
+  readonly onTileProblem?: (message: string) => void;
+}
+
+/**
+ * Tiles are opt-in. Public tile servers (OpenStreetMap, CARTO...) either require a key or block
+ * extension traffic, so by default the map is drawn offline from bundled country outlines.
+ * Only https templates with {z}, {x} and {y} are accepted.
+ */
+export function resolveTileUrl(custom: string): string | null {
   const t = custom.trim();
-  return /^https:\/\/\S+\{z\}\S*\{x\}\S*\{y\}\S*$/.test(t) || /^https:\/\/\S+\{z\}\S*\{y\}\S*\{x\}\S*$/.test(t) ? t : OSM_TILES;
+  return /^https:\/\/[^\s]+$/.test(t) && ["{z}", "{x}", "{y}"].every((p) => t.includes(p)) ? t : null;
 }
 
 const COLOURS = { page: "#1160d0", deal: "#e07b00" } as const;
+export const TILE_PROBLEM =
+  "The map tiles didn't load. Check the tile URL and key in Settings (an ad or privacy blocker that strips Referer headers can also cause this), or clear the field to use the offline map.";
 
 export class LeafletMapView implements MapView {
   private readonly map: L.Map;
   private readonly layer: L.LayerGroup;
   private handler: (pin: MapPin) => void = () => undefined;
 
-  constructor(container: HTMLElement, tileUrl: string) {
-    this.map = L.map(container, { zoomControl: true, attributionControl: true }).setView([46.5, 8], 4);
-    L.tileLayer(resolveTileUrl(tileUrl), { maxZoom: 14, attribution: OSM_ATTRIBUTION }).addTo(this.map);
+  constructor(container: HTMLElement, options: MapOptions) {
+    this.map = L.map(container, { zoomControl: true, attributionControl: true, minZoom: 2, maxZoom: 12, worldCopyJump: true }).setView([46.5, 8], 4);
+    this.map.attributionControl.addAttribution("Outlines: Natural Earth");
+    const tiles = resolveTileUrl(options.tileUrl);
+    if (tiles) this.addTiles(tiles, options.onTileProblem);
+    void options.outlines
+      .load()
+      .then((data) => {
+        L.geoJSON(data, { style: () => ({ className: "country", weight: 1 }), interactive: false }).addTo(this.map).bringToBack();
+      })
+      .catch(() => undefined); // pins still work without outlines
     this.layer = L.layerGroup().addTo(this.map);
+  }
+
+  private addTiles(url: string, onProblem?: (message: string) => void): void {
+    const tiles = L.tileLayer(url, { maxZoom: 14, attribution: "Map tiles: your configured provider" });
+    let loaded = 0;
+    let failed = 0;
+    tiles.on("tileload", () => loaded++);
+    tiles.on("tileerror", () => {
+      failed++;
+      if (failed === 3 && loaded === 0) onProblem?.(TILE_PROBLEM);
+    });
+    tiles.addTo(this.map);
   }
 
   onSelect(handler: (pin: MapPin) => void): void {
