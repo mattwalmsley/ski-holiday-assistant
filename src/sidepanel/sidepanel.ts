@@ -268,12 +268,14 @@ function render(report: AnalysisReport): void {
       if (stars === undefined || weights[category.id] <= 0) continue;
       const value = el("dd");
       const guessed = guesses.has(category.id);
-      value.append(mountains.render(stars, t(category.labelKey), guessed), el("span", "stars-num", `${format.number(stars)}/5`));
+      // The chip sits on the left in its own reserved slot, so every row's mountains and X/5 line up.
+      const slot = el("span", "guess-slot");
       if (guessed) {
         const marker = el("span", "guess", t("guessMarker"));
         marker.title = t("guessTitle");
-        value.append(marker);
+        slot.append(marker);
       }
+      value.append(slot, mountains.render(stars, t(category.labelKey), guessed), el("span", "stars-num", `${format.number(stars)}/5`));
       grid.append(el("dt", undefined, t(category.labelKey)), value);
     }
     card.append(grid);
