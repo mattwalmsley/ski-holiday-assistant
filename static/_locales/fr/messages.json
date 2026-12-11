@@ -937,5 +937,70 @@
         "content": "$1"
       }
     }
+  },
+  "checkKey": {
+    "message": "Vérifier la clé"
+  },
+  "showKey": {
+    "message": "Afficher la clé"
+  },
+  "hideKey": {
+    "message": "Masquer la clé"
+  },
+  "keyChecking": {
+    "message": "Vérification de la clé auprès du fournisseur…"
+  },
+  "keyOk": {
+    "message": "Clé acceptée. $ARG1$ modèles disponibles.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyInvalid": {
+    "message": "Le fournisseur a refusé cette clé. Vérifiez qu'elle a été copiée en entier, sans espaces."
+  },
+  "keyForbidden": {
+    "message": "La clé est reconnue mais n'a pas le droit d'utiliser les modèles. Vérifiez ses autorisations, ou que l'API est activée."
+  },
+  "keyQuota": {
+    "message": "La clé fonctionne, mais le crédit est épuisé ou la limite de requêtes atteinte. Vérifiez la facturation ou réessayez dans une minute."
+  },
+  "keyNetwork": {
+    "message": "Impossible de joindre le fournisseur. Vérifiez votre connexion, puis réessayez."
+  },
+  "keyServer": {
+    "message": "Le fournisseur a rencontré un problème ($ARG1$). Réessayez bientôt.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyNeedsBaseUrl": {
+    "message": "Saisissez l'URL de base pour vérifier cette clé."
+  },
+  "keyWrongProvider": {
+    "message": "Cela ressemble à une clé $ARG1$ : elle n'a donc pas été envoyée. Choisissez ce fournisseur, ou collez la clé de celui-ci.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyOther": {
+    "message": "Impossible de vérifier la clé. Vous pouvez quand même l'enregistrer."
+  },
+  "keyOtherStatus": {
+    "message": "Impossible de vérifier la clé (erreur $ARG1$). Vous pouvez quand même l'enregistrer.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyWrongShape": {
+    "message": "Cela ne ressemble pas à une clé de ce fournisseur : elle n'a donc pas été envoyée. Vérifiez le fournisseur choisi."
   }
 }

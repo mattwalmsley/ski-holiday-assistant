@@ -937,5 +937,70 @@
         "content": "$1"
       }
     }
+  },
+  "checkKey": {
+    "message": "Schlüssel prüfen"
+  },
+  "showKey": {
+    "message": "Schlüssel anzeigen"
+  },
+  "hideKey": {
+    "message": "Schlüssel verbergen"
+  },
+  "keyChecking": {
+    "message": "Schlüssel wird beim Anbieter geprüft…"
+  },
+  "keyOk": {
+    "message": "Schlüssel akzeptiert. $ARG1$ Modelle verfügbar.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyInvalid": {
+    "message": "Der Anbieter hat diesen Schlüssel abgelehnt. Prüfe, ob er vollständig und ohne Leerzeichen kopiert wurde."
+  },
+  "keyForbidden": {
+    "message": "Der Schlüssel wurde erkannt, darf aber keine Modelle nutzen. Prüfe seine Berechtigungen oder ob die API dafür aktiviert ist."
+  },
+  "keyQuota": {
+    "message": "Der Schlüssel funktioniert, aber das Guthaben ist aufgebraucht oder das Anfragelimit erreicht. Prüfe die Abrechnung oder versuche es in einer Minute erneut."
+  },
+  "keyNetwork": {
+    "message": "Der Anbieter ist nicht erreichbar. Prüfe deine Verbindung und versuche es erneut."
+  },
+  "keyServer": {
+    "message": "Beim Anbieter ist ein Problem aufgetreten ($ARG1$). Versuche es gleich noch einmal.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyNeedsBaseUrl": {
+    "message": "Gib die Basis-URL ein, um diesen Schlüssel zu prüfen."
+  },
+  "keyWrongProvider": {
+    "message": "Das sieht nach einem $ARG1$-Schlüssel aus, deshalb wurde er nicht gesendet. Wähle diesen Anbieter oder füge den Schlüssel für diesen hier ein.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyOther": {
+    "message": "Der Schlüssel konnte nicht geprüft werden. Du kannst ihn trotzdem speichern."
+  },
+  "keyOtherStatus": {
+    "message": "Der Schlüssel konnte nicht geprüft werden (Fehler $ARG1$). Du kannst ihn trotzdem speichern.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyWrongShape": {
+    "message": "Das sieht nicht nach einem Schlüssel dieses Anbieters aus, deshalb wurde er nicht gesendet. Prüfe, ob der richtige Anbieter gewählt ist."
   }
 }

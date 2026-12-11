@@ -937,5 +937,70 @@
         "content": "$1"
       }
     }
+  },
+  "checkKey": {
+    "message": "Verifica chiave"
+  },
+  "showKey": {
+    "message": "Mostra chiave"
+  },
+  "hideKey": {
+    "message": "Nascondi chiave"
+  },
+  "keyChecking": {
+    "message": "Verifica della chiave con il fornitore…"
+  },
+  "keyOk": {
+    "message": "Chiave accettata. $ARG1$ modelli disponibili.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyInvalid": {
+    "message": "Il fornitore ha rifiutato questa chiave. Controlla di averla copiata per intero, senza spazi."
+  },
+  "keyForbidden": {
+    "message": "La chiave è stata riconosciuta ma non può usare i modelli. Controlla i suoi permessi o che l'API sia attivata."
+  },
+  "keyQuota": {
+    "message": "La chiave funziona, ma il credito è esaurito o è stato raggiunto il limite di richieste. Controlla la fatturazione o riprova tra un minuto."
+  },
+  "keyNetwork": {
+    "message": "Impossibile raggiungere il fornitore. Controlla la connessione e riprova."
+  },
+  "keyServer": {
+    "message": "Il fornitore ha avuto un problema ($ARG1$). Riprova tra poco.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyNeedsBaseUrl": {
+    "message": "Inserisci l'URL di base per verificare questa chiave."
+  },
+  "keyWrongProvider": {
+    "message": "Sembra una chiave di $ARG1$, quindi non è stata inviata. Scegli quel fornitore o incolla la chiave di questo.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyOther": {
+    "message": "Impossibile verificare la chiave. Puoi comunque salvarla."
+  },
+  "keyOtherStatus": {
+    "message": "Impossibile verificare la chiave (errore $ARG1$). Puoi comunque salvarla.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyWrongShape": {
+    "message": "Non sembra una chiave di questo fornitore, quindi non è stata inviata. Controlla di aver scelto il fornitore giusto."
   }
 }

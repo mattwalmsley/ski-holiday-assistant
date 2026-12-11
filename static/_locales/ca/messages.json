@@ -937,5 +937,70 @@
         "content": "$1"
       }
     }
+  },
+  "checkKey": {
+    "message": "Comprova la clau"
+  },
+  "showKey": {
+    "message": "Mostra la clau"
+  },
+  "hideKey": {
+    "message": "Amaga la clau"
+  },
+  "keyChecking": {
+    "message": "S'està comprovant la clau amb el proveïdor…"
+  },
+  "keyOk": {
+    "message": "Clau acceptada. $ARG1$ models disponibles.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyInvalid": {
+    "message": "El proveïdor ha rebutjat aquesta clau. Comprova que l'has copiada sencera i sense espais."
+  },
+  "keyForbidden": {
+    "message": "La clau s'ha reconegut, però no té permís per fer servir models. Revisa'n els permisos o que l'API estigui activada."
+  },
+  "keyQuota": {
+    "message": "La clau funciona, però no queda crèdit o s'ha arribat al límit de peticions. Revisa la facturació o torna-ho a provar d'aquí a un minut."
+  },
+  "keyNetwork": {
+    "message": "No s'ha pogut contactar amb el proveïdor. Comprova la connexió i torna-ho a provar."
+  },
+  "keyServer": {
+    "message": "El proveïdor ha tingut un problema ($ARG1$). Torna-ho a provar aviat.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyNeedsBaseUrl": {
+    "message": "Introdueix l'URL base per comprovar aquesta clau."
+  },
+  "keyWrongProvider": {
+    "message": "Sembla una clau de $ARG1$, així que no s'ha enviat. Tria aquest proveïdor o enganxa la clau d'aquest.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyOther": {
+    "message": "No s'ha pogut comprovar la clau. Igualment la pots desar."
+  },
+  "keyOtherStatus": {
+    "message": "No s'ha pogut comprovar la clau (error $ARG1$). Igualment la pots desar.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyWrongShape": {
+    "message": "No sembla una clau d'aquest proveïdor, així que no s'ha enviat. Comprova que has triat el proveïdor correcte."
   }
 }
