@@ -163,3 +163,26 @@ describe("Crystal Ski (real HTML, from a debug report)", () => {
     expect(assessExtraction(result, 2)).toBeNull();
   });
 });
+
+describe("Igluski (structure from a real debug report)", () => {
+  const schema = new SchemaValidator().parse({
+    card: "div.search-results",
+    fields: {
+      name: ".search-result__title",
+      location: ".search-result__location",
+      price: ".search-results__price-now",
+      dates: ".search-result__date",
+      board: ".search-result__board",
+      nights: ".search-result__nights",
+      rating: { selector: ".faceted-search__rating-wrapper", attribute: "title" },
+    },
+  });
+  const result = new SchemaExtractor().extract(loadFixture("igluski-like.html"), schema);
+
+  it("reads the current price (not the 'Was' price), the rating attribute and the lazy-loaded photo", () => {
+    expect(result.listings.map((l) => l.price)).toEqual([642, 686]);
+    expect(result.listings[1]?.extras["rating"]).toBe("Star review 4 out of 5");
+    expect(result.listings[0]?.imageUrl).toBe("https://content.igluski.com/images/_i1?width=337");
+    expect(assessExtraction(result, 2)).toBeNull();
+  });
+});

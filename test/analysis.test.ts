@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { HolidayAnalyser } from "../src/analysis/analyser";
 import { OpenMeteoClient, type ResortDataSource } from "../src/climate/openMeteo";
+import type { LlmProvider } from "../src/llm/provider";
 import { AnalysisService, type PageGateway } from "../src/background/service";
 import { NullDebugSink } from "../src/debug";
 import { CardFinder } from "../src/dom/cardFinder";
@@ -133,6 +134,58 @@ describe("HolidayAnalyser", () => {
     );
     expect(report.verdicts).toHaveLength(0);
     expect(report.notes.join(" ")).toContain("No verdict returned for: A, B");
+  });
+
+  it("keeps the verdicts of batches that worked when a later batch fails, and says which one failed", async () => {
+    const ok = JSON.stringify({
+      summary: "S",
+      verdicts: [0, 1, 2, 3, 4].map((index) => ({ index, snowScore: 6, confidence: "low", reasoning: "", valueNotes: "", redFlags: [] })),
+    });
+    const flaky: LlmProvider = {
+      id: "flaky",
+      complete: (() => {
+        let call = 0;
+        return async () => {
+          if (++call === 2) throw new Error("gemini: couldn't reach generativelanguage.googleapis.com after 4 attempts (Failed to fetch).");
+          return ok;
+        };
+      })(),
+    };
+    const twenty = Array.from({ length: 10 }, (_, i) => listing(`L${i}`, "Valfréjus, France", "Sat 13 Mar"));
+    const seen: string[] = [];
+    const report = await new HolidayAnalyser(flaky, new FakeClimate(), (t) => seen.push(t)).analyse(twenty, null);
+    expect(report.verdicts.map((v) => v.index)).toEqual([0, 1, 2, 3, 4]);
+    expect(report.listings).toHaveLength(10); // unrated listings are still shown
+    expect(report.notes.join(" ")).toContain("Listings 6–10 (batch 2 of 2) could not be rated");
+    expect(report.notes.join(" ")).toContain("Failed to fetch");
+    expect(seen).toEqual(["Rating listings 1–5 of 10…", "Rating listings 6–10 of 10…"]);
+  });
+
+  it("stops after two failed batches in a row, and throws if nothing could be rated", async () => {
+    const down: LlmProvider = { id: "down", complete: async () => { throw new Error("offline"); } };
+    const many = Array.from({ length: 20 }, (_, i) => listing(`L${i}`, "P", "1 Mar"));
+    await expect(new HolidayAnalyser(down, new FakeClimate()).analyse(many, 3)).rejects.toThrow(/could not rate any listings: offline/);
+    let calls = 0;
+    const counting: LlmProvider = { id: "c", complete: async () => { calls++; throw new Error("offline"); } };
+    await new HolidayAnalyser(counting, new FakeClimate()).analyse(many, 3).catch(() => undefined);
+    expect(calls).toBe(2);
+  });
+
+  it("looks up resort weather a few at a time, not all at once", async () => {
+    let active = 0;
+    let peak = 0;
+    const slow: ResortDataSource = {
+      async lookup(q, month) {
+        peak = Math.max(peak, ++active);
+        await new Promise((r) => setTimeout(r, 2));
+        active--;
+        return climateFor(q, month);
+      },
+    };
+    const llm = new ScriptedLlm(Array.from({ length: 4 }, () => JSON.stringify({ summary: "", verdicts: [] })));
+    const resorts = Array.from({ length: 20 }, (_, i) => listing(`L${i}`, `Resort${i}, France`, "1 Mar"));
+    await new HolidayAnalyser(llm, slow).analyse(resorts, 3);
+    expect(peak).toBeLessThanOrEqual(4);
   });
 
   it("still caps a very long page", async () => {

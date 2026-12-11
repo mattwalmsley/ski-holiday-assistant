@@ -67,6 +67,6 @@ export class AnalysisService {
     const result = await gateway.extract(tabId, schema);
     debug.record("final-extraction", { listings: result.listings, diagnostics: result.diagnostics });
     progress(`Found ${result.listings.length} listings. Checking snow history and analysing…`);
-    return new HolidayAnalyser(llm, this.deps.climate).analyse(result.listings, month);
+    return new HolidayAnalyser(llm, this.deps.climate, progress).analyse(result.listings, month);
   }
 }

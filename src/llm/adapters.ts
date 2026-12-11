@@ -20,6 +20,14 @@ const DEFAULT_RETRY: RetryPolicy = {
 };
 
 /** Overloaded / rate-limited / flaky upstreams are worth retrying; auth and bad requests are not. */
+function hostOf(url: string): string {
+  try {
+    return new URL(url).host;
+  } catch {
+    return "the provider";
+  }
+}
+
 const TRANSIENT_STATUSES: ReadonlySet<number> = new Set([429, 500, 502, 503, 504]);
 
 abstract class HttpAdapter implements LlmProvider {
@@ -40,7 +48,21 @@ abstract class HttpAdapter implements LlmProvider {
       body: JSON.stringify(body),
     };
     for (let attempt = 1; ; attempt++) {
-      const response = await this.fetcher(url, init);
+      let response: Response;
+      try {
+        response = await this.fetcher(url, init);
+      } catch (err) {
+        // fetch() rejects (TypeError "Failed to fetch") when no response arrived at all: dropped
+        // connection, DNS/VPN hiccup, blocker, or the worker being cut off. Usually transient.
+        if (attempt < this.retry.maxAttempts) {
+          await this.retry.sleep(this.retry.baseDelayMs * 2 ** (attempt - 1));
+          continue;
+        }
+        const reason = err instanceof Error ? err.message : String(err);
+        throw new LlmError(
+          `${this.id}: couldn't reach ${hostOf(url)} after ${attempt} attempts (${reason}). Check your connection, VPN, and any ad/privacy blocker, then try again.`,
+        );
+      }
       if (response.ok) return (await response.json()) as unknown;
 
       const detail = (await response.text()).slice(0, 300);

@@ -1,7 +1,7 @@
 import type { LlmProvider } from "../llm/provider";
 import type { ResortDataSource } from "../climate/openMeteo";
 import type { AnalysisReport, Listing, ListingVerdict, ResortClimate } from "../types";
-import { asNumber, asRecord, asString, extractJson, inferMonth } from "../util";
+import { asNumber, asRecord, asString, extractJson, inferMonth, mapLimit } from "../util";
 
 const SYSTEM_PROMPT = `You are a careful ski-holiday advisor helping a customer compare package deals.
 Be honest about uncertainty. Snow data is from ERA5 reanalysis (coarse resolution, ~10-25 km), so it
@@ -14,9 +14,14 @@ Reply with a single JSON object and nothing else.`;
 const BATCH_SIZE = 5;
 /** Hard ceiling per run, to keep cost bounded (6 requests at the default batch size). */
 const MAX_LISTINGS = 30;
+const CLIMATE_CONCURRENCY = 4;
 
 export class HolidayAnalyser {
-  constructor(private readonly llm: LlmProvider, private readonly climate: ResortDataSource) {}
+  constructor(
+    private readonly llm: LlmProvider,
+    private readonly climate: ResortDataSource,
+    private readonly progress: (text: string) => void = () => undefined,
+  ) {}
 
   async analyse(listings: readonly Listing[], monthOverride: number | null): Promise<AnalysisReport> {
     const subset = listings.slice(0, MAX_LISTINGS);
@@ -31,21 +36,40 @@ export class HolidayAnalyser {
 
     const summaries: string[] = [];
     const verdicts: ListingVerdict[] = [];
-    for (let start = 0; start < subset.length; start += BATCH_SIZE) {
+    const batches = Math.ceil(subset.length / BATCH_SIZE);
+    let failures = 0;
+    let lastError = "";
+    for (let b = 0; b < batches; b++) {
+      const start = b * BATCH_SIZE;
       const end = Math.min(start + BATCH_SIZE, subset.length);
       const batch = subset.slice(start, end);
       const places = new Set(batch.map((l) => l.location));
-      const reply = await this.llm.complete({
-        system: SYSTEM_PROMPT,
-        user: this.buildPrompt(batch, start, climate.filter((c) => places.has(c.resort)), month),
-        json: true,
-        maxTokens: 3000,
-      });
-      const parsed = this.parseReply(extractJson(reply), start, end);
-      if (parsed.summary) summaries.push(parsed.summary);
-      verdicts.push(...parsed.verdicts);
-      const missing = batch.filter((_, i) => !parsed.verdicts.some((v) => v.index === start + i));
-      if (missing.length > 0) notes.push(`No verdict returned for: ${missing.map((l) => l.name).join(", ")}.`);
+      this.progress(`Rating listings ${start + 1}–${end} of ${subset.length}…`);
+      try {
+        const reply = await this.llm.complete({
+          system: SYSTEM_PROMPT,
+          user: this.buildPrompt(batch, start, climate.filter((c) => places.has(c.resort)), month),
+          json: true,
+          maxTokens: 3000,
+        });
+        const parsed = this.parseReply(extractJson(reply), start, end);
+        if (parsed.summary) summaries.push(parsed.summary);
+        verdicts.push(...parsed.verdicts);
+        const missing = batch.filter((_, i) => !parsed.verdicts.some((v) => v.index === start + i));
+        if (missing.length > 0) notes.push(`No verdict returned for: ${missing.map((l) => l.name).join(", ")}.`);
+        failures = 0;
+      } catch (err) {
+        lastError = err instanceof Error ? err.message : String(err);
+        notes.push(`Listings ${start + 1}–${end} (batch ${b + 1} of ${batches}) could not be rated: ${lastError}`);
+        // Keep what the earlier batches produced; give up if the provider keeps failing.
+        if (++failures >= 2 && b < batches - 1) {
+          notes.push(`Stopped after ${failures} failed batches in a row; the remaining ${subset.length - end} listings were not rated.`);
+          break;
+        }
+      }
+    }
+    if (verdicts.length === 0 && subset.length > 0 && lastError !== "") {
+      throw new Error(`The AI could not rate any listings: ${lastError}`);
     }
     return { summary: summaries.join(" "), verdicts, climate, listings: subset, month, notes };
   }
@@ -60,10 +84,16 @@ export class HolidayAnalyser {
 
   private async loadClimate(listings: readonly Listing[], month: number, notes: string[]): Promise<ResortClimate[]> {
     const places = [...new Set(listings.map((l) => l.location).filter((x): x is string => x !== null))];
-    const settled = await Promise.allSettled(places.map((p) => this.climate.lookup(p, month)));
+    // A few at a time: one page can name 20 resorts, and a burst of 40 requests gets rate-limited.
+    const settled = await mapLimit(places, CLIMATE_CONCURRENCY, (p) =>
+      this.climate.lookup(p, month).then(
+        (value) => ({ ok: true as const, value }),
+        () => ({ ok: false as const, value: null }),
+      ),
+    );
     const out: ResortClimate[] = [];
     settled.forEach((r, i) => {
-      if (r.status === "fulfilled" && r.value) out.push({ ...r.value, resort: places[i] ?? r.value.resort });
+      if (r.value) out.push({ ...r.value, resort: places[i] ?? r.value.resort });
       else notes.push(`No weather data found for "${places[i] ?? "unknown"}".`);
     });
     return out;
