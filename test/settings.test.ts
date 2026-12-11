@@ -1,6 +1,6 @@
 import { DEFAULT_WEIGHTS } from "../src/compare/ratings";
 import { describe, expect, it } from "vitest";
-import { PreferencesRepository } from "../src/settings/preferences";
+import { DEFAULT_PREFERENCES, PreferencesRepository } from "../src/settings/preferences";
 import { ChromeSettingsRepository, type StorageAreaLike } from "../src/settings/repository";
 import type { Settings } from "../src/types";
 
@@ -51,8 +51,16 @@ describe("ChromeSettingsRepository", () => {
 describe("PreferencesRepository", () => {
   it("defaults to system theme and no backup, and round-trips", async () => {
     const repo = new PreferencesRepository(new MemoryArea());
-    expect(await repo.load()).toEqual({ theme: "system", backupToAccount: false, weights: DEFAULT_WEIGHTS, tileUrl: "" });
-    await repo.save({ theme: "dark", backupToAccount: true, weights: DEFAULT_WEIGHTS, tileUrl: "" });
-    expect(await repo.load()).toEqual({ theme: "dark", backupToAccount: true, weights: DEFAULT_WEIGHTS, tileUrl: "" });
+    expect(await repo.load()).toEqual({ theme: "system", backupToAccount: false, weights: DEFAULT_WEIGHTS, tileUrl: "", language: "auto", note: "" });
+    await repo.save({ theme: "dark", backupToAccount: true, weights: DEFAULT_WEIGHTS, tileUrl: "", language: "auto", note: "" });
+    expect(await repo.load()).toEqual({ theme: "dark", backupToAccount: true, weights: DEFAULT_WEIGHTS, tileUrl: "", language: "auto", note: "" });
+  });
+
+  it("keeps a supported language and ignores an unknown one", async () => {
+    const repo = new PreferencesRepository(new MemoryArea());
+    await repo.save({ ...DEFAULT_PREFERENCES, language: "de_CH" });
+    expect((await repo.load()).language).toBe("de_CH");
+    await repo.save({ ...DEFAULT_PREFERENCES, language: "xx_YY" });
+    expect((await repo.load()).language).toBe("auto");
   });
 });

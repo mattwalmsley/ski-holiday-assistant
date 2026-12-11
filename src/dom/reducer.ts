@@ -17,6 +17,7 @@ const KEEP_ATTRS: ReadonlySet<string> = new Set(["class", "id", "alt", "title", 
 export class DomReducer {
   constructor(
     private readonly options: ReducerOptions = { maxChars: 10000, maxTextPerNode: 120, maxAttrChars: 80 },
+    private readonly pricePattern: RegExp = /[£€$]\s?\d/,
   ) {}
 
   reduce(element: Element): string {
@@ -24,7 +25,30 @@ export class DomReducer {
     this.cleanAttributes(clone);
     this.prune(clone);
     const html = clone.outerHTML.replace(/\s+/g, " ").replace(/> </g, "><").trim();
-    return html.length > this.options.maxChars ? `${html.slice(0, this.options.maxChars)}…[truncated]` : html;
+    if (html.length <= this.options.maxChars) return html;
+    // Over budget: keep the start of the card, but never lose the part that holds the price,
+    // which on bloated cards (flight modals, galleries) sits far past the cut.
+    const tail = this.priceAreas(clone);
+    const marker = "…[truncated]";
+    const head = html.slice(0, Math.max(0, this.options.maxChars - tail.length - marker.length));
+    return tail === "" ? `${head}${marker}` : `${head}${marker}<!-- price areas -->${tail}`;
+  }
+
+  /** Small reduced snippets (the price element plus a little context) for up to three price-looking spots. */
+  private priceAreas(root: Element): string {
+    const snippets: string[] = [];
+    const seen = new Set<Element>();
+    for (const el of Array.from(root.querySelectorAll("*"))) {
+      if (snippets.length >= 3) break;
+      const text = el.textContent ?? "";
+      if (text.length > 160 || !this.pricePattern.test(text)) continue;
+      if (Array.from(el.children).some((c) => this.pricePattern.test(c.textContent ?? ""))) continue; // want the deepest match
+      const anchor = el.parentElement && el.parentElement !== root ? el.parentElement : el;
+      if (seen.has(anchor)) continue;
+      seen.add(anchor);
+      snippets.push(anchor.outerHTML.replace(/\s+/g, " ").replace(/> </g, "><").slice(0, 500));
+    }
+    return snippets.join("");
   }
 
   private prune(node: Element): void {

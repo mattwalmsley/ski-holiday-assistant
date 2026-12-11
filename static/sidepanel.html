@@ -3,41 +3,103 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Ski Holiday Assistant</title>
+  <title data-i18n="extName">Ski Holiday Assistant</title>
+  <link rel="stylesheet" href="tokens.css" />
   <link rel="stylesheet" href="theme.css" />
   <link rel="stylesheet" href="leaflet.css" />
   <style>
-    .app { padding: 14px; }
-    header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
-    h1 { font-size: 16px; margin: 0; letter-spacing: -.01em; }
-    h1 span { color: var(--accent); }
-    .header-actions { display: flex; gap: 6px; }
-    .controls { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; box-shadow: var(--shadow); }
-    .controls label { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; color: var(--muted); }
-    .controls select { flex: 1; max-width: 60%; }
-    .controls .primary { width: 100%; padding: 10px; }
-    .secondary { display: flex; gap: 6px; margin-top: 8px; }
-    .secondary button { flex: 1; font-size: 13px; }
-    details.diag { margin-top: 8px; }
-    details.diag summary { cursor: pointer; color: var(--muted); font-size: 12px; }
-    details.diag .secondary { margin-top: 6px; }
+    .app { padding: 10px 14px; max-width: 44rem; }
+    .header-actions { display: flex; gap: 6px; flex: none; margin-left: auto; align-items: center; }
+    .controls { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 10px; box-shadow: var(--shadow); }
+    /* Two text-only buttons of one fixed width: they never stretch with the panel, and only
+       shrink (equally, wrapping their text) when the panel is too narrow for both. */
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+    .btn { flex: 1 1 7rem; max-width: 9.5rem; min-width: 0; min-height: var(--control-h); padding: 4px 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; line-height: 1.15; text-align: center; overflow-wrap: break-word; }
+    .btn .spinner { margin: 0; flex: none; }
+    .options-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 8px; }
+    .month { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12.5px; min-width: 0; }
+    .month select { width: 9.5rem; max-width: 100%; min-height: var(--control-h-sm); padding: 3px 6px; font-size: 13px; }
+    .auto { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12.5px; min-width: 0; flex: 1 1 10rem; }
+    .auto input { width: 15px; height: 15px; padding: 0; flex: none; }
+    .auto-status { margin: 8px 0 0; padding: 5px 9px; border-radius: var(--r-control); background: var(--surface-2); font-size: 12px; color: var(--muted); }
+    .auto-status.paused { background: var(--mid-bg); color: var(--mid-fg); }
+    .disclosures { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 6px; }
+    details.diag { flex: 1 1 100%; }
+    details.diag summary { cursor: pointer; color: var(--muted); font-size: 12px; padding: 2px 0; }
+    details.diag[open] { flex-basis: 100%; }
+    .secondary { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .secondary button { flex: 1 1 8rem; }
+    .priorities-body { margin-top: 6px; }
+    .priorities-body .weight { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 4px 0; font-size: 12.5px; }
+    .priorities-body .weight select { width: 7.5rem; min-height: var(--control-h-sm); padding: 2px 6px; font-size: 12.5px; flex: none; }
+    .priorities-body .note-field { margin-top: 8px; font-size: 12.5px; }
+    .priorities-body .note-field textarea { width: 100%; margin-top: 3px; resize: vertical; font: inherit; font-size: 12.5px; }
+    .source { color: var(--muted); font-size: 12px; margin: 4px 2px; word-break: break-all; }
+    .spinner { display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: var(--r-badge); animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @media (prefers-reduced-motion: reduce) { .spinner { animation: none; border-top-color: var(--border); border-right-color: var(--accent); } }
+    .primary .spinner { border-color: color-mix(in srgb, var(--accent-text) 35%, transparent); border-top-color: var(--accent-text); }
+    .ico { display: inline-flex; }
+    .guess { font-size: 11px; color: var(--muted); border: 1px dashed var(--border-strong); border-radius: var(--r-badge); padding: 0 6px; margin-left: 4px; white-space: nowrap; }
+    .pinned { margin: 12px 0 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 6px 10px; }
+    .pinned > summary { cursor: pointer; font-size: 13px; font-weight: 600; }
+    .pinned .count { display: inline-block; min-width: 18px; padding: 0 6px; border-radius: var(--r-badge); background: var(--good-bg); color: var(--good-fg); font-size: 11.5px; text-align: center; margin-left: 4px; }
+    .pinned-full { color: var(--mid-fg); }
+    .pinned-list { list-style: none; margin: 4px 0; padding: 0; }
+    .pinned-list li { display: flex; gap: 8px; justify-content: space-between; align-items: flex-start; padding: 7px 0; border-top: 1px solid var(--border); }
+    .pinned-list .pin-main { display: flex; gap: 8px; min-width: 0; }
+    .pinned-list .thumb { width: 40px; height: 40px; }
+    .pinned-list a { color: var(--link); text-decoration: none; font-weight: 600; overflow-wrap: anywhere; }
+    .pinned-list .site { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
+    .pinned-list .badge { display: inline-block; width: fit-content; margin: 3px 0; }
+    .pinned-list .saved { color: var(--muted); font-size: 11.5px; }
+    .pin-btn { flex: none; line-height: 0; color: var(--muted); }
+    .pin-btn[aria-pressed="true"] { background: var(--good-bg); color: var(--good-fg); border-color: var(--rate-high); }
+    .deal-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
+    .deal-top { display: flex; align-items: center; gap: 6px; }
+    .deal-side .price { font-size: 12.5px; font-weight: 600; font-variant-numeric: tabular-nums; }
+    .badge { display: inline-flex; align-items: center; gap: 4px; }
+    .badge .mtn-mark { width: 14px; height: 12px; color: inherit; }
+    .badge .mtn-mark .mtn-on { color: inherit; }
+    .card-head .pin-btn { margin-top: 2px; }
+    .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    .status .status-actions { display: inline-flex; gap: 6px; margin-left: 8px; vertical-align: middle; }
+    .notices { margin: 8px 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 6px 10px; }
+    .notices > summary { cursor: pointer; font-size: 12.5px; font-weight: 600; }
+    .notices .count { display: inline-block; min-width: 18px; padding: 0 6px; border-radius: var(--r-badge); background: var(--mid-bg); color: var(--mid-fg); font-size: 11.5px; text-align: center; margin-left: 4px; }
+    .notices-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+    .notices-list { list-style: none; margin: 4px 0 2px; padding: 0; }
+    .notice { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 5px 0; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); }
+    .notice-text { min-width: 0; overflow-wrap: anywhere; }
+    .notice-dismiss { flex: none; }
     .status { color: var(--muted); min-height: 1.4em; margin: 10px 2px; }
     .status.error { color: var(--danger); font-weight: 500; }
-    .summary { background: var(--surface-2); padding: 10px 12px; border-radius: 10px; margin: 0 0 8px; }
+    .summary { background: var(--surface-2); padding: 10px 12px; border-radius: var(--r-card); margin: 0 0 8px; }
     .note { color: var(--muted); font-size: 12px; margin: 4px 2px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin: 10px 0; box-shadow: var(--shadow); }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 12px; margin: 10px 0; box-shadow: var(--shadow); }
     .card-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
     .card h3 { font-size: 14px; margin: 0; line-height: 1.3; }
     .meta { color: var(--muted); margin: 4px 0 8px; font-size: 12.5px; }
-    .badge { font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; font-size: 12.5px; }
+    .badge { font-weight: 700; padding: 3px 10px; border-radius: var(--r-badge); white-space: nowrap; font-size: 12.5px; }
     .badge.shigh { background: var(--good-bg); color: var(--good-fg); }
     .badge.smid { background: var(--mid-bg); color: var(--mid-fg); }
     .badge.slow { background: var(--bad-bg); color: var(--bad-fg); }
+    .card-main { display: flex; gap: 10px; }
+    .card-text { flex: 1; min-width: 0; }
+    .thumb { width: 80px; height: 80px; object-fit: cover; border-radius: var(--r-thumb); flex: none; background: var(--surface-2); }
+    .deals .thumb { width: 40px; height: 40px; }
+    .deals .deal-main { display: flex; gap: 8px; min-width: 0; }
     .overall { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
     .overall-num { font-weight: 700; font-variant-numeric: tabular-nums; }
-    .flakes { display: inline-flex; gap: 1px; letter-spacing: 0; }
-    .flake { color: var(--border); font-size: 13px; }
-    .flake.on { color: var(--accent); }
+    .mtns { display: inline-flex; gap: 1px; }
+    .mtn { position: relative; display: inline-block; width: 15px; height: 13px; color: var(--border-strong); }
+    .mtn svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .mtn-on { color: var(--rate-mid); }
+    .mtn-on.half { clip-path: inset(0 50% 0 0); }
+    .lvl-low .mtn-on { color: var(--rate-low); }
+    .lvl-high .mtn-on { color: var(--rate-high); }
+    .stars-num { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; margin-left: 4px; }
+    .ratings dd { display: flex; align-items: center; justify-content: flex-end; }
     .ratings { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 8px 0; }
     .ratings dt { color: var(--muted); font-size: 12.5px; }
     .ratings dd { margin: 0; justify-self: end; }
@@ -52,62 +114,92 @@
     .deals { margin-top: 16px; }
     .deals h2 { font-size: 14px; margin: 0; display: flex; justify-content: space-between; align-items: center; }
     .deals ol { list-style: none; padding: 0; margin: 8px 0 0; }
-    .deals li { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin: 6px 0; display: flex; gap: 10px; justify-content: space-between; }
-    .deals a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .deals li { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 8px 10px; margin: 6px 0; display: flex; gap: 10px; justify-content: space-between; }
+    .deals a { color: var(--link); text-decoration: none; font-weight: 600; }
     .deals a:hover { text-decoration: underline; }
     .deals .site { color: var(--muted); font-size: 12px; }
     .deals button { font-size: 12px; padding: 3px 8px; }
     .map-section { margin: 10px 0; }
     .map-section > summary { cursor: pointer; font-weight: 600; margin-bottom: 6px; }
-    .map { height: 220px; border-radius: 12px; border: 1px solid var(--border); overflow: hidden; background: var(--surface-2); }
+    .map { height: 220px; border-radius: var(--r-card); border: 1px solid var(--border); overflow: hidden; background: var(--sea); }
     :root[data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9); }
     @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9); } }
-    .pulse { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .map .country { fill: var(--surface); stroke: var(--muted); stroke-opacity: .5; }
+    .place-icon { width: 0; height: 0; }
+    .place { position: absolute; transform: translate(-3px, -7px); white-space: nowrap; font-size: 10.5px; color: var(--muted); text-shadow: 0 0 3px var(--sea), 0 0 3px var(--sea), 0 0 2px var(--sea); pointer-events: none; }
+    .place-city::before { content: ""; display: inline-block; width: 4px; height: 4px; border-radius: var(--r-badge); background: var(--muted); margin: 0 4px 1px 0; vertical-align: middle; }
+    .place-airport { color: var(--accent); }
+    .map-note { color: var(--danger); }
+    .pulse { outline: 2px solid var(--highlight); outline-offset: 2px; }
     footer { color: var(--muted); font-size: 11.5px; margin-top: 16px; }
   </style>
 </head>
 <body>
   <div class="app">
-    <header>
-      <h1><span aria-hidden="true">❄</span> Ski Holiday Assistant</h1>
-      <div class="header-actions">
-        <button id="theme-toggle" class="icon" type="button" aria-label="Theme: system. Click to change."></button>
-        <button id="open-options" class="icon" type="button" aria-label="Settings" title="Settings">⚙</button>
-      </div>
-    </header>
-    <section class="controls" aria-label="Analyse this page">
-      <label>Travel month
-        <select id="month">
-          <option value="auto">Auto-detect</option>
-          <option value="12">December</option><option value="1">January</option><option value="2">February</option>
-          <option value="3">March</option><option value="4">April</option>
-        </select>
-      </label>
-      <button id="analyse" class="primary" type="button">Analyse this page</button>
-      <div class="secondary">
-        <button id="relearn" type="button" title="Forget the learned layout for this site and ask the AI again">Re-learn site</button>
-      </div>
-      <details class="diag">
-        <summary>Troubleshooting</summary>
-        <div class="secondary">
-          <button id="download-debug" type="button" title="Save a JSON report of the last run for debugging">Download report</button>
-          <button id="copy-debug" type="button" title="Copy the same report to the clipboard">Copy report</button>
+    <section class="controls" data-i18n-attr="aria-label:analysePage" aria-label="Analyse this page">
+      <div class="actions">
+        <button id="analyse" class="primary btn" type="button" data-i18n-attr="title:analysePage" title="Analyse this page"><span class="btn-label" data-i18n="btnAnalyse">Analyse page</span></button>
+        <button id="relearn" class="btn" type="button" data-i18n-attr="title:relearnTitle" title="Re-learn this site's layout: forget it and ask the AI again"><span class="btn-label" data-i18n="btnRelearn">Re-learn site</span></button>
+        <div class="header-actions">
+          <button id="theme-toggle" class="icon" type="button"></button>
+          <button id="open-options" class="icon" type="button" data-i18n-attr="aria-label:settings;title:settings" aria-label="Settings" title="Settings"><span data-icon="settings"></span></button>
         </div>
-      </details>
+      </div>
+      <div class="options-row">
+        <label class="month"><span data-i18n="travelMonth">Travel month</span>
+          <select id="month">
+            <option value="auto" data-i18n="monthAuto">Auto-detect</option>
+            <!-- Month names are filled in from Intl in the user's language -->
+          </select>
+        </label>
+        <label class="auto"><input id="auto" type="checkbox" /> <span data-i18n="autoAnalyse">Auto-analyse when I go to the next page</span></label>
+      </div>
+      <p id="auto-status" class="auto-status" role="status" aria-live="polite" hidden></p>
+      <div class="disclosures">
+        <details id="priorities-box" class="diag">
+          <summary data-i18n="panelPriorities">Your priorities</summary>
+          <div id="priorities-body" class="priorities-body"></div>
+        </details>
+        <details class="diag">
+          <summary data-i18n="troubleshooting">Troubleshooting</summary>
+          <div class="secondary">
+            <button id="download-debug" type="button" data-i18n-attr="title:downloadReportTitle" title="Save a JSON report of the last run for debugging" data-i18n="downloadReport">Download report</button>
+            <button id="copy-debug" type="button" data-i18n-attr="title:copyReportTitle" title="Copy the same report to the clipboard" data-i18n="copyReport">Copy report</button>
+          </div>
+        </details>
+      </div>
     </section>
     <div id="status" class="status" role="status" aria-live="polite"></div>
-    <details id="map-section" class="map-section" open>
-      <summary>Map</summary>
-      <div id="map" class="map" role="region" aria-label="Map of the resorts"></div>
-      <p id="map-hint" class="hint">Analyse a page to see its resorts here. Blue pins are this page, orange are your top deals.</p>
+    <details id="notices" class="notices" hidden>
+      <summary><span data-i18n="noticesTitle">Notices</span> <span id="notices-count" class="count"></span></summary>
+      <div class="notices-actions">
+        <button id="notices-retry" type="button" class="primary" data-i18n="retryFailed" hidden>Retry failed listings</button>
+        <button id="notices-clear" type="button" data-i18n="noticesClear">Clear all</button>
+      </div>
+      <ul id="notices-list" class="notices-list"></ul>
     </details>
+    <span id="notices-live" class="sr-only" role="status" aria-live="polite"></span>
+    <details id="map-section" class="map-section" hidden>
+      <summary data-i18n="mapTitle">Map</summary>
+      <div id="map" class="map" role="region" data-i18n-attr="aria-label:mapLabel" aria-label="Map of the resorts"></div>
+      <p class="hint" data-i18n="mapHint">Blue pins are this page's resorts, orange are your top deals, green are pinned. Hollow pins are unconfirmed places. Click a pin to jump to it.</p>
+      <p id="map-note" class="hint map-note" role="status" hidden></p>
+    </details>
+    <p id="source" class="source" hidden></p>
     <div id="results"></div>
+    <details id="pinned-box" class="pinned">
+      <summary><span data-i18n="pinnedTitle">Pinned deals</span> <span id="pinned-count" class="count"></span></summary>
+      <p class="hint" data-i18n="pinnedHint">Saved on this device only and never sent to the AI. Prices change, so check the site before you book.</p>
+      <p id="pinned-full" class="hint pinned-full" role="status" hidden></p>
+      <ul id="pinned-list" class="pinned-list"></ul>
+      <div class="notices-actions"><button id="pinned-clear" type="button" data-i18n="noticesClear">Clear all</button></div>
+    </details>
     <section class="deals" aria-labelledby="deals-title">
-      <h2 id="deals-title">Top 5 deals this session <button id="clear-deals" type="button">Clear</button></h2>
-      <p class="hint">Best snow-and-price combination among everything you've analysed since opening the browser, across sites. Kept in memory only.</p>
+      <h2 id="deals-title"><span data-i18n="dealsTitle">Top 5 deals this session</span> <button id="clear-deals" type="button" data-i18n="clearDeals">Clear</button></h2>
+      <p class="hint" data-i18n="dealsHint">Best snow-and-price combination among everything you've analysed since opening the browser, across sites. Kept in memory only.</p>
       <ol id="deals-list"></ol>
     </section>
-    <footer>Snow figures are historical reanalysis estimates, not a forecast. AI output can be wrong – check the resort's own snow reports.</footer>
+    <footer data-i18n="footer">Snow figures are historical reanalysis estimates, not a forecast. AI output can be wrong – check the resort's own snow reports.</footer>
   </div>
   <script src="sidepanel.js"></script>
 </body>

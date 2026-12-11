@@ -1,0 +1,14 @@
+{
+  "tileHint": {
+    "message": "Die Karte funktioniert standardmässig offline: Ländergrenzen sowie grössere Städte und Flughäfen. Für Details auf Strassenebene füge eine https-Kachel-URL eines Anbieters ein, bei dem du einen kostenlosen Schlüssel hast, und beachte dessen Namensnennungsregeln. Beispiele siehe unten (prüfe die aktuellen Bedingungen des jeweiligen Anbieters). Der öffentliche OpenStreetMap-Server blockiert Datenverkehr von Erweiterungen."
+  },
+  "backupHint": {
+    "message": "Stellt sie wieder her, wenn die Erweiterung entfernt und erneut hinzugefügt wird. Erfordert Chrome-Synchronisierung; standardmässig aus."
+  },
+  "languageEnglishName": {
+    "message": "German (Switzerland)"
+  },
+  "srcInclusions": {
+    "message": "KI-Einschätzung (Skipass, Mietausrüstung, Flüge)"
+  }
+}

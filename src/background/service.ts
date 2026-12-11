@@ -2,9 +2,12 @@ import { SchemaCache } from "../schema/cache";
 import { assessExtraction, SchemaDiscovery, type SchemaTester } from "../schema/discovery";
 import type { SchemaValidator } from "../schema/validator";
 import type { ResortDataSource } from "../climate/openMeteo";
-import { HolidayAnalyser } from "../analysis/analyser";
+import { HolidayAnalyser, type RetryResult } from "../analysis/analyser";
 import type { LlmProvider } from "../llm/provider";
 import type { DebugSink } from "../debug";
+import { englishTranslator } from "../i18n/english";
+import type { Translator } from "../i18n/translator";
+import { EMPTY_PROFILE, type TravellerProfile } from "../compare/interests";
 import type { SettingsRepository } from "../settings/repository";
 import type {
   AnalysisReport, ExtractionResult, ExtractionSchema, PageSample, Settings,
@@ -25,23 +28,43 @@ export interface ServiceDeps {
   readonly createLlm: (settings: Settings) => LlmProvider;
   readonly progress: (text: string) => void;
   readonly debug: DebugSink;
+  /** The translator for the user's current language; read on every run so a changed setting applies at once. */
+  readonly translate?: () => Promise<Translator>;
+  /** The traveller's switched-on priorities and note, read on every run. */
+  readonly profile?: () => Promise<TravellerProfile>;
 }
+
+/** Thrown when the page has no priced listings; the panel keys off the type, not the (translated) text. */
+export class NoListingsError extends Error {}
 
 export class AnalysisService {
   constructor(private readonly deps: ServiceDeps) {}
 
+  /** Rates only the listings a previous analysis could not rate (the panel merges the result into its report). */
+  async retry(report: AnalysisReport, indexes: readonly number[]): Promise<RetryResult> {
+    const { settings, debug, progress } = this.deps;
+    debug.begin("retry failed listings");
+    const tr = await (this.deps.translate?.() ?? Promise.resolve(englishTranslator()));
+    const config = await settings.load();
+    if (!config) throw new Error(tr.t("errNoConfig"));
+    progress(tr.t("statusRetrying"));
+    const profile = (await this.deps.profile?.()) ?? EMPTY_PROFILE;
+    return new HolidayAnalyser(this.deps.createLlm(config), this.deps.climate, progress, tr, profile).retry(report, indexes);
+  }
+
   async analyse(tabId: number, month: number | null, forceRelearn: boolean): Promise<AnalysisReport> {
     const { settings, cache, gateway, progress, debug } = this.deps;
     debug.begin(`${forceRelearn ? "relearn" : "analyse"} tab ${tabId}`);
+    const tr = await (this.deps.translate?.() ?? Promise.resolve(englishTranslator()));
     const config = await settings.load();
-    if (!config) throw new Error("Choose an AI provider and add your API key in the extension options first.");
+    if (!config) throw new Error(tr.t("errNoConfig"));
     debug.record("settings", { provider: config.provider, model: config.model, baseUrl: config.baseUrl ?? null });
     const llm = this.deps.createLlm(config);
 
-    progress("Looking for holiday listings on this page…");
+    progress(tr.t("progLooking"));
     const sample = await gateway.sample(tabId);
     debug.record("sample", sample);
-    if (!sample) throw new Error("I couldn't find a list of priced holiday listings on this page.");
+    if (!sample) throw new NoListingsError(tr.t("errNoListings"));
 
     const key = SchemaCache.keyFor(sample.host, sample.pathKey);
     const tester: SchemaTester = { test: (schema) => gateway.extract(tabId, schema) };
@@ -51,22 +74,23 @@ export class AnalysisService {
       const check = await gateway.extract(tabId, schema);
       debug.record("cached-schema-check", { key, schema, listings: check.listings.length, diagnostics: check.diagnostics });
       if (assessExtraction(check, sample.cardCount) !== null) {
-        progress("This site's layout has changed – re-learning it…");
+        progress(tr.t("progRelearning"));
         await cache.forget(key);
         schema = null;
       } else {
-        progress("Using the layout I learned earlier for this site.");
+        progress(tr.t("progCached"));
       }
     }
     if (!schema) {
-      progress("Learning how this site is laid out (one-off)…");
+      progress(tr.t("progLearning"));
       schema = await new SchemaDiscovery(llm, this.deps.validator, 2, debug).discover(sample, tester);
       await cache.save(key, schema);
     }
 
     const result = await gateway.extract(tabId, schema);
     debug.record("final-extraction", { listings: result.listings, diagnostics: result.diagnostics });
-    progress(`Found ${result.listings.length} listings. Checking snow history and analysing…`);
-    return new HolidayAnalyser(llm, this.deps.climate).analyse(result.listings, month);
+    progress(tr.t("progFound", result.listings.length));
+    const profile = (await this.deps.profile?.()) ?? EMPTY_PROFILE;
+    return new HolidayAnalyser(llm, this.deps.climate, progress, tr, profile).analyse(result.listings, month);
   }
 }

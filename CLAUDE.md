@@ -1,33 +1,85 @@
-# Ski Holiday Assistant – notes for Claude Code
+# Ski Holiday Assistant: notes for AI coding agents
 
-Chrome MV3 side-panel extension. An LLM (user's own key) learns a booking site's listing layout once,
-then extraction runs locally; analysis combines listings + Open-Meteo history. TypeScript, esbuild, vitest (jsdom).
+This file briefs Claude Code (and other coding agents) working in this repository. Humans should start with
+[README.md](README.md) and [CONTRIBUTING.md](CONTRIBUTING.md); the rules below apply to everyone.
+
+## What this is
+
+A Chrome Manifest V3 side-panel extension that rates ski-holiday deals on booking-site results pages.
+The user's own LLM (API key stored locally) learns a site's listing layout once and returns an *extraction schema*
+(CSS selectors plus optional regexes, never code). Extraction then runs locally with no AI. Analysis combines the
+extracted listings with Open-Meteo historical weather. Stack: TypeScript (strict), esbuild, vitest with jsdom.
 
 ## Commands
-    npm install
-    npm run check      # tsc + vitest + esbuild -> dist/   (run before every hand-back)
-Load `dist/` via chrome://extensions -> Developer mode -> Load unpacked. The manifest has a fixed `key`,
-so the extension ID (ijoejmaaiijapjbjmdplijgpjkahonlf) and chrome.storage settings survive rebuilds/reloads.
 
-## Architecture (src/)
-- `background/` service worker (NO DOM – never use `document`/`window` here). `service.ts` orchestrates, `tabGateway.ts` talks to the page.
-- `content/content.ts` injected on demand; runs CardFinder, DomReducer, SchemaExtractor against the page DOM.
-- `schema/` validator (syntax only, DOM-free) · extractor (real selector validity + per-field diagnostics) · discovery (LLM loop with feedback) · cache.
-- `llm/` provider adapters behind `LlmProvider` (OpenAI/custom, Gemini, Anthropic, DeepSeek) with retry/backoff.
-- `shared/resortFacts.ts` stable ResortFacts/ResortFactsProvider contract (consumed by scoring). `resorts/` curated resorts.json
-  (ski-area range from skiresort.info, village altitude + coords) and the tolerant-matching CuratedResortFactsProvider; unknown -> undefined.
-- `debug.ts` run log persisted to chrome.storage.local ("debug:lastRun").
-- Conventions: strict TS, no `any`, classes + small interfaces, dependencies injected so tests use fakes.
+    npm install
+    npm run check      # tsc --noEmit + vitest run + esbuild -> dist/   (must pass before every commit/PR)
+    npm run test       # tests only; `npx vitest run test/schema.test.ts` for one file
+
+Load `dist/` at `chrome://extensions` -> Developer mode -> Load unpacked. To pick up a rebuild press **Reload**
+on the extension card; removing the extension wipes its local settings (including the API key).
+
+## Directory map
+
+| Path | What lives there |
+|---|---|
+| `src/background/` | Service worker. `service.ts` orchestrates, `tabGateway.ts` talks to the page. **No DOM here.** |
+| `src/content/content.ts` | Content script, injected on demand. Runs CardFinder, DomReducer and SchemaExtractor on the page. |
+| `src/dom/` | `cardFinder` (repeated priced blocks), `reducer` (shrinks cards for the prompt), `pageSampler`. |
+| `src/schema/` | `validator` (syntax only, DOM-free), `extractor` (selector checks + per-field diagnostics), `discovery` (LLM loop with feedback), `cache` / `chromeStore`. |
+| `src/llm/` | Provider adapters behind `LlmProvider` (OpenAI-compatible, Gemini, Anthropic, DeepSeek) with retry/backoff; `models/` lists models per provider. |
+| `src/shared/resortFacts.ts`, `src/resorts/` | Stable `ResortFactsProvider` contract; curated `resorts.json` (ski-area altitude range, village altitude, coordinates) and the tolerant-matching `CuratedResortFactsProvider` (unknown resort -> `undefined`). |
+| `src/analysis/`, `src/climate/`, `src/compare/` | Analyser, Open-Meteo client, ratings and value scoring. |
+| `src/auto/`, `src/deals/`, `src/map/` | Opt-in auto-analyse, session top deals, offline resort map. |
+| `src/sidepanel/`, `src/options/`, `src/ui/`, `src/settings/`, `src/theme.ts` | UI, settings storage, theming. |
+| `src/debug.ts` | Run log persisted to `chrome.storage.local` under `debug:lastRun`. |
+| `static/` | Manifest, HTML, CSS, icons; copied into `dist/` by `build.mjs`. |
+| `assets/places.json` | Bundled cities and airports (built by `scripts/build-places.py` from Natural Earth). |
+| `test/`, `test/fixtures/` | vitest suites and HTML fixtures. |
+| `docs/` | Brand guide, Chrome Web Store prep, store artwork. |
+
+## Coding conventions
+
+- Strict TypeScript. No `any`, no `@ts-ignore`; narrow `unknown` instead.
+- Classes and small interfaces. Dependencies (fetch, storage, clock, LLM provider) are injected so tests use fakes;
+  don't reach for `chrome.*` or `fetch` deep inside logic.
+- `src/background/` runs in a service worker: never use `document`, `window` or DOM types there.
+  `test/validatorNoDom.test.ts` runs the schema validator with no `document` to guard this.
+- The LLM may only return data (selectors, regexes, verdict JSON). Never evaluate model output as code.
+- Never log or persist API keys; tests assert this. Keep keys out of debug reports and error messages.
+- Keep changes focused; don't reformat unrelated code.
+
+## Fixing a real site (fixture + regression test)
+
+Every fix driven by a real page needs a regression test:
+1. Save the smallest HTML that reproduces the problem as `test/fixtures/<site>-real.html` (or `<site>-like.html`
+   for a hand-made approximation). Keep two or three result cards, strip scripts, tracking attributes, IDs, and
+   anything personal (names, emails, booking references, departure airport if it identifies someone).
+2. Add a test that runs the relevant code (CardFinder / SchemaExtractor / price parsing) against the fixture and
+   fails before the fix. Load it with `loadFixture()` from `test/helpers.ts`; see `test/dom.test.ts` and
+   `test/diagnostics.test.ts` for patterns. `ScriptedLlm` in the same helper fakes the model.
+3. Update the "Supported sites" table in the README if the status changes.
+
+Existing fixtures: `crystalski-real.html` is reduced real markup; `sunweb-like.html` and `igluski-like.html` are approximations.
+
+## Versioning
+
+Bump `version` in **both** `static/manifest.json` and `package.json` (and `package-lock.json`) for any change that
+alters the built extension. Docs-only changes don't need a bump.
 
 ## Debugging
-- Side panel -> **Debug report** (downloads ski-assistant-debug.json) or **Copy**. Contains the page sample HTML sent to the
-  LLM, every prompt/reply, the schemas tried, and per-field hit counts on the live page. No API keys. Read this first.
-- Logs: chrome://extensions -> extension card -> "service worker" (background console); right-click side panel -> Inspect;
-  page console for content.js. With the Claude in Chrome integration (`claude --chrome`) you can read these directly.
-- Fixture: test/fixtures/sunweb-like.html is a hand-made approximation, NOT real Sunweb HTML.
 
-## Open issue
-Learning on https://sunweb.co.uk/ski/search?... fails with "The card selector matched no usable cards on the page."
-Earlier the model proposed `[data-qa="product-card"]`. Unknown whether that selector matches nothing live or the
-name field is wrong – the debug report's `discovery-test` events (cardsMatched, fieldHits) will say which.
-Candidate causes: CardFinder picking a sub-container, sample truncated before name/price, content in shadow DOM/iframe.
+- Side panel -> **Debug report** downloads `ski-assistant-debug.json` (or **Copy**). It contains the page sample sent
+  to the LLM, every prompt and reply, the schemas tried, and per-field hit counts on the live page. Read it first;
+  the `discovery-test` events (`cardsMatched`, `fieldHits`) show whether the card selector or a field failed.
+- **Privacy:** debug reports contain page HTML and can include personal details from the page (names, prices,
+  search parameters). They never include API keys. Never commit a debug report; turn the relevant part into a
+  sanitised fixture instead.
+- Logs: `chrome://extensions` -> extension card -> "service worker" (background console); right-click the side
+  panel -> Inspect; the page console for `content.js`.
+
+## Manifest key
+
+`static/manifest.json` has a fixed public `key` so the unpacked extension keeps a stable ID across reloads.
+It is a public key and safe to commit. Never commit a `.pem` private key. Chrome Web Store builds must drop the
+`key` field (see `docs/chrome-store.md`).

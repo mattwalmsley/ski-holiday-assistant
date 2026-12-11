@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { createProvider } from "../src/llm/factory";
 import { LlmError } from "../src/llm/provider";
-import { extractJson, inferMonth, type Fetcher } from "../src/util";
+import { extractJson, inferMonth, mapLimit, type Fetcher } from "../src/util";
 
 interface Captured { url: string; init: RequestInit }
 
@@ -129,6 +129,29 @@ describe("retries", () => {
     expect(count()).toBe(4);
   });
 
+  it("retries network-level failures ('Failed to fetch') and then succeeds", async () => {
+    delays.length = 0;
+    let calls = 0;
+    const fetcher: Fetcher = async () => {
+      calls++;
+      if (calls <= 2) throw new TypeError("Failed to fetch");
+      return new Response(JSON.stringify({ candidates: [{ content: { parts: [{ text: "ok" }] } }] }));
+    };
+    const llm = createProvider({ provider: "gemini", apiKey: "k", model: "m" }, fetcher, retry);
+    expect(await llm.complete(req)).toBe("ok");
+    expect(calls).toBe(3);
+    expect(delays).toEqual([100, 200]);
+  });
+
+  it("explains a persistent network failure: which host, how many tries, what to check", async () => {
+    const fetcher: Fetcher = async () => { throw new TypeError("Failed to fetch"); };
+    const llm = createProvider({ provider: "gemini", apiKey: "secret-key", model: "m" }, fetcher, retry);
+    const error = (await llm.complete(req).catch((e: unknown) => e)) as Error;
+    expect(error.message).toMatch(/couldn't reach generativelanguage\.googleapis\.com after 4 attempts/);
+    expect(error.message).toMatch(/ad\/privacy blocker/);
+    expect(error.message).not.toContain("secret-key");
+  });
+
   it("does not retry auth errors", async () => {
     const { fetcher, count } = sequence([401]);
     const llm = createProvider({ provider: "gemini", apiKey: "k", model: "m" }, fetcher, retry);
@@ -138,6 +161,19 @@ describe("retries", () => {
 });
 
 describe("util", () => {
+  it("mapLimit never runs more than the limit at once and keeps order", async () => {
+    let active = 0;
+    let peak = 0;
+    const out = await mapLimit([1, 2, 3, 4, 5, 6, 7], 3, async (n) => {
+      peak = Math.max(peak, ++active);
+      await new Promise((r) => setTimeout(r, 2));
+      active--;
+      return n * 2;
+    });
+    expect(out).toEqual([2, 4, 6, 8, 10, 12, 14]);
+    expect(peak).toBe(3);
+  });
+
   it("extractJson handles fences and chatter", () => {
     expect(extractJson('Here:\n```json\n{"a":1}\n```')).toEqual({ a: 1 });
     expect(extractJson('blah {"a":{"b":2}} trailing')).toEqual({ a: { b: 2 } });

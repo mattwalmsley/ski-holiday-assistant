@@ -38,6 +38,15 @@ const TOKEN_REPLACEMENTS: Readonly<Record<string, string>> = { st: "saint", ste:
 const NO_SUBSTRING_MATCH: ReadonlySet<string> = new Set(["going", "villeneuve", "montana", "stern", "la villa", "san martino", "gastein", "kirchberg", "stubai", "montafon", "saanen"]);
 const MIN_SUBSTRING_KEY_LENGTH = 4;
 
+/** The country named in a location ("…, France" -> "FR"), if any segment is a country word. */
+export function countryFromLocation(text: string): string | undefined {
+  return text
+    .split(/[,;|/]|\s[-–]\s/)
+    .map(normaliseLocation)
+    .map((segment) => COUNTRY_WORDS[segment])
+    .find((code) => code !== undefined);
+}
+
 /** Accent-, case- and punctuation-insensitive form used for every comparison: "St. Jean d'Arves" -> "saint jean d arves". */
 export function normaliseLocation(text: string): string {
   return text

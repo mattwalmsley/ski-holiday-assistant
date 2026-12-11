@@ -3,12 +3,20 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Ski Holiday Assistant – Settings</title>
+  <title data-i18n="optionsTitle">Ski Holiday Assistant – Settings</title>
+  <link rel="stylesheet" href="tokens.css" />
   <link rel="stylesheet" href="theme.css" />
   <style>
     main { max-width: 540px; margin: 32px auto; padding: 0 16px; }
-    h1 { font-size: 20px; margin: 0 0 16px; }
-    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow); }
+    h1.lockup { margin: 0 0 16px; line-height: 0; }
+    .lockup-dark { display: none; }
+    :root[data-theme="dark"] .lockup-light { display: none; }
+    :root[data-theme="dark"] .lockup-dark { display: inline; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .lockup-light { display: none; }
+      :root:not([data-theme="light"]) .lockup-dark { display: inline; }
+    }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow); }
     h2 { font-size: 14px; margin: 0 0 8px; }
     label { display: block; margin-top: 14px; font-weight: 600; }
     label.inline { display: flex; gap: 8px; align-items: flex-start; font-weight: 500; }
@@ -16,63 +24,74 @@
     input[type=text], input[type=password], input[type=url], select { width: 100%; margin-top: 4px; }
     .row { display: flex; gap: 6px; }
     .row select { flex: 1; margin-top: 4px; }
-    .row button { margin-top: 4px; }
+    .row button { margin-top: 4px; min-height: var(--control-h); }
     .weight { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-weight: 500; }
     .weight select { width: 120px; margin: 0; }
+    .note-field { margin-top: 14px; }
+    .note-field label { display: block; font-weight: 600; }
+    .note-field textarea { width: 100%; margin-top: 4px; resize: vertical; font: inherit; }
     .actions { margin-top: 18px; display: flex; gap: 10px; align-items: center; }
   </style>
 </head>
 <body>
   <main>
-    <h1><span aria-hidden="true">❄</span> Ski Holiday Assistant</h1>
+    <h1 class="lockup"><img class="lockup-light" src="icons/lockup.svg" width="220" data-i18n-attr="alt:extName" alt="Ski Holiday Assistant" /><img class="lockup-dark" src="icons/lockup-on-dark.svg" width="220" alt="" /></h1>
     <section class="panel" aria-labelledby="ai">
-      <h2 id="ai">AI provider</h2>
-      <label for="provider">Provider</label>
+      <h2 id="ai" data-i18n="sectionAi">AI provider</h2>
+      <label for="provider" data-i18n="labelProvider">Provider</label>
       <select id="provider">
         <option value="anthropic">Claude (Anthropic)</option>
         <option value="openai">ChatGPT (OpenAI)</option>
         <option value="gemini">Gemini (Google)</option>
         <option value="deepseek">DeepSeek</option>
-        <option value="custom">Custom (OpenAI-compatible, e.g. Ollama / OpenRouter)</option>
+        <option value="custom" data-i18n="providerCustom">Custom (OpenAI-compatible, e.g. Ollama / OpenRouter)</option>
       </select>
-      <label for="apiKey">API key</label>
+      <label for="apiKey" data-i18n="labelApiKey">API key</label>
       <input id="apiKey" type="password" autocomplete="off" />
-      <span class="hint">Kept on this device and sent only to the provider you choose.</span>
-      <label for="modelSelect">Model</label>
+      <span class="hint" data-i18n="apiKeyHint">Kept on this device and sent only to the provider you choose.</span>
+      <label for="modelSelect" data-i18n="labelModel">Model</label>
       <div class="row">
         <select id="modelSelect" aria-describedby="modelHint"></select>
-        <button id="refreshModels" type="button" class="icon" aria-label="Refresh model list" title="Refresh model list">↻</button>
+        <button id="refreshModels" type="button" class="icon" data-i18n-attr="aria-label:refreshModels;title:refreshModels" aria-label="Refresh model list" title="Refresh model list">↻</button>
       </div>
-      <input id="model" type="text" placeholder="Type a model name" hidden aria-label="Custom model name" />
+      <input id="model" type="text" data-i18n-attr="placeholder:modelTypePlaceholder;aria-label:modelCustomLabel" placeholder="Type a model name" hidden aria-label="Custom model name" />
       <span id="modelHint" class="hint"></span>
       <div id="baseUrlRow" hidden>
-        <label for="baseUrl">Base URL</label>
+        <label for="baseUrl" data-i18n="labelBaseUrl">Base URL</label>
         <input id="baseUrl" type="url" placeholder="http://localhost:11434/v1" />
       </div>
     </section>
     <section class="panel" aria-labelledby="rate">
-      <h2 id="rate">Comparison ratings</h2>
-      <p class="hint">Each listing gets 1–5 snowflakes per category, plus an overall rating weighted by what matters to you. "Off" hides a category.</p>
+      <h2 id="rate" data-i18n="sectionRatings">Comparison ratings</h2>
+      <p class="hint" data-i18n="ratingsHint">Each listing gets 1–5 mountains per category, plus an overall rating weighted by what matters to you. "Off" hides a category.</p>
       <div id="weights"></div>
     </section>
+    <section class="panel" aria-labelledby="prio">
+      <h2 id="prio" data-i18n="sectionPriorities">Your priorities</h2>
+      <p class="hint" data-i18n="prioritiesHint">Choose what matters to you. The AI rates each listing on every priority you switch on, using the listing text and what it knows of the resort, and marks any rating it is guessing from little evidence. "Off" leaves a priority out. Up to 6 are used per analysis.</p>
+      <div id="priorities"></div>
+    </section>
     <section class="panel" aria-labelledby="look">
-      <h2 id="look">Appearance and backup</h2>
-      <label for="theme">Theme</label>
+      <h2 id="look" data-i18n="sectionAppearance">Appearance, language and backup</h2>
+      <label for="theme" data-i18n="labelTheme">Theme</label>
       <select id="theme">
-        <option value="system">Follow system</option>
-        <option value="light">Light</option>
-        <option value="dark">Dark</option>
+        <option value="system" data-i18n="themeFollow">Follow system</option>
+        <option value="light" data-i18n="themeLight">Light</option>
+        <option value="dark" data-i18n="themeDark">Dark</option>
       </select>
-      <label for="tileUrl">Map tiles <span class="hint">(optional)</span></label>
-      <input id="tileUrl" type="url" placeholder="https://…/{z}/{x}/{y}.png" />
-      <span class="hint">Leave blank for OpenStreetMap's public tiles, which are meant for light use. Paste your own https tile URL (e.g. from a provider you have a key with) for heavier use.</span>
+      <label for="language" data-i18n="labelLanguage">Language</label>
+      <select id="language"><option value="auto" data-i18n="languageAuto">Browser language</option></select>
+      <label for="tileUrl"><span data-i18n="labelTiles">Map tiles</span> <span class="hint" data-i18n="optionalTag">(optional)</span></label>
+      <input id="tileUrl" type="url" placeholder="https://…/{z}/{x}/{y}.png?key=…" />
+      <span class="hint" data-i18n="tileHint">The map works offline by default: country outlines plus major cities and airports. For street-level detail, paste an https tile URL from a provider you have a free key with, and follow its attribution rules. Examples are below (check each provider's current terms). OpenStreetMap's own public server blocks extension traffic.</span>
+      <span class="hint"><code>https://api.maptiler.com/maps/streets-v2/256/{z}/{x}/{y}.png?key=YOUR_KEY</code><br /><code>https://tile.thunderforest.com/outdoors/{z}/{x}/{y}.png?apikey=YOUR_KEY</code></span>
       <label class="inline"><input id="backup" type="checkbox" />
-        <span>Back up these settings, including the API key, to my Chrome account
-        <span class="hint"><br />Restores them if the extension is removed and added again. Needs Chrome sync; off by default.</span></span>
+        <span><span data-i18n="labelBackup">Back up these settings, including the API key, to my Chrome account</span>
+        <span class="hint"><br /><span data-i18n="backupHint">Restores them if the extension is removed and added again. Needs Chrome sync; off by default.</span></span></span>
       </label>
     </section>
-    <div class="actions"><button id="save" class="primary" type="button">Save</button> <span id="status" role="status"></span></div>
-    <p class="hint">Page content from booking sites is sent to your chosen provider when you click "Analyse". Nothing is sent automatically.</p>
+    <div class="actions"><button id="save" class="primary" type="button" data-i18n="save">Save</button> <span id="status" role="status"></span></div>
+    <p class="hint" data-i18n="privacyNote">Page content from booking sites is sent to your chosen provider when you click "Analyse". Nothing is sent automatically.</p>
   </main>
   <script src="options.js"></script>
 </body>

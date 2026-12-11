@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { SchemaCache, type KeyValueStore } from "../src/schema/cache";
-import { SchemaDiscovery, type SchemaTester } from "../src/schema/discovery";
+import { SchemaDiscovery, assessExtraction, type SchemaTester } from "../src/schema/discovery";
 import { SchemaExtractor } from "../src/schema/extractor";
 import { SchemaError, SchemaValidator } from "../src/schema/validator";
 import type { ExtractionSchema, PageSample } from "../src/types";
@@ -131,5 +131,58 @@ describe("SchemaCache", () => {
   it("normalises paths", () => {
     expect(SchemaCache.pathKey("/")).toBe("/");
     expect(SchemaCache.pathKey("/Ski-Holidays/valfrejus/9981")).toBe("/ski-holidays/valfrejus/:id");
+  });
+});
+
+describe("Crystal Ski (real HTML, from a debug report)", () => {
+  // The schema Gemini produced for this page; cards hit 10/10 names but prices failed to parse.
+  const schema = new SchemaValidator().parse({
+    card: '[data-test-id="hotel-card"]',
+    fields: {
+      name: '[data-test-id="hotel-name"]',
+      location: ".ResultsListItem__location span",
+      price: { selector: '[data-test-id="price-amount"]' },
+      dates: '.ResultsListItem__hotelExtrasItems li[aria-label="duration"] span:nth-child(2)',
+      board: '.ResultsListItem__hotelExtrasItems li[aria-label="board basis"] span:nth-child(2)',
+    },
+  });
+  const doc = loadFixture("crystalski-real.html");
+  const result = new SchemaExtractor().extract(doc, schema);
+
+  it("matches the cards and reads their names", () => {
+    expect(result.diagnostics?.cardsMatched).toBe(2);
+    expect(result.listings).toHaveLength(2);
+  });
+
+  it("parses the price even though the currency symbol sits in a sibling element", () => {
+    expect(result.listings.map((l) => l.price)).toEqual([1080, expect.any(Number)]);
+    expect(result.listings[0]).toMatchObject({ currency: "GBP", priceText: "£1080" });
+  });
+
+  it("is judged good enough by the discovery check", () => {
+    expect(assessExtraction(result, 2)).toBeNull();
+  });
+});
+
+describe("Igluski (structure from a real debug report)", () => {
+  const schema = new SchemaValidator().parse({
+    card: "div.search-results",
+    fields: {
+      name: ".search-result__title",
+      location: ".search-result__location",
+      price: ".search-results__price-now",
+      dates: ".search-result__date",
+      board: ".search-result__board",
+      nights: ".search-result__nights",
+      rating: { selector: ".faceted-search__rating-wrapper", attribute: "title" },
+    },
+  });
+  const result = new SchemaExtractor().extract(loadFixture("igluski-like.html"), schema);
+
+  it("reads the current price (not the 'Was' price), the rating attribute and the lazy-loaded photo", () => {
+    expect(result.listings.map((l) => l.price)).toEqual([642, 686]);
+    expect(result.listings[1]?.extras["rating"]).toBe("Star review 4 out of 5");
+    expect(result.listings[0]?.imageUrl).toBe("https://content.igluski.com/images/_i1?width=337");
+    expect(assessExtraction(result, 2)).toBeNull();
   });
 });

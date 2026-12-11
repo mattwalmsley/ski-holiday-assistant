@@ -17,8 +17,11 @@ export interface Deal {
   readonly dealScore: number;
   readonly seenAt: string;
   /** Where the resort is, when the weather lookup found it (for the map). */
+  readonly imageUrl?: string;
   readonly latitude?: number;
   readonly longitude?: number;
+  /** The resort's location could not be confirmed. */
+  readonly locationUnverified?: boolean;
 }
 
 const KEY = "sessionDeals";
@@ -43,7 +46,9 @@ export function dealsFromReport(report: AnalysisReport, pageUrl: string, now: Da
     const factor = valueFactor(listing.price, typical);
     const place = report.climate.find((c) => c.resort === listing.location);
     deals.push({
+      ...(listing.imageUrl ? { imageUrl: listing.imageUrl } : {}),
       ...(place ? { latitude: place.latitude, longitude: place.longitude } : {}),
+      ...(place?.locationConfidence === "unverified" ? { locationUnverified: true } : {}),
       site, pageUrl, name: listing.name, location: listing.location, dates: listing.dates,
       priceText: listing.priceText, price: listing.price, currency: listing.currency,
       snowScore: verdict.snowScore, dealScore: Math.round(verdict.snowScore * factor * 10) / 10,

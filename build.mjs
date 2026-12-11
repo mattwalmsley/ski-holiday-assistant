@@ -15,3 +15,5 @@ await Promise.all([
 
 cpSync("static", "dist", { recursive: true });
 cpSync("node_modules/leaflet/dist/leaflet.css", "dist/leaflet.css");
+cpSync("node_modules/world-atlas/countries-50m.json", "dist/countries-50m.json");
+cpSync("assets/places.json", "dist/places.json");
