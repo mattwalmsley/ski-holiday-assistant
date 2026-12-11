@@ -1,0 +1,117 @@
+/* Ski Holiday Assistant – design tokens. Generated from tokens.json; do not edit by hand. */
+:root {
+  --glacier-50: #EEF5FF;
+  --glacier-100: #DCEAFF;
+  --glacier-200: #B9D5FF;
+  --glacier-300: #8DB9FB;
+  --glacier-400: #5B96F0;
+  --glacier-500: #2F74E0;
+  --glacier-600: #1D5CC4;
+  --glacier-700: #17499F;
+  --glacier-800: #133B7C;
+  --glacier-900: #0C2548;
+  --alpenglow-100: #FFE9DE;
+  --alpenglow-300: #FFB38F;
+  --alpenglow-500: #FF6B3D;
+  --alpenglow-600: #E5501F;
+  --alpenglow-700: #B83A12;
+  --pine-100: #D9F4E6;
+  --pine-500: #1F9E6B;
+  --pine-700: #137049;
+  --amber-100: #FFF1CC;
+  --amber-500: #F2A900;
+  --amber-700: #7A5400;
+  --avalanche-100: #FCDEDE;
+  --avalanche-300: #FF9C9C;
+  --avalanche-500: #E24A4A;
+  --avalanche-700: #A12121;
+  --slate-0: #FFFFFF;
+  --slate-25: #F6F9FD;
+  --slate-50: #EDF2F8;
+  --slate-100: #E1E8F1;
+  --slate-200: #CBD5E2;
+  --slate-400: #8795A8;
+  --slate-500: #66758A;
+  --slate-600: #4B5A6E;
+  --slate-800: #243142;
+  --slate-900: #0F1B2D;
+  --slate-950: #0A1422;
+  /* semantic – light */
+  --c-bg: #F6F9FD;
+  --c-surface: #FFFFFF;
+  --c-surface-sunken: #EEF5FF;
+  --c-border: #E1E8F1;
+  --c-border-strong: #CBD5E2;
+  --c-text: #243142;
+  --c-text-muted: #4B5A6E;
+  --c-text-inverse: #FFFFFF;
+  --c-primary: #1D5CC4;
+  --c-primary-hover: #17499F;
+  --c-on-primary: #FFFFFF;
+  --c-link: #1D5CC4;
+  --c-focus-ring: #2F74E0;
+  --c-accent: #FF6B3D;
+  --c-on-accent: #0C2548;
+  --c-snow-high-bg: #D9F4E6;
+  --c-snow-high-fg: #137049;
+  --c-snow-mid-bg: #FFF1CC;
+  --c-snow-mid-fg: #7A5400;
+  --c-snow-low-bg: #FCDEDE;
+  --c-snow-low-fg: #A12121;
+  --c-error: #A12121;
+  --font-ui: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --font-brand: "Outfit", var(--font-ui);
+  --radius-sm: 6px; --radius-md: 10px; --radius-lg: 14px; --radius-pill: 999px;
+  --space-1: 4px; --space-2: 8px; --space-3: 12px; --space-4: 16px; --space-6: 24px;
+  --shadow-card: 0 1px 2px rgba(15, 27, 45, .08), 0 4px 12px rgba(15, 27, 45, .06);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --c-bg: #0A1422;
+    --c-surface: #0F1B2D;
+    --c-surface-sunken: #0C2548;
+    --c-border: #243142;
+    --c-border-strong: #4B5A6E;
+    --c-text: #EDF2F8;
+    --c-text-muted: #CBD5E2;
+    --c-text-inverse: #0F1B2D;
+    --c-primary: #5B96F0;
+    --c-primary-hover: #8DB9FB;
+    --c-on-primary: #0C2548;
+    --c-link: #8DB9FB;
+    --c-focus-ring: #8DB9FB;
+    --c-accent: #FF6B3D;
+    --c-on-accent: #0C2548;
+    --c-snow-high-bg: #137049;
+    --c-snow-high-fg: #D9F4E6;
+    --c-snow-mid-bg: #7A5400;
+    --c-snow-mid-fg: #FFF1CC;
+    --c-snow-low-bg: #A12121;
+    --c-snow-low-fg: #FCDEDE;
+    --c-error: #FF9C9C;
+  }
+}
+:root[data-theme="dark"] {
+  --c-bg: #0A1422;
+  --c-surface: #0F1B2D;
+  --c-surface-sunken: #0C2548;
+  --c-border: #243142;
+  --c-border-strong: #4B5A6E;
+  --c-text: #EDF2F8;
+  --c-text-muted: #CBD5E2;
+  --c-text-inverse: #0F1B2D;
+  --c-primary: #5B96F0;
+  --c-primary-hover: #8DB9FB;
+  --c-on-primary: #0C2548;
+  --c-link: #8DB9FB;
+  --c-focus-ring: #8DB9FB;
+  --c-accent: #FF6B3D;
+  --c-on-accent: #0C2548;
+  --c-snow-high-bg: #137049;
+  --c-snow-high-fg: #D9F4E6;
+  --c-snow-mid-bg: #7A5400;
+  --c-snow-mid-fg: #FFF1CC;
+  --c-snow-low-bg: #A12121;
+  --c-snow-low-fg: #FCDEDE;
+  --c-error: #FF9C9C;
+}

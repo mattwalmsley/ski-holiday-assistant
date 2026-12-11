@@ -4,10 +4,18 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Ski Holiday Assistant – Settings</title>
+  <link rel="stylesheet" href="tokens.css" />
   <link rel="stylesheet" href="theme.css" />
   <style>
     main { max-width: 540px; margin: 32px auto; padding: 0 16px; }
-    h1 { font-size: 20px; margin: 0 0 16px; }
+    h1.lockup { margin: 0 0 16px; line-height: 0; }
+    .lockup-dark { display: none; }
+    :root[data-theme="dark"] .lockup-light { display: none; }
+    :root[data-theme="dark"] .lockup-dark { display: inline; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .lockup-light { display: none; }
+      :root:not([data-theme="light"]) .lockup-dark { display: inline; }
+    }
     .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow); }
     h2 { font-size: 14px; margin: 0 0 8px; }
     label { display: block; margin-top: 14px; font-weight: 600; }
@@ -24,7 +32,7 @@
 </head>
 <body>
   <main>
-    <h1><span aria-hidden="true">❄</span> Ski Holiday Assistant</h1>
+    <h1 class="lockup"><img class="lockup-light" src="icons/lockup.svg" width="220" alt="Ski Holiday Assistant" /><img class="lockup-dark" src="icons/lockup-on-dark.svg" width="220" alt="" /></h1>
     <section class="panel" aria-labelledby="ai">
       <h2 id="ai">AI provider</h2>
       <label for="provider">Provider</label>

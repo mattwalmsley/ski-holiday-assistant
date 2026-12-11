@@ -4,13 +4,14 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Ski Holiday Assistant</title>
+  <link rel="stylesheet" href="tokens.css" />
   <link rel="stylesheet" href="theme.css" />
   <link rel="stylesheet" href="leaflet.css" />
   <style>
     .app { padding: 14px; }
     header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
-    h1 { font-size: 16px; margin: 0; letter-spacing: -.01em; }
-    h1 span { color: var(--accent); }
+    h1 { font-size: 16px; margin: 0; letter-spacing: -.01em; display: flex; align-items: center; gap: 8px; }
+    .brand-mark { border-radius: 6px; }
     .header-actions { display: flex; gap: 6px; }
     .controls { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; box-shadow: var(--shadow); }
     .actions { display: flex; gap: 8px; }
@@ -75,7 +76,7 @@
     .deals h2 { font-size: 14px; margin: 0; display: flex; justify-content: space-between; align-items: center; }
     .deals ol { list-style: none; padding: 0; margin: 8px 0 0; }
     .deals li { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin: 6px 0; display: flex; gap: 10px; justify-content: space-between; }
-    .deals a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .deals a { color: var(--link); text-decoration: none; font-weight: 600; }
     .deals a:hover { text-decoration: underline; }
     .deals .site { color: var(--muted); font-size: 12px; }
     .deals button { font-size: 12px; padding: 3px 8px; }
@@ -90,14 +91,14 @@
     .place-city::before { content: ""; display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: var(--muted); margin: 0 4px 1px 0; vertical-align: middle; }
     .place-airport { color: var(--accent); }
     .map-note { color: var(--danger); }
-    .pulse { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .pulse { outline: 2px solid var(--highlight); outline-offset: 2px; }
     footer { color: var(--muted); font-size: 11.5px; margin-top: 16px; }
   </style>
 </head>
 <body>
   <div class="app">
     <header>
-      <h1><span aria-hidden="true">❄</span> Ski Holiday Assistant</h1>
+      <h1><img class="brand-mark" src="icons/mark.svg" width="22" height="22" alt="" /> Ski Holiday Assistant</h1>
       <div class="header-actions">
         <button id="theme-toggle" class="icon" type="button" aria-label="Theme: system. Click to change."></button>
         <button id="open-options" class="icon" type="button" aria-label="Settings" title="Settings"><span data-icon="settings"></span></button>

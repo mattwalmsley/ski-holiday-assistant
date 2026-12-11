@@ -36,7 +36,8 @@ export function resolveTileUrl(custom: string): string | null {
   return /^https:\/\/[^\s]+$/.test(t) && ["{z}", "{x}", "{y}"].every((p) => t.includes(p)) ? t : null;
 }
 
-const COLOURS = { page: "#1160d0", deal: "#e07b00" } as const;
+/** Glacier 500 for this page, Alpenglow 500 for top deals (brand palette). */
+const COLOURS = { page: "#2F74E0", deal: "#FF6B3D" } as const;
 export const TILE_PROBLEM =
   "The map tiles didn't load. Check the tile URL and key in Settings (an ad or privacy blocker that strips Referer headers can also cause this), or clear the field to use the offline map.";
 

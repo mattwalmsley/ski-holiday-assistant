@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128" role="img" aria-label="Ski Holiday Assistant">
+  <defs>
+    <linearGradient id="m-sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#5B96F0"/><stop offset="1" stop-color="#17499F"/>
+    </linearGradient>
+    <mask id="m-clip" maskUnits="userSpaceOnUse" x="0" y="0" width="128" height="128"><rect width="128" height="128" rx="28" fill="#fff"/></mask>
+  </defs>
+  <g mask="url(#m-clip)">
+    <rect width="128" height="128" fill="url(#m-sky)"/>
+    <circle cx="99" cy="30" r="14" fill="#FF6B3D"/><polyline points="93.8,30.4 97.6,34.4 104.6,25.8" fill="none" stroke="#0C2548" stroke-width="5.0" stroke-linecap="round" stroke-linejoin="round"/>
+    <!-- back peak -->
+    <polygon points="94,58 140,140 48,140" fill="#8DB9FB"/>
+    <polygon points="94,58 107,81 99,78 94,87 88,78 82,82" fill="#DCEAFF"/>
+    <!-- front peak: lit left face, shaded right face -->
+    <polygon points="48,28 -18,140 114,140" fill="#B9D5FF"/>
+    <polygon points="48,28 114,140 70,140" fill="#8DB9FB"/>
+    <!-- snowcap with jagged edge -->
+    <polygon points="48,28 24,68 34,79 43,66 52,81 59,67 66,77 72,67" fill="#FFFFFF"/>
+    <polygon points="48,28 72,67 66,77 59,67 52,81 56,52" fill="#DCEAFF"/>
+  </g>
+</svg>
