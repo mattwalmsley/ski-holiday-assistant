@@ -14,3 +14,4 @@ await Promise.all([
 ]);
 
 cpSync("static", "dist", { recursive: true });
+cpSync("node_modules/leaflet/dist/leaflet.css", "dist/leaflet.css");
