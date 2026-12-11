@@ -1,5 +1,6 @@
 import { LlmError, type LlmProvider } from "../llm/provider";
 import type { ResortDataSource } from "../climate/openMeteo";
+import type { PriceTerms } from "../schema/priceTerms";
 import type { AnalysisReport, InterestRating, Listing, ListingVerdict, ReportNotice, ResortClimate } from "../types";
 import { EMPTY_PROFILE, type TravellerProfile } from "../compare/interests";
 import { englishTranslator } from "../i18n/english";
@@ -167,6 +168,7 @@ export class HolidayAnalyser {
       board: l.board,
       price: l.priceText,
       extras: l.extras,
+      ...(l.terms ? { priceTerms: compactTerms(l.terms) } : {}),
     }));
     return [
       `Travel month: ${month ?? "unknown"}`,
@@ -266,6 +268,15 @@ export interface RetryResult {
   readonly notices: readonly ReportNotice[];
   /** The page indexes this retry tried to rate. */
   readonly attempted: readonly number[];
+}
+
+/** Only what is known, so unknown terms cost no tokens and can't be mistaken for "not included". */
+function compactTerms(terms: PriceTerms): Record<string, string | number | boolean> {
+  const out: Record<string, string | number | boolean> = {};
+  for (const [key, value] of Object.entries(terms)) {
+    if (value !== null && value !== "unknown") out[key] = value as string | number | boolean;
+  }
+  return out;
 }
 
 function chunk<T>(items: readonly T[], size: number): T[][] {

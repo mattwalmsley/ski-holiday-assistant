@@ -759,5 +759,74 @@
         "content": "$2"
       }
     }
+  },
+  "errSensitivePage": {
+    "message": "Das sieht nach einer Buchungs-, Zahlungs- oder Kontoseite aus, daher wird nichts davon an die KI gesendet. Geh zurück zu den Suchergebnissen und versuche es dort."
+  },
+  "errLearnFailed": {
+    "message": "$ARG1$ Öffne die Fehlerbehebung und lade den Bericht herunter, um zu sehen, was versucht wurde.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errRelearnOnce": {
+    "message": "Das Layout wurde bei diesem Seitenaufruf bereits einmal gelernt, daher werden automatisch keine weiteren KI-Anfragen verbraucht. $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errLearnAgainHint": {
+    "message": "Lade die Seite neu und versuche es erneut, oder tippe auf „Seite neu lernen“."
+  },
+  "errUsageLimit": {
+    "message": "Diese Browsersitzung hat ihre $ARG1$ KI-Anfragen verbraucht, daher wird nichts mehr gesendet. Tippe neben der Verbrauchszeile auf Zurücksetzen, um weiterzumachen.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteMonthFromSearch": {
+    "message": "Reisemonat aus deiner Suche übernommen (Abreise $ARG1$).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "usageMeter": {
+    "message": "KI-Anfragen in dieser Sitzung: $ARG1$ von $ARG2$ (etwa $ARG3$ Tokens)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      }
+    }
+  },
+  "usageReset": {
+    "message": "Zurücksetzen"
+  },
+  "cardsAppeared": {
+    "message": "Seit der Analyse wurden $ARG1$ weitere Angebote auf der Seite geladen.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnAnalyseLoaded": {
+    "message": "Erneut analysieren"
+  },
+  "btnNextPage": {
+    "message": "Nächste Seite analysieren"
   }
 }

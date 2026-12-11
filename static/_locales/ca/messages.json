@@ -759,5 +759,74 @@
         "content": "$2"
       }
     }
+  },
+  "errSensitivePage": {
+    "message": "Sembla una pàgina de reserva, pagament o compte, així que no se n'envia res a la IA. Torna als resultats de cerca i prova-ho allà."
+  },
+  "errLearnFailed": {
+    "message": "$ARG1$ Obre Resolució de problemes i baixa l'informe per veure què s'ha provat.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errRelearnOnce": {
+    "message": "La disposició ja s'ha après una vegada en aquesta càrrega de pàgina, així que no es gasten més sol·licituds d'IA automàticament. $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errLearnAgainHint": {
+    "message": "Torna a carregar la pàgina i prova-ho de nou, o prem Reaprèn el lloc."
+  },
+  "errUsageLimit": {
+    "message": "Aquesta sessió del navegador ha fet servir les seves $ARG1$ sol·licituds d'IA, així que no s'envia res més. Prem Restableix al costat de la línia d'ús per continuar.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteMonthFromSearch": {
+    "message": "Mes del viatge extret de la teva cerca (sortida el $ARG1$).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "usageMeter": {
+    "message": "Sol·licituds d'IA en aquesta sessió: $ARG1$ de $ARG2$ (uns $ARG3$ tokens)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      }
+    }
+  },
+  "usageReset": {
+    "message": "Restableix"
+  },
+  "cardsAppeared": {
+    "message": "Des de l'anàlisi s'han carregat $ARG1$ anuncis més a la pàgina.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnAnalyseLoaded": {
+    "message": "Torna a analitzar"
+  },
+  "btnNextPage": {
+    "message": "Analitza la pàgina següent"
   }
 }

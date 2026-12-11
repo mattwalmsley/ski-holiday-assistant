@@ -1,6 +1,6 @@
 import { SchemaCache } from "../schema/cache";
 import { assessExtraction, SchemaDiscovery, type SchemaTester } from "../schema/discovery";
-import type { SchemaValidator } from "../schema/validator";
+import { SchemaError, type SchemaValidator } from "../schema/validator";
 import type { ResortDataSource } from "../climate/openMeteo";
 import { HolidayAnalyser, type RetryResult } from "../analysis/analyser";
 import type { LlmProvider } from "../llm/provider";
@@ -9,14 +9,23 @@ import { englishTranslator } from "../i18n/english";
 import type { Translator } from "../i18n/translator";
 import { EMPTY_PROFILE, type TravellerProfile } from "../compare/interests";
 import type { SettingsRepository } from "../settings/repository";
+import { PageGuard, type BlockReason } from "../context/pageGuard";
+import { EMPTY_SEARCH_CONTEXT } from "../context/searchContext";
+import { PriceTermsClassifier } from "../schema/priceTerms";
+import { MeteredLlm, type UsageMeter } from "../llm/usage";
+import { normaliseUrl } from "../auto/runTracker";
 import type {
-  AnalysisReport, ExtractionResult, ExtractionSchema, PageSample, Settings,
+  AnalysisReport, ExtractionResult, ExtractionSchema, Listing, PageSample, ReportNotice, Settings,
 } from "../types";
 
 /** How the service talks to a page – a Chrome tab in production, a fake in tests. */
 export interface PageGateway {
   sample(tabId: number): Promise<PageSample | null>;
   extract(tabId: number, schema: ExtractionSchema): Promise<ExtractionResult>;
+  /** Where the tab is now (null if it is gone). Optional: without it the stale-page check is skipped. */
+  currentUrl?(tabId: number): Promise<string | null>;
+  /** Asks the page to report listings that appear later (lazy load); optional, failures are ignored. */
+  watch?(tabId: number, schema: ExtractionSchema, known: number): Promise<void>;
 }
 
 export interface ServiceDeps {
@@ -32,10 +41,28 @@ export interface ServiceDeps {
   readonly translate?: () => Promise<Translator>;
   /** The traveller's switched-on priorities and note, read on every run. */
   readonly profile?: () => Promise<TravellerProfile>;
+  /** Refuses checkout, account and sign-in pages. Defaults to the built-in deny-list. */
+  readonly guard?: PageGuard;
+  /** Counts and caps AI requests per browser session. */
+  readonly usage?: UsageMeter;
+  readonly terms?: PriceTermsClassifier;
 }
 
 /** Thrown when the page has no priced listings; the panel keys off the type, not the (translated) text. */
 export class NoListingsError extends Error {}
+/** The page is a checkout, account or sign-in page: nothing from it may be sent to the AI. */
+export class BlockedPageError extends Error {
+  constructor(message: string, readonly reason: BlockReason | "password" | "payment") {
+    super(message);
+  }
+}
+/** Learning the site's layout failed; the message says why. */
+export class LearnFailedError extends Error {}
+/** The tab moved to another page while the run was in progress, so its results were dropped. */
+export class StaleRunError extends Error {}
+
+/** How many page loads the "re-learned already" memory keeps. */
+const MAX_REMEMBERED_LOADS = 50;
 
 export class AnalysisService {
   constructor(private readonly deps: ServiceDeps) {}
@@ -49,8 +76,11 @@ export class AnalysisService {
     if (!config) throw new Error(tr.t("errNoConfig"));
     progress(tr.t("statusRetrying"));
     const profile = (await this.deps.profile?.()) ?? EMPTY_PROFILE;
-    return new HolidayAnalyser(this.deps.createLlm(config), this.deps.climate, progress, tr, profile).retry(report, indexes);
+    return new HolidayAnalyser(this.metered(this.deps.createLlm(config), tr), this.deps.climate, progress, tr, profile).retry(report, indexes);
   }
+
+  /** Page loads (tab + load id) on which the layout was already re-learned or learning failed. */
+  private readonly learnedOnLoad: string[] = [];
 
   async analyse(tabId: number, month: number | null, forceRelearn: boolean): Promise<AnalysisReport> {
     const { settings, cache, gateway, progress, debug } = this.deps;
@@ -59,21 +89,31 @@ export class AnalysisService {
     const config = await settings.load();
     if (!config) throw new Error(tr.t("errNoConfig"));
     debug.record("settings", { provider: config.provider, model: config.model, baseUrl: config.baseUrl ?? null });
-    const llm = this.deps.createLlm(config);
+    const llm = this.metered(this.deps.createLlm(config), tr);
+    const startUrl = (await gateway.currentUrl?.(tabId)) ?? null;
+    if (startUrl !== null) this.refuseSensitive(this.guard.checkUrl(startUrl), tr);
 
     progress(tr.t("progLooking"));
     const sample = await gateway.sample(tabId);
     debug.record("sample", sample);
     if (!sample) throw new NoListingsError(tr.t("errNoListings"));
+    this.refuseSensitive(this.guard.checkUrl(sample.url) ?? sample.sensitive ?? null, tr);
 
     const key = SchemaCache.keyFor(sample.host, sample.pathKey);
     const tester: SchemaTester = { test: (schema) => gateway.extract(tabId, schema) };
+    const loadKey = sample.loadId ? `${tabId}:${sample.loadId}` : null;
 
     let schema = forceRelearn ? null : await cache.load(key);
     if (schema) {
       const check = await gateway.extract(tabId, schema);
       debug.record("cached-schema-check", { key, schema, listings: check.listings.length, diagnostics: check.diagnostics });
-      if (assessExtraction(check, sample.cardCount) !== null) {
+      const problem = assessExtraction(check, sample.cardCount);
+      if (problem !== null) {
+        // At most one automatic re-learn per page load, so a page that keeps failing can't keep spending.
+        if (loadKey !== null && this.learnedOnLoad.includes(loadKey)) {
+          debug.record("relearn-skipped", { reason: "already re-learned on this page load", problem });
+          throw new LearnFailedError(tr.t("errRelearnOnce", problem));
+        }
         progress(tr.t("progRelearning"));
         await cache.forget(key);
         schema = null;
@@ -82,15 +122,74 @@ export class AnalysisService {
       }
     }
     if (!schema) {
+      if (!forceRelearn && loadKey !== null && this.learnedOnLoad.includes(loadKey)) {
+        debug.record("relearn-skipped", { reason: "learning already ran on this page load" });
+        throw new LearnFailedError(tr.t("errRelearnOnce", tr.t("errLearnAgainHint")));
+      }
       progress(tr.t("progLearning"));
-      schema = await new SchemaDiscovery(llm, this.deps.validator, 2, debug).discover(sample, tester);
+      if (loadKey !== null) this.rememberLoad(loadKey);
+      try {
+        schema = await new SchemaDiscovery(llm, this.deps.validator, 2, debug).discover(sample, tester);
+      } catch (err) {
+        if (err instanceof SchemaError) throw new LearnFailedError(tr.t("errLearnFailed", err.message));
+        throw err;
+      }
       await cache.save(key, schema);
     }
 
     const result = await gateway.extract(tabId, schema);
     debug.record("final-extraction", { listings: result.listings, diagnostics: result.diagnostics });
-    progress(tr.t("progFound", result.listings.length));
+    await this.ensureSamePage(tabId, startUrl, tr);
+
+    const search = sample.search ?? EMPTY_SEARCH_CONTEXT;
+    const listings = result.listings.map((l) => this.withSearchTerms(l, search));
+    const monthFromSearch = month === null && search.month !== null;
+    const travelMonth = month ?? search.month;
+    debug.record("search-context", { search, travelMonth, monthFromSearch });
+    progress(tr.t("progFound", listings.length));
     const profile = (await this.deps.profile?.()) ?? EMPTY_PROFILE;
-    return new HolidayAnalyser(llm, this.deps.climate, progress, tr, profile).analyse(result.listings, month);
+    const report = await new HolidayAnalyser(llm, this.deps.climate, progress, tr, profile).analyse(listings, travelMonth);
+    await this.ensureSamePage(tabId, startUrl, tr);
+    const watched = schema;
+    await gateway.watch?.(tabId, watched, result.diagnostics?.cardsMatched ?? listings.length).catch(() => undefined);
+    if (!monthFromSearch || search.departureFrom === null) return report;
+    const notice: ReportNotice = { id: "month-from-search", severity: "info", text: tr.t("noteMonthFromSearch", search.departureFrom) };
+    return { ...report, notes: [notice.text, ...report.notes], notices: [notice, ...(report.notices ?? [])] };
+  }
+
+  private get guard(): PageGuard {
+    return this.deps.guard ?? new PageGuard();
+  }
+
+  private metered(llm: LlmProvider, tr: Translator): LlmProvider {
+    const usage = this.deps.usage;
+    return usage ? new MeteredLlm(llm, usage, (limit) => tr.t("errUsageLimit", limit)) : llm;
+  }
+
+  private refuseSensitive(reason: BlockReason | "password" | "payment" | null, tr: Translator): void {
+    if (reason === null) return;
+    this.deps.debug.record("blocked-page", { reason });
+    throw new BlockedPageError(tr.t("errSensitivePage"), reason);
+  }
+
+  /** Drops the run (before more AI calls, and before showing results) if the tab has moved to another page. */
+  private async ensureSamePage(tabId: number, startUrl: string | null, tr: Translator): Promise<void> {
+    if (startUrl === null || !this.deps.gateway.currentUrl) return;
+    const now = await this.deps.gateway.currentUrl(tabId);
+    if (now === null || normaliseUrl(now) !== normaliseUrl(startUrl)) {
+      this.deps.debug.record("stale-run", { movedAway: true });
+      throw new StaleRunError(tr.t("statusStale"));
+    }
+  }
+
+  private withSearchTerms(listing: Listing, search: typeof EMPTY_SEARCH_CONTEXT): Listing {
+    if (!listing.terms) return listing;
+    const terms = (this.deps.terms ?? new PriceTermsClassifier()).withSearch(listing.terms, listing.price, search);
+    return { ...listing, terms };
+  }
+
+  private rememberLoad(loadKey: string): void {
+    this.learnedOnLoad.push(loadKey);
+    if (this.learnedOnLoad.length > MAX_REMEMBERED_LOADS) this.learnedOnLoad.shift();
   }
 }

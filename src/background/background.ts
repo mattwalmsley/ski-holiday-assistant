@@ -7,8 +7,10 @@ import { SchemaCache } from "../schema/cache";
 import { ChromeKeyValueStore } from "../schema/chromeStore";
 import { SchemaValidator } from "../schema/validator";
 import { translatorFromPreferences } from "../i18n/chromeLoader";
-import { createChromeSettings } from "../settings/chrome";
-import { AnalysisService, NoListingsError } from "./service";
+import { createChromeSettings, sessionArea } from "../settings/chrome";
+import { UsageLimitError, UsageMeter } from "../llm/usage";
+import type { ErrorCode } from "../messages";
+import { AnalysisService, BlockedPageError, LearnFailedError, NoListingsError, StaleRunError } from "./service";
 import { ChromeTabGateway } from "./tabGateway";
 
 const fetcher = (url: string, init?: RequestInit): Promise<Response> => fetch(url, init);
@@ -23,7 +25,20 @@ const profile = async (): Promise<TravellerProfile> => {
   return { interests: enabledInterests(prefs.weights), note: prefs.note };
 };
 
+const usage = new UsageMeter(sessionArea());
+
+/** The machine-readable cause the panel acts on (open troubleshooting, show the meter, ...). */
+function codeOf(err: unknown): ErrorCode | undefined {
+  if (err instanceof NoListingsError) return "no-listings";
+  if (err instanceof LearnFailedError) return "learn-failed";
+  if (err instanceof BlockedPageError) return "blocked";
+  if (err instanceof UsageLimitError) return "usage-limit";
+  if (err instanceof StaleRunError) return "stale";
+  return undefined;
+}
+
 const service = new AnalysisService({
+  usage,
   profile,
   settings,
   translate,
@@ -49,6 +64,12 @@ chrome.runtime.onMessage.addListener(
       void debug.buildReport(meta).then((text) => sendResponse({ kind: "debug", text }));
       return true;
     }
+    if (message.type === "GET_USAGE" || message.type === "RESET_USAGE") {
+      void (message.type === "RESET_USAGE" ? usage.reset() : Promise.resolve())
+        .then(() => usage.snapshot())
+        .then((snapshot) => sendResponse({ kind: "usage", usage: snapshot }));
+      return true;
+    }
     if (message.type === "RETRY") {
       service
         .retry(message.report, message.indexes)
@@ -56,7 +77,8 @@ chrome.runtime.onMessage.addListener(
         .catch((err: unknown) => {
           const error = err instanceof Error ? err.message : String(err);
           debug.record("error", { error, stack: err instanceof Error ? err.stack : undefined });
-          sendResponse({ kind: "error", error });
+          const code = codeOf(err);
+          sendResponse(code ? { kind: "error", error, code } : { kind: "error", error });
         });
       return true;
     }
@@ -69,7 +91,8 @@ chrome.runtime.onMessage.addListener(
         const error = err instanceof Error ? err.message : String(err);
         debug.record("error", { error, stack: err instanceof Error ? err.stack : undefined });
         console.error("[ski-assistant]", err);
-        sendResponse(err instanceof NoListingsError ? { kind: "error", error, code: "no-listings" } : { kind: "error", error });
+        const code = codeOf(err);
+        sendResponse(code ? { kind: "error", error, code } : { kind: "error", error });
       });
     return true; // async response
   },

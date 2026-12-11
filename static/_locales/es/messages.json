@@ -759,5 +759,74 @@
         "content": "$2"
       }
     }
+  },
+  "errSensitivePage": {
+    "message": "Parece una página de reserva, pago o cuenta, así que no se envía nada de ella a la IA. Vuelve a los resultados de búsqueda e inténtalo allí."
+  },
+  "errLearnFailed": {
+    "message": "$ARG1$ Abre Solución de problemas y descarga el informe para ver qué se intentó.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errRelearnOnce": {
+    "message": "El diseño ya se aprendió una vez en esta carga de página, así que no se gastan más solicitudes de IA automáticamente. $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errLearnAgainHint": {
+    "message": "Recarga la página e inténtalo de nuevo, o pulsa Reaprender sitio."
+  },
+  "errUsageLimit": {
+    "message": "Esta sesión del navegador ha usado sus $ARG1$ solicitudes de IA, así que no se envía nada más. Pulsa Restablecer junto a la línea de uso para continuar.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteMonthFromSearch": {
+    "message": "Mes del viaje tomado de tu búsqueda (salida el $ARG1$).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "usageMeter": {
+    "message": "Solicitudes de IA en esta sesión: $ARG1$ de $ARG2$ (unos $ARG3$ tokens)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      }
+    }
+  },
+  "usageReset": {
+    "message": "Restablecer"
+  },
+  "cardsAppeared": {
+    "message": "Se han cargado $ARG1$ anuncios más en la página desde el análisis.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnAnalyseLoaded": {
+    "message": "Analizar de nuevo"
+  },
+  "btnNextPage": {
+    "message": "Analizar la página siguiente"
   }
 }

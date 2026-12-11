@@ -60,6 +60,20 @@ export class PersistentDebugSink implements DebugSink {
   }
 }
 
-function clipLongStrings(_key: string, value: unknown): unknown {
-  return typeof value === "string" && value.length > MAX_STRING ? `${value.slice(0, MAX_STRING)}…[clipped]` : value;
+/** Field names whose values are secrets wherever they appear. */
+const SECRET_KEY = /^(?:api[-_]?key|apikey|authorization|x-api-key|x-goog-api-key|access[-_]?token|secret|password)$/i;
+/** Key-shaped strings from the supported providers (OpenAI/DeepSeek "sk-", Anthropic "sk-ant-", Google "AIza"). */
+const SECRET_VALUE = /\b(?:sk-(?:ant-)?[A-Za-z0-9_-]{16,}|AIza[0-9A-Za-z_-]{30,})\b/g;
+/** A key passed in a URL query (Gemini puts it there). */
+const SECRET_QUERY = /([?&](?:key|api[-_]?key|access_token|token)=)[^&#\s"]+/gi;
+
+/**
+ * Applied to everything that is stored or exported: long strings are clipped and anything that looks
+ * like a credential is replaced, so a report can be shared even if a key slipped into an error message.
+ */
+export function clipLongStrings(key: string, value: unknown): unknown {
+  if (typeof value !== "string") return value;
+  if (key !== "" && SECRET_KEY.test(key)) return "[redacted]";
+  const clean = value.replace(SECRET_VALUE, "[redacted]").replace(SECRET_QUERY, "$1[redacted]");
+  return clean.length > MAX_STRING ? `${clean.slice(0, MAX_STRING)}…[clipped]` : clean;
 }
