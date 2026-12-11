@@ -20,6 +20,16 @@ export class ChromeTabGateway implements PageGateway {
     return res.result;
   }
 
+  async currentUrl(tabId: number): Promise<string | null> {
+    const tab = await chrome.tabs.get(tabId).catch(() => null);
+    return tab?.url ?? null;
+  }
+
+  /** Starts (or restarts) watching the page for listings added by lazy loading or infinite scroll. */
+  async watch(tabId: number, schema: ExtractionSchema, known: number): Promise<void> {
+    await this.send(tabId, { type: "WATCH", schema, known });
+  }
+
   private async send(tabId: number, message: ContentRequest): Promise<ContentResponse> {
     try {
       await chrome.scripting.executeScript({ target: { tabId }, files: ["content.js"] });

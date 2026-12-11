@@ -2,16 +2,22 @@ import type { PageSample } from "../types";
 import { SchemaCache } from "../schema/cache";
 import { testIdOf, type CardFinder } from "./cardFinder";
 import type { DomReducer } from "./reducer";
+import { SearchContextParser } from "../context/searchContext";
 
 const SAMPLE_CARDS = 3;
 const SIMPLE_CLASS = /^-?[A-Za-z_][\w-]*$/;
 
 export class PageSampler {
-  constructor(private readonly finder: CardFinder, private readonly reducer: DomReducer) {}
+  constructor(
+    private readonly finder: CardFinder,
+    private readonly reducer: DomReducer,
+    private readonly search: SearchContextParser = new SearchContextParser(),
+  ) {}
 
-  sample(doc: Document, url: URL): PageSample | null {
+  sample(doc: Document, url: URL, loadId?: string): PageSample | null {
     const group = this.finder.find(doc.body);
     if (!group) return null;
+    const sensitive = sensitiveFields(doc);
     const sampleHtml = group.cards
       .slice(0, SAMPLE_CARDS)
       .map((card) => this.reducer.reduce(card))
@@ -24,6 +30,9 @@ export class PageSampler {
       cardCount: group.cards.length,
       sampleHtml,
       ...(cardHint !== null ? { cardHint } : {}),
+      ...(loadId ? { loadId } : {}),
+      search: this.search.parse(url.href),
+      ...(sensitive ? { sensitive } : {}),
     };
   }
 }
@@ -46,4 +55,21 @@ export function sharedSelector(cards: readonly Element[]): string | null {
     (cls) => SIMPLE_CLASS.test(cls) && cards.every((c) => c.classList.contains(cls)),
   );
   return shared.length > 0 ? `${tag}.${shared.join(".")}` : null;
+}
+
+const PAYMENT_FIELDS = 'input[autocomplete^="cc-"], input[name*="cardnumber" i], input[id*="cardnumber" i], input[name*="card_number" i], input[name*="cvv" i], input[name*="cvc" i]';
+
+/**
+ * Payment-card inputs anywhere, or a password box the user can see, mean a checkout or sign-in page:
+ * never analysed. Hidden login pop-ups (common in site headers) don't count when the browser can tell.
+ */
+export function sensitiveFields(doc: Document): "password" | "payment" | null {
+  if (doc.querySelector(PAYMENT_FIELDS)) return "payment";
+  const layout = doc.body.getClientRects().length > 0; // false in test DOMs without layout
+  for (const input of Array.from(doc.querySelectorAll<HTMLInputElement>('input[type="password"]'))) {
+    if (input.closest('[hidden], [aria-hidden="true"], template, dialog:not([open])')) continue;
+    if (layout && input.getClientRects().length === 0) continue;
+    return "password";
+  }
+  return null;
 }

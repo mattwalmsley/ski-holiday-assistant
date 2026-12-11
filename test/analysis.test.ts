@@ -187,8 +187,8 @@ describe("HolidayAnalyser", () => {
     );
     expect(llm.requests[0]?.user).toContain('["Obscureville, AT"]'); // only the unknown resort is estimated
     expect(hints).toEqual([
-      ["Val Thorens, France", { latitude: 45.298, longitude: 6.58, elevationM: 3230 }],
-      ["Obscureville, AT", { elevationM: 2100 }],
+      ["Val Thorens, France", { latitude: 45.298, longitude: 6.58, elevationM: 3230, elevationSource: "resort-facts" }],
+      ["Obscureville, AT", { elevationM: 2100, elevationSource: "llm-estimate" }],
     ]);
     const [vt, ob] = report.climate;
     expect(vt?.elevation).toEqual({ referenceM: 3230, referenceSource: "resort-facts", baseM: 1800, baseSource: "resort-facts", verified: true });

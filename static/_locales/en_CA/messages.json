@@ -93,5 +93,8 @@
   },
   "privacyNote": {
     "message": "Page content from booking sites is sent to your chosen provider when you click \"Analyze\". Nothing is sent automatically."
+  },
+  "keyForbidden": {
+    "message": "The key was recognized but isn't allowed to use models. Check its permissions, or that the API is enabled for it."
   }
 }

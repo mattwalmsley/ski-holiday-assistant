@@ -1,4 +1,4 @@
-import type { ClimateYear, ResortClimate } from "../types";
+import type { ClimateYear, ElevationSource, ResortClimate } from "../types";
 import { bundledResortFacts } from "../resorts/bundled";
 import { SNOW_DEPTH_THRESHOLD_M } from "../score/snowScore";
 import { asNumber, asRecord, asString, type Fetcher } from "../util";
@@ -10,6 +10,10 @@ export interface ClimateHint {
   readonly longitude?: number;
   /** Altitude (m) to downscale the weather to, normally the top station. */
   readonly elevationM?: number | null;
+  /** Where elevationM came from, so a better source (e.g. SnowSure) may replace a weaker one. */
+  readonly elevationSource?: ElevationSource;
+  /** How sure the supplier of latitude/longitude is; defaults to "verified" (curated facts). */
+  readonly locationConfidence?: ResortLocation["confidence"];
 }
 
 /** Anything that can supply historical conditions for a resort and month. */
@@ -50,7 +54,7 @@ export class OpenMeteoClient implements ResortDataSource {
     };
   }
 
-  /** Coordinates from the hint (curated facts) win; otherwise the locator decides. */
+  /** Coordinates from the hint (curated facts, or SnowSure as "likely") win; otherwise the locator decides. */
   private async locate(query: string, hint: ClimateHint): Promise<ResortLocation | null> {
     if (hint.latitude === undefined || hint.longitude === undefined) return this.locator.locate(query);
     return {
@@ -58,7 +62,7 @@ export class OpenMeteoClient implements ResortDataSource {
       latitude: hint.latitude,
       longitude: hint.longitude,
       elevationM: null,
-      confidence: "verified",
+      confidence: hint.locationConfidence ?? "verified",
       source: "curated",
     };
   }

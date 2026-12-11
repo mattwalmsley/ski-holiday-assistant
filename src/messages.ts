@@ -1,15 +1,27 @@
 import type { SuggestedSettings } from "./compare/suggest";
 import type { RetryResult } from "./analysis/analyser";
+import type { UsageSnapshot } from "./llm/usage";
 import type { ExtractionResult, ExtractionSchema, PageSample, AnalysisReport } from "./types";
 
 /** background -> content script */
 export type ContentRequest =
   | { readonly type: "SAMPLE" }
-  | { readonly type: "EXTRACT"; readonly schema: ExtractionSchema };
+  | { readonly type: "EXTRACT"; readonly schema: ExtractionSchema }
+  /** Watch for more cards appearing (lazy load / infinite scroll); `known` = how many were analysed. */
+  | { readonly type: "WATCH"; readonly schema: ExtractionSchema; readonly known: number };
 
 export type ContentResponse =
   | { readonly type: "SAMPLE"; readonly sample: PageSample | null }
-  | { readonly type: "EXTRACT"; readonly result: ExtractionResult };
+  | { readonly type: "EXTRACT"; readonly result: ExtractionResult }
+  | { readonly type: "WATCH" };
+
+/** content script -> side panel (broadcast): more listing cards appeared on the analysed page. Never triggers AI calls by itself. */
+export interface CardsChangedMessage {
+  readonly type: "CARDS_CHANGED";
+  readonly count: number;
+  readonly known: number;
+  readonly url: string;
+}
 
 /** side panel -> background */
 export type PanelRequest =
@@ -17,14 +29,19 @@ export type PanelRequest =
   | { readonly type: "RELEARN"; readonly tabId: number }
   | { readonly type: "RETRY"; readonly report: AnalysisReport; readonly indexes: readonly number[] }
   | { readonly type: "SUGGEST"; readonly note: string }
-  | { readonly type: "GET_DEBUG" };
+  | { readonly type: "GET_DEBUG" }
+  | { readonly type: "GET_USAGE" }
+  | { readonly type: "RESET_USAGE" };
 
 export type PanelResponse =
   | { readonly kind: "report"; readonly report: AnalysisReport }
   | { readonly kind: "retry"; readonly result: RetryResult }
   | { readonly kind: "suggestion"; readonly suggestion: SuggestedSettings }
   | { readonly kind: "debug"; readonly text: string }
-  | { readonly kind: "error"; readonly error: string; /** Machine-readable cause, so the UI needn't match translated text. */ readonly code?: "no-listings" };
+  | { readonly kind: "usage"; readonly usage: UsageSnapshot }
+  | { readonly kind: "error"; readonly error: string; /** Machine-readable cause, so the UI needn't match translated text. */ readonly code?: ErrorCode };
+
+export type ErrorCode = "no-listings" | "learn-failed" | "blocked" | "usage-limit" | "stale";
 
 /** background -> side panel (broadcast) */
 export interface ProgressMessage {

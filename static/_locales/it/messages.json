@@ -937,5 +937,233 @@
         "content": "$1"
       }
     }
+  },
+  "errSensitivePage": {
+    "message": "Sembra una pagina di prenotazione, pagamento o account, quindi non viene inviato nulla all'IA. Torna ai risultati di ricerca e riprova lì."
+  },
+  "errLearnFailed": {
+    "message": "$ARG1$ Apri Risoluzione dei problemi e scarica il rapporto per vedere cosa è stato provato.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errRelearnOnce": {
+    "message": "Il layout è già stato appreso una volta in questo caricamento di pagina, quindi non vengono usate altre richieste IA automaticamente. $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errLearnAgainHint": {
+    "message": "Ricarica la pagina e riprova, oppure premi Reimpara sito."
+  },
+  "errUsageLimit": {
+    "message": "Questa sessione del browser ha usato le sue $ARG1$ richieste IA, quindi non viene inviato altro. Premi Azzera accanto alla riga di utilizzo per continuare.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteMonthFromSearch": {
+    "message": "Mese del viaggio preso dalla tua ricerca (partenza il $ARG1$).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "usageMeter": {
+    "message": "Richieste IA in questa sessione: $ARG1$ su $ARG2$ (circa $ARG3$ token)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      }
+    }
+  },
+  "usageReset": {
+    "message": "Azzera"
+  },
+  "cardsAppeared": {
+    "message": "Dall'analisi sono stati caricati altri $ARG1$ annunci sulla pagina.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnAnalyseLoaded": {
+    "message": "Analizza di nuovo"
+  },
+  "btnNextPage": {
+    "message": "Analizza la pagina successiva"
+  },
+  "noteAltitudeSnowSure": {
+    "message": "L'altitudine di «$ARG1$» viene da SnowSure (non è nell'elenco verificato delle località).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteSnowSureUnknown": {
+    "message": "SnowSure non elenca «$ARG1$», quindi è stato usato solo Open-Meteo.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteSnowSureDown": {
+    "message": "SnowSure non era raggiungibile, quindi è stato usato solo Open-Meteo per: $ARG1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "sectionSnowData": {
+    "message": "Dati sulla neve"
+  },
+  "snowDataHint": {
+    "message": "Lo storico della neve viene sempre da Open-Meteo (rianalisi meteo ERA5 gratuita)."
+  },
+  "labelSnowSure": {
+    "message": "Usa anche SnowSure (snowsure.ai) per medie di nevicate, altitudini e bollettino neve di oggi"
+  },
+  "snowSureHint": {
+    "message": "Disattivato per impostazione predefinita. Se attivo, l'estensione chiede a SnowSure il suo elenco di località e poi ogni località della pagina analizzata, tramite l'identificativo di SnowSure. Non viene inviato altro: niente offerte, prezzi, contenuti della pagina o chiavi API. Come per ogni richiesta web, SnowSure vede il tuo indirizzo IP. Chrome chiede il permesso di accedere a www.snowsure.ai. I termini di SnowSure consentono un uso personale e non commerciale citando la fonte, che il pannello mostra."
+  },
+  "snowSurePermDenied": {
+    "message": "SnowSure resta disattivato: l'accesso a www.snowsure.ai non è stato consentito."
+  },
+  "snowBreakdown": {
+    "message": "Dati e fonti del punteggio neve"
+  },
+  "snowBaseLine": {
+    "message": "Punteggio base $ARG1$/10, correzione dell'IA $ARG2$, finale $ARG3$/10 ($ARG4$).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      },
+      "arg4": {
+        "content": "$4"
+      }
+    }
+  },
+  "srcOpenMeteo": {
+    "message": "Open-Meteo"
+  },
+  "srcSnowSure": {
+    "message": "SnowSure"
+  },
+  "srcResortFacts": {
+    "message": "elenco verificato delle località"
+  },
+  "srcLlmEstimate": {
+    "message": "stima dell'IA"
+  },
+  "srcGeocoder": {
+    "message": "ricerca del luogo"
+  },
+  "srcNone": {
+    "message": "nessun dato"
+  },
+  "snowSureCredit": {
+    "message": "Data by SnowSure.com"
+  },
+  "snowSureNow": {
+    "message": "SnowSure oggi: base $ARG1$, ultimi 7 giorni $ARG2$, prossimi 14 giorni $ARG3$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      }
+    }
+  },
+  "checkKey": {
+    "message": "Verifica chiave"
+  },
+  "showKey": {
+    "message": "Mostra chiave"
+  },
+  "hideKey": {
+    "message": "Nascondi chiave"
+  },
+  "keyChecking": {
+    "message": "Verifica della chiave con il fornitore…"
+  },
+  "keyOk": {
+    "message": "Chiave accettata. $ARG1$ modelli disponibili.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyInvalid": {
+    "message": "Il fornitore ha rifiutato questa chiave. Controlla di averla copiata per intero, senza spazi."
+  },
+  "keyForbidden": {
+    "message": "La chiave è stata riconosciuta ma non può usare i modelli. Controlla i suoi permessi o che l'API sia attivata."
+  },
+  "keyQuota": {
+    "message": "La chiave funziona, ma il credito è esaurito o è stato raggiunto il limite di richieste. Controlla la fatturazione o riprova tra un minuto."
+  },
+  "keyNetwork": {
+    "message": "Impossibile raggiungere il fornitore. Controlla la connessione e riprova."
+  },
+  "keyServer": {
+    "message": "Il fornitore ha avuto un problema ($ARG1$). Riprova tra poco.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyNeedsBaseUrl": {
+    "message": "Inserisci l'URL di base per verificare questa chiave."
+  },
+  "keyWrongProvider": {
+    "message": "Sembra una chiave di $ARG1$, quindi non è stata inviata. Scegli quel fornitore o incolla la chiave di questo.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyOther": {
+    "message": "Impossibile verificare la chiave. Puoi comunque salvarla."
+  },
+  "keyOtherStatus": {
+    "message": "Impossibile verificare la chiave (errore $ARG1$). Puoi comunque salvarla.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyWrongShape": {
+    "message": "Non sembra una chiave di questo fornitore, quindi non è stata inviata. Controlla di aver scelto il fornitore giusto."
   }
 }
