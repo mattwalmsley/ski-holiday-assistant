@@ -686,6 +686,30 @@
       }
     }
   },
+  "noteAltitudeEstimated": {
+    "message": "Altitude for \"$ARG1$\" is an AI estimate (unverified), so treat its snow score with care.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteAltitudeTown": {
+    "message": "Altitude for \"$ARG1$\" is the town's, not the top station's (unverified), so its snow score may be too low.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteAltitudeEstimateFailed": {
+    "message": "Couldn't estimate resort altitudes ($ARG1$); scores use the towns' altitude instead.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
   "noticesTitle": {
     "message": "Notices"
   },

@@ -1,6 +1,7 @@
 # Chrome Web Store checklist
 
-Nothing here has been submitted. Items marked **Matt** need you personally (account, legal, real screenshots).
+Preparation notes for publishing to the Chrome Web Store. Nothing has been submitted yet. Items marked **Maintainer** need
+the publisher personally (developer account, legal text, real screenshots).
 
 ## 1. Assets
 
@@ -10,7 +11,7 @@ Nothing here has been submitted. Items marked **Matt** need you personally (acco
 | Store icon | 128x128 | Done: [`docs/store/store-icon-128.png`](store/store-icon-128.png) |
 | Small promo tile | 440x280 | Done (optional): [`docs/store/promo-small-440x280.png`](store/promo-small-440x280.png) |
 | Marquee promo tile | 1400x560 | Done (optional): [`docs/store/promo-marquee-1400x560.png`](store/promo-marquee-1400x560.png) |
-| Screenshots | 1280x800 (or 640x400), 1–5 | **Matt: still needed (required).** Real side panel on a real results page, few overlaid words, no mock-ups. Suggested: (1) compare cards on Sunweb, (2) rating weights in Settings, (3) map with cities and airports, (4) Top 5 deals, (5) dark theme. Crop any personal details. |
+| Screenshots | 1280x800 (or 640x400), 1–5 | **Maintainer: still needed (required).** Real side panel on a real results page, few overlaid words, no mock-ups. Suggested: (1) compare cards on Sunweb, (2) rating weights in Settings, (3) map with cities and airports, (4) Top 5 deals, (5) dark theme. Crop any personal details. |
 
 The marquee tile shows an illustrative card ("Example resort · March"). It is promotional artwork, so don't use it as a screenshot, and make sure the listing text doesn't claim figures it implies.
 
@@ -43,7 +44,7 @@ The extension ships `_locales/` for 11 locales (see README). The store dashboard
 
 ## 3. Privacy policy (draft)
 
-**Matt:** publish this on a public URL (e.g. GitHub Pages or a page in the public repo) and paste the URL in the developer dashboard. Put a real contact email in; have it reviewed if you want legal comfort.
+**Maintainer:** publish this on a public URL (e.g. GitHub Pages or a page in the public repo) and paste the URL in the developer dashboard. Put a real contact email in; have it reviewed if you want legal comfort.
 
 > **Ski Holiday Assistant – Privacy Policy** (last updated: DATE)
 >
@@ -82,7 +83,7 @@ Paste into the "Privacy practices" tab. Be ready for a reviewer to ask about `ta
 No remote code: all scripts, Leaflet, and map data are bundled in the package; the default MV3 CSP applies and there is no `eval`.
 
 **Open items to decide before submitting (suggested, not done):**
-1. **Drop `tabs`?** It triggers the "Read your browsing history" warning. `activeTab` is granted when the toolbar icon is clicked and per-site host access covers the analysed site, so it may be replaceable. Needs testing in a real browser (active-tab URL on panel open; `tabs.onUpdated` for the analysed tab; `tabs.get`), so I have not removed it.
+1. **Drop `tabs`?** It triggers the "Read your browsing history" warning. `activeTab` is granted when the toolbar icon is clicked and per-site host access covers the analysed site, so it may be replaceable. Needs testing in a real browser (active-tab URL on panel open; `tabs.onUpdated` for the analysed tab; `tabs.get`), so it has not been removed yet.
 2. **Make the four AI provider hosts optional** and request only the chosen provider when saving Settings. Fewer install-time warnings ("Read and change data on api.openai.com…"). Also needs a real-browser test.
 
 ## 4b. Data usage disclosures (dashboard form)
@@ -94,9 +95,9 @@ Likely answers; confirm against the final build:
 - `static/manifest.json` carries a fixed `key`, which pins the **unpacked** extension ID (`ijoejmaaiijapjbjmdplijgpjkahonlf`) so settings survive reloads.
 - The Web Store assigns its **own** ID and replaces the key. Plan: build the store zip **without** the `key` field (remove it from the packaged manifest only), and expect the store install to have a different ID.
 - Consequence: settings and the API key stored by the unpacked version are **not** carried over to the store version. The optional "back up to my Chrome account" setting is the migration path; tell testers.
-- Keep the key private-ish? It is a public key, safe in the repo, but it ties the dev build to the ID. Never commit a `.pem` private key.
+- The `key` is a public key and safe in a public repo; it only pins the dev build's ID. Never commit a `.pem` private key (`.gitignore` blocks `*.pem`).
 
-## 6. What Matt must do himself
+## 6. What the maintainer must do before submitting
 1. Register a Chrome Web Store developer account (one-time registration fee, currently US$5; check the dashboard) and verify the account.
 2. Take and upload the screenshots (section 1).
 3. Publish the privacy policy at a public URL with a real contact email; enter the URL and a support email/site in the listing.

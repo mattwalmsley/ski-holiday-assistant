@@ -686,6 +686,30 @@
       }
     }
   },
+  "noteAltitudeEstimated": {
+    "message": "L'altitude de « $ARG1$ » est une estimation de l'IA (non vérifiée) : prenez son score d'enneigement avec prudence.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteAltitudeTown": {
+    "message": "L'altitude de « $ARG1$ » est celle de la station-village, pas du sommet (non vérifiée) : son score d'enneigement est peut-être trop bas.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteAltitudeEstimateFailed": {
+    "message": "Impossible d'estimer l'altitude des stations ($ARG1$) : les scores utilisent l'altitude des villages.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
   "noticesTitle": {
     "message": "Notifications"
   },
