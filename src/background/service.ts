@@ -2,11 +2,14 @@ import { SchemaCache } from "../schema/cache";
 import { assessExtraction, SchemaDiscovery, type SchemaTester } from "../schema/discovery";
 import { SchemaError, type SchemaValidator } from "../schema/validator";
 import type { ResortDataSource } from "../climate/openMeteo";
-import { HolidayAnalyser, type RetryResult } from "../analysis/analyser";
+import { HolidayAnalyser, type AnalyserOptions, type RetryResult } from "../analysis/analyser";
 import type { LlmProvider } from "../llm/provider";
+import type { AltitudeEstimator } from "../score/elevation";
+import type { ResortFactsProvider } from "../shared/resortFacts";
 import type { DebugSink } from "../debug";
 import { englishTranslator } from "../i18n/english";
 import type { Translator } from "../i18n/translator";
+import { SettingsSuggester, type SuggestedSettings } from "../compare/suggest";
 import { EMPTY_PROFILE, type TravellerProfile } from "../compare/interests";
 import type { SettingsRepository } from "../settings/repository";
 import { PageGuard, type BlockReason } from "../context/pageGuard";
@@ -37,6 +40,10 @@ export interface ServiceDeps {
   readonly createLlm: (settings: Settings) => LlmProvider;
   readonly progress: (text: string) => void;
   readonly debug: DebugSink;
+  /** Curated resort altitudes; omitted = none known. */
+  readonly facts?: ResortFactsProvider;
+  /** Fallback altitude guesses for resorts the facts don't know; omitted = no extra LLM call. */
+  readonly createAltitudeEstimator?: (llm: LlmProvider) => AltitudeEstimator;
   /** The translator for the user's current language; read on every run so a changed setting applies at once. */
   readonly translate?: () => Promise<Translator>;
   /** The traveller's switched-on priorities and note, read on every run. */
@@ -67,6 +74,16 @@ const MAX_REMEMBERED_LOADS = 50;
 export class AnalysisService {
   constructor(private readonly deps: ServiceDeps) {}
 
+  /** Maps the user's note onto selector values. Called only when the user asks; nothing is applied here. */
+  async suggestSettings(note: string): Promise<SuggestedSettings> {
+    const { settings, debug } = this.deps;
+    const tr = await (this.deps.translate?.() ?? Promise.resolve(englishTranslator()));
+    const config = await settings.load();
+    if (!config) throw new Error(tr.t("errNoConfig"));
+    debug.record("suggest-settings", { noteLength: note.length });
+    return new SettingsSuggester(this.metered(this.deps.createLlm(config), tr)).suggest(note);
+  }
+
   /** Rates only the listings a previous analysis could not rate (the panel merges the result into its report). */
   async retry(report: AnalysisReport, indexes: readonly number[]): Promise<RetryResult> {
     const { settings, debug, progress } = this.deps;
@@ -76,7 +93,8 @@ export class AnalysisService {
     if (!config) throw new Error(tr.t("errNoConfig"));
     progress(tr.t("statusRetrying"));
     const profile = (await this.deps.profile?.()) ?? EMPTY_PROFILE;
-    return new HolidayAnalyser(this.metered(this.deps.createLlm(config), tr), this.deps.climate, progress, tr, profile).retry(report, indexes);
+    const llm = this.metered(this.deps.createLlm(config), tr);
+    return new HolidayAnalyser(llm, this.deps.climate, progress, tr, profile, this.analyserOptions(llm)).retry(report, indexes);
   }
 
   /** Page loads (tab + load id) on which the layout was already re-learned or learning failed. */
@@ -148,7 +166,9 @@ export class AnalysisService {
     debug.record("search-context", { search, travelMonth, monthFromSearch });
     progress(tr.t("progFound", listings.length));
     const profile = (await this.deps.profile?.()) ?? EMPTY_PROFILE;
-    const report = await new HolidayAnalyser(llm, this.deps.climate, progress, tr, profile).analyse(listings, travelMonth);
+    const report = await new HolidayAnalyser(llm, this.deps.climate, progress, tr, profile, this.analyserOptions(llm))
+      .analyse(listings, travelMonth);
+    debug.record("snow-scores", report.verdicts.map((v) => ({ index: v.index, snow: v.snow ?? null })));
     await this.ensureSamePage(tabId, startUrl, tr);
     const watched = schema;
     await gateway.watch?.(tabId, watched, result.diagnostics?.cardsMatched ?? listings.length).catch(() => undefined);
@@ -191,5 +211,13 @@ export class AnalysisService {
   private rememberLoad(loadKey: string): void {
     this.learnedOnLoad.push(loadKey);
     if (this.learnedOnLoad.length > MAX_REMEMBERED_LOADS) this.learnedOnLoad.shift();
+  }
+
+  /** The optional scoring collaborators, only when they were supplied. */
+  private analyserOptions(llm: LlmProvider): AnalyserOptions {
+    return {
+      ...(this.deps.facts ? { facts: this.deps.facts } : {}),
+      ...(this.deps.createAltitudeEstimator ? { altitudes: this.deps.createAltitudeEstimator(llm) } : {}),
+    };
   }
 }

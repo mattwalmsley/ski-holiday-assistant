@@ -55,6 +55,15 @@ export class PrioritiesEditor {
     if (this.options.withNote) container.append(this.noteField(note));
   }
 
+  /** Sets the rows to these weights without firing the change listener (ids not shown are ignored). */
+  setWeights(weights: Readonly<Record<string, number>>): void {
+    for (const [id, select] of this.selects) if (weights[id] !== undefined) select.value = String(weights[id]);
+  }
+
+  setNote(note: string): void {
+    if (this.note) this.note.value = note;
+  }
+
   readWeights(): Record<string, number> {
     const out: Record<string, number> = {};
     for (const [id, select] of this.selects) out[id] = Number.parseInt(select.value, 10);

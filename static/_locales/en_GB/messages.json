@@ -575,9 +575,6 @@
   "btnRelearn": {
     "message": "Re-learn site"
   },
-  "panelPriorities": {
-    "message": "Your priorities"
-  },
   "sectionPriorities": {
     "message": "Your priorities"
   },
@@ -689,6 +686,30 @@
       }
     }
   },
+  "noteAltitudeEstimated": {
+    "message": "Altitude for \"$ARG1$\" is an AI estimate (unverified), so treat its snow score with care.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteAltitudeTown": {
+    "message": "Altitude for \"$ARG1$\" is the town's, not the top station's (unverified), so its snow score may be too low.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteAltitudeEstimateFailed": {
+    "message": "Couldn't estimate resort altitudes ($ARG1$); scores use the towns' altitude instead.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
   "noticesTitle": {
     "message": "Notices"
   },
@@ -749,14 +770,171 @@
   "pinnedEmpty": {
     "message": "Nothing pinned yet. Use the pin on a listing to keep it here."
   },
-  "scoreLabel10": {
-    "message": "$ARG1$: $ARG2$ out of 10",
+  "panelPriorities": {
+    "message": "Your profile"
+  },
+  "profilePreset": {
+    "message": "Starting point"
+  },
+  "presetCustom": {
+    "message": "Custom"
+  },
+  "presetIntermediateBoarder": {
+    "message": "Intermediate snowboarder"
+  },
+  "presetFamilyYoungKids": {
+    "message": "Family with young kids"
+  },
+  "presetApresGroup": {
+    "message": "Après-focused group"
+  },
+  "presetBeginnerCouple": {
+    "message": "Beginner couple"
+  },
+  "labelDiscipline": {
+    "message": "Rides"
+  },
+  "disciplineSki": {
+    "message": "Ski"
+  },
+  "disciplineSnowboard": {
+    "message": "Snowboard"
+  },
+  "disciplineBoth": {
+    "message": "Both"
+  },
+  "labelAbility": {
+    "message": "Level"
+  },
+  "abilityBeginner": {
+    "message": "Beginner"
+  },
+  "abilityIntermediate": {
+    "message": "Intermediate"
+  },
+  "abilityAdvanced": {
+    "message": "Advanced"
+  },
+  "filtersTitle": {
+    "message": "Filters (hide deals)"
+  },
+  "filterMaxPrice": {
+    "message": "Max price"
+  },
+  "filterNoLimit": {
+    "message": "No limit"
+  },
+  "filterSkiInOut": {
+    "message": "Ski-in / ski-out only"
+  },
+  "filterBoard": {
+    "message": "Board"
+  },
+  "boardAny": {
+    "message": "Any"
+  },
+  "boardSelfcatering": {
+    "message": "Self-catering or better"
+  },
+  "boardBb": {
+    "message": "B&B or better"
+  },
+  "boardHalf": {
+    "message": "Half board or better"
+  },
+  "boardFull": {
+    "message": "Full board or better"
+  },
+  "boardAllinc": {
+    "message": "All inclusive"
+  },
+  "filtersHint": {
+    "message": "Filters hide deals; priorities only change the order. The price limit uses each site's own currency. Deals with no price or board shown are kept."
+  },
+  "customise": {
+    "message": "Customise"
+  },
+  "conflictDiscipline": {
+    "message": "Your note suggests $ARG1$, but \"Rides\" is set differently.",
     "placeholders": {
       "arg1": {
         "content": "$1"
-      },
-      "arg2": {
-        "content": "$2"
+      }
+    }
+  },
+  "conflictAbility": {
+    "message": "Your note suggests your level is $ARG1$, but \"Level\" is set differently.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "conflictBoardOff": {
+    "message": "You ride a snowboard but the Snowboarding priority is Off. Set it to $ARG1$?",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "conflictFix": {
+    "message": "Update settings"
+  },
+  "conflictKeep": {
+    "message": "Keep mine"
+  },
+  "suggestButton": {
+    "message": "Suggest settings from my note"
+  },
+  "suggestHint": {
+    "message": "Sends your note to your AI provider, only when you press this."
+  },
+  "suggestNeedNote": {
+    "message": "Write a note first."
+  },
+  "suggestWorking": {
+    "message": "Asking the AI…"
+  },
+  "suggestNone": {
+    "message": "Nothing to change: your settings already match your note."
+  },
+  "suggestProposal": {
+    "message": "The AI suggests these changes:"
+  },
+  "suggestApply": {
+    "message": "Apply"
+  },
+  "suggestCancel": {
+    "message": "Cancel"
+  },
+  "filtersHidden": {
+    "message": "$ARG1$ deal(s) hidden by your filters.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "filtersShowAnyway": {
+    "message": "Show anyway"
+  },
+  "filtersHide": {
+    "message": "Hide again"
+  },
+  "rankUp": {
+    "message": "Boosted by: $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "rankDown": {
+    "message": "Held back by: $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
       }
     }
   },

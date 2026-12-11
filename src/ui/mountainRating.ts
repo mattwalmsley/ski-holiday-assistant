@@ -1,3 +1,4 @@
+import { snowStars } from "../compare/ratings";
 import type { Translator } from "../i18n/translator";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
@@ -53,13 +54,14 @@ export class MountainRating {
     return cell;
   }
 
-  /** A 1-10 score as a coloured badge: a mountain, the number, and an accessible label. */
-  scoreBadge(score: number, categoryLabel: string): HTMLElement {
+  /** A snow score (the AI's 1-10) as a badge on the common 1-5 scale: a mountain, "4/5", and an accessible label. */
+  scoreBadge(snowScore: number, categoryLabel: string): HTMLElement {
+    const stars = snowStars(snowScore);
     const badge = this.doc.createElement("span");
-    badge.className = `badge s${score >= 7 ? "high" : score >= 4 ? "mid" : "low"}`;
+    badge.className = `badge s${levelFor(stars)}`;
     badge.setAttribute("role", "img");
-    badge.setAttribute("aria-label", this.translator.t("scoreLabel10", categoryLabel, score));
-    badge.append(this.mark(), this.doc.createTextNode(`${score}/10`));
+    badge.setAttribute("aria-label", this.translator.t("ratingLabel", categoryLabel, stars));
+    badge.append(this.mark(), this.doc.createTextNode(`${stars}/5`));
     return badge;
   }
 

@@ -7,6 +7,8 @@ import { SchemaCache } from "../schema/cache";
 import { ChromeKeyValueStore } from "../schema/chromeStore";
 import { SchemaValidator } from "../schema/validator";
 import { translatorFromPreferences } from "../i18n/chromeLoader";
+import { bundledResortFacts } from "../resorts/bundled";
+import { LlmAltitudeEstimator } from "../score/elevation";
 import { createChromeSettings, sessionArea } from "../settings/chrome";
 import { UsageLimitError, UsageMeter } from "../llm/usage";
 import type { ErrorCode } from "../messages";
@@ -22,7 +24,7 @@ const translate = (): ReturnType<typeof translatorFromPreferences> => translator
 
 const profile = async (): Promise<TravellerProfile> => {
   const prefs = await preferences.load();
-  return { interests: enabledInterests(prefs.weights), note: prefs.note };
+  return { interests: enabledInterests(prefs.weights), note: prefs.note, discipline: prefs.discipline, ability: prefs.ability };
 };
 
 const usage = new UsageMeter(sessionArea());
@@ -45,6 +47,8 @@ const service = new AnalysisService({
   cache: new SchemaCache(new ChromeKeyValueStore(), validator),
   gateway: new ChromeTabGateway(translate),
   climate: new OpenMeteoClient(fetcher),
+  facts: bundledResortFacts(),
+  createAltitudeEstimator: (llm) => new LlmAltitudeEstimator(llm),
   validator,
   debug,
   createLlm: (settings) => createProvider(settings, fetcher),
@@ -68,6 +72,13 @@ chrome.runtime.onMessage.addListener(
       void (message.type === "RESET_USAGE" ? usage.reset() : Promise.resolve())
         .then(() => usage.snapshot())
         .then((snapshot) => sendResponse({ kind: "usage", usage: snapshot }));
+      return true;
+    }
+    if (message.type === "SUGGEST") {
+      service
+        .suggestSettings(message.note)
+        .then((suggestion) => sendResponse({ kind: "suggestion", suggestion }))
+        .catch((err: unknown) => sendResponse({ kind: "error", error: err instanceof Error ? err.message : String(err) }));
       return true;
     }
     if (message.type === "RETRY") {

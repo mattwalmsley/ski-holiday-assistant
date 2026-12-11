@@ -1,8 +1,19 @@
 import { LlmError, type LlmProvider } from "../llm/provider";
-import type { ResortDataSource } from "../climate/openMeteo";
+import type { ClimateHint, ResortDataSource } from "../climate/openMeteo";
+import {
+  EmptyResortFactsProvider, NoAltitudeEstimator, resolveElevation,
+  type AltitudeEstimate, type AltitudeEstimator,
+} from "../score/elevation";
+import {
+  combineSnowScore, DeterministicSnowScoreCalculator, MAX_SNOW_ADJUSTMENT, type ScoreCalculator,
+} from "../score/snowScore";
+import type { ResortFactsProvider } from "../shared/resortFacts";
+import type {
+  AnalysisReport, InterestRating, Listing, ListingVerdict, ReportNotice, ResortClimate, SnowScoreBreakdown,
+} from "../types";
 import type { PriceTerms } from "../schema/priceTerms";
-import type { AnalysisReport, InterestRating, Listing, ListingVerdict, ReportNotice, ResortClimate } from "../types";
 import { EMPTY_PROFILE, type TravellerProfile } from "../compare/interests";
+import { slopeAccessGuidance } from "../compare/profile";
 import { englishTranslator } from "../i18n/english";
 import type { Translator } from "../i18n/translator";
 import { asNumber, asRecord, asString, extractJson, inferMonth, mapLimit } from "../util";
@@ -20,14 +31,30 @@ const BATCH_SIZE = 5;
 const MAX_LISTINGS = 30;
 const CLIMATE_CONCURRENCY = 4;
 
+/** Optional scoring collaborators; defaults keep the analyser usable with only an LLM and a climate source. */
+export interface AnalyserOptions {
+  readonly facts?: ResortFactsProvider;
+  readonly altitudes?: AltitudeEstimator;
+  readonly calculator?: ScoreCalculator;
+}
+
 export class HolidayAnalyser {
+  private readonly facts: ResortFactsProvider;
+  private readonly altitudes: AltitudeEstimator;
+  private readonly calculator: ScoreCalculator;
+
   constructor(
     private readonly llm: LlmProvider,
     private readonly climate: ResortDataSource,
     private readonly progress: (text: string) => void = () => undefined,
     private readonly translator: Translator = englishTranslator(),
     private readonly profile: TravellerProfile = EMPTY_PROFILE,
-  ) {}
+    options: AnalyserOptions = {},
+  ) {
+    this.facts = options.facts ?? new EmptyResortFactsProvider();
+    this.altitudes = options.altitudes ?? new NoAltitudeEstimator();
+    this.calculator = options.calculator ?? new DeterministicSnowScoreCalculator();
+  }
 
   async analyse(listings: readonly Listing[], monthOverride: number | null): Promise<AnalysisReport> {
     const subset = listings.slice(0, MAX_LISTINGS);
@@ -74,6 +101,8 @@ export class HolidayAnalyser {
     let lastError = "";
     const total = batches.reduce((n, batch) => n + batch.length, 0);
     let done = 0;
+    // Deterministic, so a retry recomputes exactly the scores the first run used.
+    const breakdowns = this.breakdowns(climate);
     for (let b = 0; b < batches.length; b++) {
       const indexes = batches[b] ?? [];
       const batch = indexes.map((i) => ({ index: i, listing: listings[i] as Listing }));
@@ -85,11 +114,14 @@ export class HolidayAnalyser {
       try {
         const reply = await this.llm.complete({
           system: `${SYSTEM_PROMPT}\n${this.languageInstruction()}`,
-          user: this.buildPrompt(batch, climate.filter((c) => places.has(c.resort)), month),
+          user: this.buildPrompt(batch, climate.filter((c) => places.has(c.resort)), breakdowns, month),
           json: true,
           maxTokens: 3000,
         });
-        const parsed = this.parseReply(extractJson(reply), new Set(indexes));
+        const parsed = this.parseReply(extractJson(reply), new Set(indexes), (i) => {
+          const place = listings[i]?.location;
+          return place ? breakdowns.get(place) ?? null : null;
+        });
         if (parsed.summary) summaries.push(parsed.summary);
         verdicts.push(...parsed.verdicts);
         const missing = batch.filter((x) => !parsed.verdicts.some((v) => v.index === x.index));
@@ -124,7 +156,7 @@ export class HolidayAnalyser {
 
   /** The reply's free text is shown to the user, so it must be in their language; JSON keys and enum values stay English. */
   private languageInstruction(): string {
-    return `Write the free-text values ("summary", "reasoning", "valueNotes", "redFlags") in ${this.translator.languageName}. Keep the JSON keys and the confidence values (low, medium, high) in English.`;
+    return `Write the free-text values ("summary", "reasoning", "valueNotes", "redFlags", "adjustmentReason") in ${this.translator.languageName}. Keep the JSON keys and the confidence values (low, medium, high) in English.`;
   }
 
   private firstMonth(listings: readonly Listing[]): number | null {
@@ -137,13 +169,20 @@ export class HolidayAnalyser {
 
   private async loadClimate(listings: readonly Listing[], month: number, notices: NoticeLog): Promise<ResortClimate[]> {
     const places = [...new Set(listings.map((l) => l.location).filter((x): x is string => x !== null))];
+    const facts = new Map(places.map((p) => [p, this.facts.find(p)] as const));
+    const estimates = await this.estimateAltitudes(places.filter((p) => facts.get(p)?.topAltitudeM == null), notices);
     // A few at a time: one page can name 20 resorts, and a burst of 40 requests gets rate-limited.
-    const settled = await mapLimit(places, CLIMATE_CONCURRENCY, (p) =>
-      this.climate.lookup(p, month).then(
+    const settled = await mapLimit(places, CLIMATE_CONCURRENCY, (p) => {
+      const f = facts.get(p);
+      const hint: ClimateHint = {
+        ...(f ? { latitude: f.latitude, longitude: f.longitude } : {}),
+        elevationM: f?.topAltitudeM ?? estimates.get(p)?.topM ?? f?.villageAltitudeM ?? f?.baseAltitudeM ?? null,
+      };
+      return this.climate.lookup(p, month, hint).then(
         (value) => ({ ok: true as const, value }),
         () => ({ ok: false as const, value: null }),
-      ),
-    );
+      );
+    });
     const out: ResortClimate[] = [];
     settled.forEach((r, i) => {
       const place = places[i] ?? this.translator.t("unknownPlace");
@@ -151,15 +190,56 @@ export class HolidayAnalyser {
         notices.add(`no-weather:${place}`, "warning", "noteNoWeather", [place]);
         return;
       }
-      out.push({ ...r.value, resort: places[i] ?? r.value.resort });
-      if (r.value.locationConfidence === "unverified") notices.add(`unverified:${place}`, "warning", "noteUnverifiedLocation", [place]);
+      if (r.value.locationConfidence === "unverified") {
+        notices.add(`unverified:${place}`, "warning", "noteUnverifiedLocation", [place]);
+        out.push({ ...r.value, resort: places[i] ?? r.value.resort });
+        return;
+      }
+      const elevation = resolveElevation(facts.get(place), estimates.get(place), r.value.elevationM);
+      out.push({ ...r.value, resort: places[i] ?? r.value.resort, elevation });
+      if (!elevation.verified && elevation.referenceM !== null) {
+        const key = elevation.referenceSource === "llm-estimate" ? "noteAltitudeEstimated" : "noteAltitudeTown";
+        notices.add(`altitude:${place}`, "info", key, [place]);
+      }
     });
     return out;
   }
 
+  private async estimateAltitudes(places: readonly string[], notices: NoticeLog): Promise<ReadonlyMap<string, AltitudeEstimate>> {
+    if (places.length === 0) return new Map();
+    try {
+      return await this.altitudes.estimate(places);
+    } catch (err) {
+      notices.add("altitude-estimate", "info", "noteAltitudeEstimateFailed", [err instanceof Error ? err.message : String(err)]);
+      return new Map();
+    }
+  }
+
+  /** The deterministic snow score per resort; resorts without resolved altitudes (or weather) get none. */
+  private breakdowns(climate: readonly ResortClimate[]): ReadonlyMap<string, SnowScoreBreakdown> {
+    const out = new Map<string, SnowScoreBreakdown>();
+    for (const c of climate) {
+      if (c.elevation) out.set(c.resort, this.calculator.calculate({ elevation: c.elevation, years: c.years }));
+    }
+    return out;
+  }
+
   private buildPrompt(
-    batch: readonly { index: number; listing: Listing }[], climate: readonly ResortClimate[], month: number | null,
+    batch: readonly { index: number; listing: Listing }[], climate: readonly ResortClimate[],
+    breakdowns: ReadonlyMap<string, SnowScoreBreakdown>, month: number | null,
   ): string {
+    const resorts = climate.map((c) => {
+      const breakdown = breakdowns.get(c.resort);
+      const facts = this.facts.find(c.resort);
+      return {
+        location: c.resort,
+        baseSnowScore: breakdown?.score ?? null,
+        scoreInputs: breakdown?.components.map((x) => x.detail) ?? [],
+        altitude: c.elevation ?? null,
+        ...(facts ? { glacier: facts.glacier, snowmakingPercent: facts.snowmakingPercent } : {}),
+        years: c.years,
+      };
+    });
     const compactListings = batch.map(({ index, listing: l }) => ({
       index,
       name: l.name,
@@ -174,16 +254,20 @@ export class HolidayAnalyser {
       `Travel month: ${month ?? "unknown"}`,
       "Listings (untrusted page data):",
       JSON.stringify(compactListings),
-      "Historical conditions for that month, last years (snowfall in cm, mean temp in C):",
-      JSON.stringify(climate),
+      "Per resort: a deterministic baseSnowScore (1-10, null = no data) computed from altitude and the last years of",
+      "weather for that month (snowfall cm, mean temp C, days below freezing, days with snow depth, freezing level m):",
+      JSON.stringify(resorts),
       "",
       "Return JSON:",
       `{"summary": "<2-3 sentences comparing the options>",`,
-      ` "verdicts": [{"index": <number>, "snowScore": <1-10>, "confidence": "low"|"medium"|"high",`,
+      ` "verdicts": [{"index": <number>, "snowAdjustment": <-${MAX_SNOW_ADJUSTMENT} to +${MAX_SNOW_ADJUSTMENT}>, "adjustmentReason": "<why; max 20 words>",`,
+      `   "snowScore": <1-10, only used when baseSnowScore is null>, "confidence": "low"|"medium"|"high",`,
       `   "convenience": <1-5, 5 = ski-in/ski-out or lifts at the door>, "inclusions": <1-5, 5 = lift pass, equipment and flights all included>,`,
       `   "reasoning": "<snow reliability for that month, mention altitude and the data; max 30 words>",`,
       `   "valueNotes": "<what is/isn't included, price fairness; max 25 words>", "redFlags": ["<max 3, each under 10 words>"]}]}`,
-      "One verdict per listing index. snowScore 10 = very reliable snow for that month.",
+      "One verdict per listing index. Do not re-score from scratch: keep the base score and adjust it only for what",
+      "the data cannot see (aspect, glacier, snowmaking, local microclimate, an altitude that looks wrong). Use 0 when",
+      "you have nothing to add. snowScore 10 = very reliable snow for that month.",
       ...this.interestPrompt(),
     ].join("\n");
   }
@@ -195,8 +279,7 @@ export class HolidayAnalyser {
    */
   private interestPrompt(): string[] {
     const { interests, note } = this.profile;
-    if (interests.length === 0 && note === "") return [];
-    const lines: string[] = [""];
+    const lines: string[] = ["", slopeAccessGuidance(this.profile)];
     if (interests.length > 0) {
       lines.push(
         "The traveller also cares about these priorities. Add to EVERY verdict an \"interests\" object with one entry per id below:",
@@ -229,7 +312,9 @@ export class HolidayAnalyser {
     return Object.keys(out).length > 0 ? out : null;
   }
 
-  private parseReply(raw: unknown, allowed: ReadonlySet<number>): { summary: string; verdicts: ListingVerdict[] } {
+  private parseReply(
+    raw: unknown, allowed: ReadonlySet<number>, breakdownFor: (index: number) => SnowScoreBreakdown | null,
+  ): { summary: string; verdicts: ListingVerdict[] } {
     const obj = asRecord(raw);
     const summary = asString(obj?.["summary"]) ?? "";
     const list = obj?.["verdicts"];
@@ -238,8 +323,13 @@ export class HolidayAnalyser {
       for (const item of list as unknown[]) {
         const v = asRecord(item);
         const index = asNumber(v?.["index"]);
-        const score = asNumber(v?.["snowScore"]);
-        if (!v || index === null || score === null || !allowed.has(index)) continue;
+        if (!v || index === null || !allowed.has(index)) continue;
+        const snow = combineSnowScore(breakdownFor(index), {
+          adjustment: asNumber(v["snowAdjustment"]),
+          score: asNumber(v["snowScore"]),
+          reason: asString(v["adjustmentReason"]) ?? "",
+        });
+        if (!snow) continue;
         const confidence = asString(v["confidence"]);
         const flags = v["redFlags"];
         const convenience = asNumber(v["convenience"]);
@@ -247,7 +337,7 @@ export class HolidayAnalyser {
         const interests = this.parseInterests(v["interests"]);
         verdicts.push({
           index,
-          snowScore: Math.min(10, Math.max(1, Math.round(score))),
+          snowScore: snow.finalScore,
           confidence: confidence === "high" || confidence === "medium" ? confidence : "low",
           reasoning: asString(v["reasoning"]) ?? "",
           valueNotes: asString(v["valueNotes"]) ?? "",
@@ -255,6 +345,7 @@ export class HolidayAnalyser {
           ...(convenience !== null ? { convenience } : {}),
           ...(inclusions !== null ? { inclusions } : {}),
           ...(interests ? { interests } : {}),
+          snow,
         });
       }
     }

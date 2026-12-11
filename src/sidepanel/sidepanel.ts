@@ -12,7 +12,8 @@ import type { CardsChangedMessage, PanelRequest, PanelResponse, ProgressMessage 
 import { ReliabilityPanel, waitForTabLoad } from "./reliabilityPanel";
 import { enabledInterests, INTEREST_CATEGORIES } from "../compare/interests";
 import { ALL_CATEGORIES, DEFAULT_WEIGHTS, guessedCategories, overallRating, ratingsFor, type Weights } from "../compare/ratings";
-import { PrioritiesEditor } from "../ui/priorities";
+import { ProfileEditor, type ProfileState } from "../ui/profileEditor";
+import { explainRanking, failedFilter, NO_FILTERS, type Filters } from "../compare/profile";
 import { NoticeBoard, NoticesView } from "../ui/notices";
 import { mergeRetry } from "../analysis/retry";
 import { LeafletMapView, type MapView } from "../map/mapView";
@@ -109,6 +110,7 @@ async function execute(tabId: number, url: string, type: "ANALYSE" | "RELEARN", 
       setStatus("", false);
       resultsEl.replaceChildren();
       board.set(noticesOf(response.report));
+      showFiltered = false;
       render(response.report);
       sourceEl.textContent = t("resultsFor", displayUrl(token.url));
       sourceEl.hidden = false;
@@ -219,6 +221,9 @@ function setStatus(text: string, isError: boolean): void {
 }
 
 let weights: Weights = DEFAULT_WEIGHTS;
+let filters: Filters = NO_FILTERS;
+/** "Show anyway": reveal deals hidden by the filters until the next analysis. */
+let showFiltered = false;
 
 let lastReport: AnalysisReport | null = null;
 
@@ -237,7 +242,24 @@ function render(report: AnalysisReport): void {
   // Best overall first, so the comparison reads top-down; unrated listings sink.
   rows.sort((a, b) => (b.overall ?? -1) - (a.overall ?? -1) || a.index - b.index);
 
+  const hidden = rows.filter((r) => failedFilter(r.listing, report.verdicts.find((v) => v.index === r.index)?.convenience, filters) !== null);
+  if (hidden.length > 0) {
+    const bar = el("p", "filters-note");
+    bar.append(el("span", undefined, t("filtersHidden", hidden.length)));
+    const toggle = el("button", "link-button", t(showFiltered ? "filtersHide" : "filtersShowAnyway"));
+    toggle.type = "button";
+    toggle.addEventListener("click", () => {
+      showFiltered = !showFiltered;
+      resultsEl.replaceChildren();
+      render(report);
+    });
+    bar.append(toggle);
+    resultsEl.append(bar);
+  }
+  const hiddenIndexes = new Set(showFiltered ? [] : hidden.map((r) => r.index));
+
   for (const { listing, index, ratings, overall } of rows) {
+    if (hiddenIndexes.has(index)) continue;
     const verdict = report.verdicts.find((v) => v.index === index);
     const card = el("section", "card");
     card.id = cardId(index);
@@ -275,6 +297,10 @@ function render(report: AnalysisReport): void {
       grid.append(el("dt", undefined, t(category.labelKey)), value);
     }
     card.append(grid);
+    const why = explainRanking(ratings, weights);
+    const label = (ids: readonly { id: string }[]): string => ids.map((f) => t(ALL_CATEGORIES.find((c) => c.id === f.id)?.labelKey ?? f.id)).join(", ");
+    if (why.up.length > 0) card.append(el("p", "why-up", t("rankUp", label(why.up))));
+    if (why.down.length > 0) card.append(el("p", "why-down", t("rankDown", label(why.down))));
 
     if (verdict) {
       const more = el("details", "more");
@@ -285,7 +311,7 @@ function render(report: AnalysisReport): void {
     }
     resultsEl.append(card);
   }
-  pagePins = pinsFromReport(report, rows.map((r) => r.index));
+  pagePins = pinsFromReport(report, rows.filter((r) => !hiddenIndexes.has(r.index)).map((r) => r.index));
   updateMap();
 }
 
@@ -421,22 +447,30 @@ $("notices-retry").addEventListener("click", () => {
   })();
 });
 
-const prioritiesEditor = (): PrioritiesEditor => new PrioritiesEditor(document, tr, ALL_CATEGORIES.filter((c) => INTEREST_CATEGORIES.some((i) => i.id === c.id)), { showSource: false, withNote: true });
-let editor: PrioritiesEditor | null = null;
+const createProfileEditor = (): ProfileEditor => new ProfileEditor(document, tr, {
+  suggest: async (note) => {
+    const response = (await chrome.runtime.sendMessage({ type: "SUGGEST", note } satisfies PanelRequest)) as PanelResponse;
+    if (response.kind === "suggestion") return response.suggestion;
+    throw new Error(response.kind === "error" ? response.error : "No suggestion");
+  },
+});
 
-/** Quick access to the personal priorities without opening Settings; saved as soon as something changes. */
-async function mountPriorities(current: Weights, note: string): Promise<void> {
-  editor = prioritiesEditor();
-  editor.mount($("priorities-body"), current, note);
-  editor.onChange(() => {
+/** Quick access to the traveller profile without opening Settings; saved as soon as something changes. */
+function mountProfile(state: ProfileState): void {
+  const editor = createProfileEditor(); // built after the language loads, so its labels are translated
+  editor.mount($("priorities-body"), state);
+  editor.onChange((next) => {
     void (async () => {
       const prefs = await preferences.load();
-      weights = { ...prefs.weights, ...editor?.readWeights() };
-      await preferences.save({ ...prefs, weights, note: editor?.readNote() ?? "" });
+      weights = { ...prefs.weights, ...next.weights };
+      filters = next.filters;
+      showFiltered = false;
+      await preferences.save({ ...prefs, weights, note: next.note, discipline: next.discipline, ability: next.ability, preset: next.preset, filters: next.filters });
+      void renderDeals();
       if (lastReport) {
         resultsEl.replaceChildren();
         render(lastReport);
-        // Priorities switched on after the analysis have no ratings yet.
+        // Priorities switched on after the analysis have no ratings yet; a changed profile also changes the slope-access reasoning.
         const rated = new Set(lastReport.verdicts.flatMap((v) => Object.keys(v.interests ?? {})));
         if (enabledInterests(weights).some((c) => !rated.has(c.id))) setStatus(t("rerunHint"), false);
       }
@@ -450,7 +484,8 @@ async function initTheme(): Promise<void> {
   void renderPinned();
   const loaded = await preferences.load();
   weights = loaded.weights;
-  await mountPriorities(loaded.weights, loaded.note);
+  filters = loaded.filters;
+  mountProfile({ preset: loaded.preset, discipline: loaded.discipline, ability: loaded.ability, filters: loaded.filters, weights: loaded.weights, note: loaded.note });
   let current = loaded.theme;
   const paint = (): void => {
     applyTheme(document.documentElement, current);
@@ -483,7 +518,7 @@ function safeHttpUrl(url: string): string | null {
 }
 
 async function renderDeals(): Promise<void> {
-  const top = topDeals(await deals.all());
+  const top = topDeals((await deals.all()).filter((d) => filters.maxPrice === null || d.price === null || d.price <= filters.maxPrice));
   dealPins = pinsFromDeals(top);
   updateMap();
   dealsList.replaceChildren();

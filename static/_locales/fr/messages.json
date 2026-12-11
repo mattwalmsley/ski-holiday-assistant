@@ -575,9 +575,6 @@
   "btnRelearn": {
     "message": "Réapprendre le site"
   },
-  "panelPriorities": {
-    "message": "Vos priorités"
-  },
   "sectionPriorities": {
     "message": "Vos priorités"
   },
@@ -689,6 +686,30 @@
       }
     }
   },
+  "noteAltitudeEstimated": {
+    "message": "L'altitude de « $ARG1$ » est une estimation de l'IA (non vérifiée) : prenez son score d'enneigement avec prudence.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteAltitudeTown": {
+    "message": "L'altitude de « $ARG1$ » est celle de la station-village, pas du sommet (non vérifiée) : son score d'enneigement est peut-être trop bas.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteAltitudeEstimateFailed": {
+    "message": "Impossible d'estimer l'altitude des stations ($ARG1$) : les scores utilisent l'altitude des villages.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
   "noticesTitle": {
     "message": "Notifications"
   },
@@ -749,14 +770,171 @@
   "pinnedEmpty": {
     "message": "Rien d'épinglé pour l'instant. Utilisez l'épingle sur une offre pour la garder ici."
   },
-  "scoreLabel10": {
-    "message": "$ARG1$ : $ARG2$ sur 10",
+  "panelPriorities": {
+    "message": "Votre profil"
+  },
+  "profilePreset": {
+    "message": "Point de départ"
+  },
+  "presetCustom": {
+    "message": "Personnalisé"
+  },
+  "presetIntermediateBoarder": {
+    "message": "Snowboardeur intermédiaire"
+  },
+  "presetFamilyYoungKids": {
+    "message": "Famille avec jeunes enfants"
+  },
+  "presetApresGroup": {
+    "message": "Groupe axé sur l'après-ski"
+  },
+  "presetBeginnerCouple": {
+    "message": "Couple de débutants"
+  },
+  "labelDiscipline": {
+    "message": "Pratique"
+  },
+  "disciplineSki": {
+    "message": "Ski"
+  },
+  "disciplineSnowboard": {
+    "message": "Snowboard"
+  },
+  "disciplineBoth": {
+    "message": "Les deux"
+  },
+  "labelAbility": {
+    "message": "Niveau"
+  },
+  "abilityBeginner": {
+    "message": "Débutant"
+  },
+  "abilityIntermediate": {
+    "message": "Intermédiaire"
+  },
+  "abilityAdvanced": {
+    "message": "Avancé"
+  },
+  "filtersTitle": {
+    "message": "Filtres (masquent des offres)"
+  },
+  "filterMaxPrice": {
+    "message": "Prix max."
+  },
+  "filterNoLimit": {
+    "message": "Sans limite"
+  },
+  "filterSkiInOut": {
+    "message": "Skis aux pieds uniquement"
+  },
+  "filterBoard": {
+    "message": "Formule"
+  },
+  "boardAny": {
+    "message": "Toutes"
+  },
+  "boardSelfcatering": {
+    "message": "Location sèche ou mieux"
+  },
+  "boardBb": {
+    "message": "Petit-déjeuner ou mieux"
+  },
+  "boardHalf": {
+    "message": "Demi-pension ou mieux"
+  },
+  "boardFull": {
+    "message": "Pension complète ou mieux"
+  },
+  "boardAllinc": {
+    "message": "Tout compris"
+  },
+  "filtersHint": {
+    "message": "Les filtres masquent des offres ; les priorités changent seulement l'ordre. Le plafond de prix utilise la devise de chaque site. Les offres sans prix ou sans formule affichés sont conservées."
+  },
+  "customise": {
+    "message": "Personnaliser"
+  },
+  "conflictDiscipline": {
+    "message": "Votre note évoque $ARG1$, mais « Pratique » est réglé autrement.",
     "placeholders": {
       "arg1": {
         "content": "$1"
-      },
-      "arg2": {
-        "content": "$2"
+      }
+    }
+  },
+  "conflictAbility": {
+    "message": "Votre note évoque le niveau $ARG1$, mais « Niveau » est réglé autrement.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "conflictBoardOff": {
+    "message": "Vous faites du snowboard, mais la priorité Snowboard est désactivée. La régler sur $ARG1$ ?",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "conflictFix": {
+    "message": "Mettre à jour"
+  },
+  "conflictKeep": {
+    "message": "Garder les miens"
+  },
+  "suggestButton": {
+    "message": "Suggérer des réglages d'après ma note"
+  },
+  "suggestHint": {
+    "message": "Envoie votre note à votre fournisseur d'IA, uniquement quand vous appuyez ici."
+  },
+  "suggestNeedNote": {
+    "message": "Écrivez d'abord une note."
+  },
+  "suggestWorking": {
+    "message": "Demande à l'IA…"
+  },
+  "suggestNone": {
+    "message": "Rien à changer : vos réglages correspondent déjà à votre note."
+  },
+  "suggestProposal": {
+    "message": "L'IA suggère ces changements :"
+  },
+  "suggestApply": {
+    "message": "Appliquer"
+  },
+  "suggestCancel": {
+    "message": "Annuler"
+  },
+  "filtersHidden": {
+    "message": "$ARG1$ offre(s) masquée(s) par vos filtres.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "filtersShowAnyway": {
+    "message": "Afficher quand même"
+  },
+  "filtersHide": {
+    "message": "Masquer à nouveau"
+  },
+  "rankUp": {
+    "message": "Points forts : $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "rankDown": {
+    "message": "Points faibles : $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
       }
     }
   },

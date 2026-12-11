@@ -79,15 +79,42 @@ export interface ClimateYear {
   readonly snowfallCm: number;
   readonly meanTempC: number;
   readonly daysBelowFreezing: number;
+  /** Days of the travel month with temperature data (the denominator for the day counts). */
+  readonly days: number;
+  /** Days whose deepest modelled snow depth reached SNOW_DEPTH_THRESHOLD_M; null when no snow-depth data. */
+  readonly daysWithSnowDepth: number | null;
+  /**
+   * Freezing-level proxy: reference elevation + mean temperature / standard lapse rate (6.5 C/km),
+   * averaged over the month. Null when there is no reference elevation.
+   */
+  readonly meanFreezingLevelM: number | null;
+}
+
+/** Where an altitude came from. Only "resort-facts" counts as verified. */
+export type ElevationSource = "resort-facts" | "llm-estimate" | "geocoder" | "unknown";
+
+/** The altitudes used for one resort, with their provenance. */
+export interface ElevationInfo {
+  /** Top-station altitude the weather data was downscaled to (falls back to the geocoder's height). */
+  readonly referenceM: number | null;
+  readonly referenceSource: ElevationSource;
+  /** Lowest skiable / village altitude, used for the freezing-level comparison. */
+  readonly baseM: number | null;
+  readonly baseSource: ElevationSource;
+  /** True only when the reference altitude comes from the curated resort-facts dataset. */
+  readonly verified: boolean;
 }
 
 export interface ResortClimate {
   readonly resort: string;
   readonly latitude: number;
   readonly longitude: number;
+  /** Elevation the weather data describes (same as elevation.referenceM when that is known). */
   readonly elevationM: number | null;
   readonly month: number;
   readonly years: readonly ClimateYear[];
+  /** Set by the analyser once altitudes are resolved. */
+  readonly elevation?: ElevationInfo;
   /**
    * How sure we are the coordinates are the real resort. "unverified" places are still pinned (marked as
    * such) but their weather and altitude are left out, because a namesake elsewhere would mislead.
@@ -108,6 +135,61 @@ export interface ListingVerdict {
   readonly inclusions?: number;
   /** The AI's 1-5 rating for each personal priority the user switched on. */
   readonly interests?: Readonly<Record<string, InterestRating>>;
+  /**
+   * How snowScore was produced: the deterministic base score, the AI's bounded adjustment and the
+   * breakdown behind it. Absent only for reports from older versions. See docs/snow-score.md.
+   */
+  readonly snow?: SnowAssessment;
+}
+
+/** One input to the deterministic snow score. Stable shape: the side panel renders it. */
+export interface SnowScoreComponent {
+  readonly id: "altitude" | "coldDays" | "snowfall" | "snowCover" | "freezingLevel";
+  readonly label: string;
+  /** The measured input, in `unit`, or null when it could not be measured (component then skipped). */
+  readonly value: number | null;
+  readonly unit: string;
+  /** Nominal weight before renormalisation (all weights sum to 1). */
+  readonly weight: number;
+  /** Input mapped onto 0..1 (1 = best for snow); null when skipped. */
+  readonly normalised: number | null;
+  /** Score points this component added above the floor of 1 (sum over components = score - 1). */
+  readonly points: number;
+  /** One short sentence describing the input, e.g. "Top station 3230 m (verified)". */
+  readonly detail: string;
+}
+
+/** Output of the ScoreCalculator: reproducible for the same inputs. */
+export interface SnowScoreBreakdown {
+  /** Algorithm id; bumped whenever weights or ranges change so stored scores can be told apart. */
+  readonly version: string;
+  /** 1-10, one decimal place; null when no component could be measured. */
+  readonly score: number | null;
+  /** Share of the nominal weight that had data (0..1). Low coverage = treat the score with care. */
+  readonly coverage: number;
+  readonly components: readonly SnowScoreComponent[];
+  readonly elevation: ElevationInfo;
+  /** Years of history the averages cover. */
+  readonly yearsUsed: number;
+  /** Deterministic one-line explanation of what drove the score up and down. */
+  readonly summary: string;
+}
+
+/** The snow score shown to the user, with its provenance. */
+export interface SnowAssessment {
+  /** "deterministic+llm": base score adjusted within ±maxAdjustment. "llm-only": no data, AI's own figure. */
+  readonly method: "deterministic+llm" | "llm-only";
+  /** Deterministic base score (1-10), null for "llm-only". */
+  readonly baseScore: number | null;
+  /** The AI's adjustment after clamping to ±maxAdjustment (0 when it gave none). */
+  readonly adjustment: number;
+  readonly maxAdjustment: number;
+  /** Final score, 1-10, one decimal place. Equals ListingVerdict.snowScore. */
+  readonly finalScore: number;
+  /** The AI's reason for its adjustment, or "" when none. */
+  readonly adjustmentReason: string;
+  /** Null for "llm-only". */
+  readonly breakdown: SnowScoreBreakdown | null;
 }
 
 /** `guess` = little evidence either in the listing or in what the AI knows of the resort. */

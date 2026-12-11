@@ -1,5 +1,6 @@
-import { ALL_CATEGORIES, CATEGORIES } from "../compare/ratings";
+import { CATEGORIES } from "../compare/ratings";
 import { PrioritiesEditor } from "../ui/priorities";
+import { ProfileEditor } from "../ui/profileEditor";
 import { DEFAULT_MODELS } from "../llm/factory";
 import { FALLBACK_MODELS, ModelCatalog } from "../llm/models/catalog";
 import { createModelLister } from "../llm/models/listers";
@@ -42,7 +43,7 @@ const t = (key: string, ...subs: ReadonlyArray<string | number>): string => tr.t
 const DEFAULT_CHOICE = "";
 const OTHER_CHOICE = "__other__";
 let coreEditor: PrioritiesEditor;
-let interestEditor: PrioritiesEditor;
+let profileEditor: ProfileEditor;
 
 /** Fills the dropdown; `selected` is the saved model id ("" = provider default). */
 function showModels(ids: ReadonlyArray<{ id: string; label: string }>, selected: string): void {
@@ -106,9 +107,9 @@ async function init(): Promise<void> {
   tileUrl.value = prefs.tileUrl;
   applyTheme(document.documentElement, prefs.theme);
   coreEditor = new PrioritiesEditor(document, tr, CATEGORIES, { showSource: true, withNote: false });
-  interestEditor = new PrioritiesEditor(document, tr, ALL_CATEGORIES.slice(CATEGORIES.length), { showSource: false, withNote: true });
+  profileEditor = new ProfileEditor(document, tr);
   coreEditor.mount(weightsEl, prefs.weights, "");
-  interestEditor.mount(prioritiesEl, prefs.weights, prefs.note);
+  profileEditor.mount(prioritiesEl, { preset: prefs.preset, discipline: prefs.discipline, ability: prefs.ability, filters: prefs.filters, weights: prefs.weights, note: prefs.note });
   const saved = await repo.load();
   if (saved) {
     provider.value = saved.provider;
@@ -148,7 +149,8 @@ $("save").addEventListener("click", () => {
       }
     }
     // Preferences first: saving settings reads the backup opt-in.
-    await preferences.save({ theme: theme.value as ThemePreference, backupToAccount: backup.checked, weights: { ...coreEditor.readWeights(), ...interestEditor.readWeights() }, note: interestEditor.readNote(), tileUrl: tileUrl.value.trim(), language: language.value });
+    const profile = profileEditor.read();
+    await preferences.save({ theme: theme.value as ThemePreference, backupToAccount: backup.checked, weights: { ...coreEditor.readWeights(), ...profile.weights }, note: profile.note, discipline: profile.discipline, ability: profile.ability, preset: profile.preset, filters: profile.filters, tileUrl: tileUrl.value.trim(), language: language.value });
     await repo.save({
       provider: id,
       apiKey: apiKey.value.trim(),

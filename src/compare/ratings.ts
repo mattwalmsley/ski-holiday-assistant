@@ -48,6 +48,9 @@ export function guessedCategories(report: AnalysisReport, index: number): Readon
 
 const clampStars = (n: number): number => Math.min(5, Math.max(1, Math.round(n)));
 
+/** The AI's 1-10 snow score on the one 1-5 scale used everywhere (cards, Top 5, pins, exports). */
+export const snowStars = (snowScore: number): number => clampStars(snowScore / 2);
+
 /** Village elevation to stars; higher resorts hold snow better. */
 export function altitudeStars(elevationM: number): number {
   return elevationM >= 2000 ? 5 : elevationM >= 1600 ? 4 : elevationM >= 1300 ? 3 : elevationM >= 1000 ? 2 : 1;
@@ -60,7 +63,7 @@ export function ratingsFor(report: AnalysisReport, index: number): Ratings {
   if (!listing) return {};
   const out: Ratings = {};
   if (verdict) {
-    out.snow = clampStars(verdict.snowScore / 2);
+    out.snow = snowStars(verdict.snowScore);
     if (verdict.convenience !== undefined) out.convenience = clampStars(verdict.convenience);
     if (verdict.inclusions !== undefined) out.inclusions = clampStars(verdict.inclusions);
     for (const [id, rated] of Object.entries(verdict.interests ?? {})) out[id] = clampStars(rated.stars);
