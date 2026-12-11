@@ -103,12 +103,44 @@ describe("HolidayAnalyser", () => {
     expect(report.notes.join(" ")).toContain("travel month");
   });
 
-  it("caps how many listings are analysed", async () => {
-    const llm = new ScriptedLlm([JSON.stringify({ summary: "", verdicts: [] })]);
-    const many = Array.from({ length: 12 }, (_, i) => listing(`L${i}`, "P", "1 Mar"));
+  it("analyses every listing by batching, keeping page-wide indexes", async () => {
+    const verdictsFor = (indexes: number[]): string =>
+      JSON.stringify({
+        summary: `S${indexes[0]}`,
+        verdicts: indexes.map((index) => ({
+          index, snowScore: 6, confidence: "medium", reasoning: `r${index}`, valueNotes: "", redFlags: [],
+        })),
+      });
+    // 10 listings (as on a real Sunweb results page) -> two batches of 5.
+    const llm = new ScriptedLlm([verdictsFor([0, 1, 2, 3, 4]), verdictsFor([5, 6, 7, 8, 9])]);
+    const ten = Array.from({ length: 10 }, (_, i) => listing(`L${i}`, "Valfréjus, France", "Sat 13 Mar | 8 days"));
+    const report = await new HolidayAnalyser(llm, new FakeClimate()).analyse(ten, null);
+    expect(report.listings).toHaveLength(10);
+    expect(report.verdicts.map((v) => v.index)).toEqual([0, 1, 2, 3, 4, 5, 6, 7, 8, 9]);
+    expect(report.notes.join(" ")).not.toContain("first");
+    expect(llm.requests).toHaveLength(2);
+    expect(llm.requests[1]?.user).toContain('"index":5');
+    expect(llm.requests[1]?.user).not.toContain('"index":4');
+    expect(report.summary).toBe("S0 S5");
+  });
+
+  it("ignores verdicts that point outside the batch and reports listings with no verdict", async () => {
+    const llm = new ScriptedLlm([
+      JSON.stringify({ summary: "", verdicts: [{ index: 3, snowScore: 5, confidence: "low", reasoning: "", valueNotes: "", redFlags: [] }] }),
+    ]);
+    const report = await new HolidayAnalyser(llm, new FakeClimate()).analyse(
+      [listing("A", "P", "1 Mar"), listing("B", "P", "1 Mar")], 3,
+    );
+    expect(report.verdicts).toHaveLength(0);
+    expect(report.notes.join(" ")).toContain("No verdict returned for: A, B");
+  });
+
+  it("still caps a very long page", async () => {
+    const llm = new ScriptedLlm(Array.from({ length: 6 }, () => JSON.stringify({ summary: "", verdicts: [] })));
+    const many = Array.from({ length: 40 }, (_, i) => listing(`L${i}`, "P", "1 Mar"));
     const report = await new HolidayAnalyser(llm, new FakeClimate()).analyse(many, 3);
-    expect(report.listings).toHaveLength(8);
-    expect(report.notes[0]).toContain("first 8 of 12");
+    expect(report.listings).toHaveLength(30);
+    expect(report.notes[0]).toContain("first 30 of 40");
   });
 });
 

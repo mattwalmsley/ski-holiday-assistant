@@ -5,7 +5,7 @@ import type { PanelRequest, PanelResponse, ProgressMessage } from "../messages";
 import { SchemaCache } from "../schema/cache";
 import { ChromeKeyValueStore } from "../schema/chromeStore";
 import { SchemaValidator } from "../schema/validator";
-import { ChromeSettingsRepository } from "../settings/repository";
+import { createChromeSettings } from "../settings/chrome";
 import { AnalysisService } from "./service";
 import { ChromeTabGateway } from "./tabGateway";
 
@@ -14,7 +14,7 @@ const validator = new SchemaValidator();
 const debug = new PersistentDebugSink(new ChromeKeyValueStore());
 
 const service = new AnalysisService({
-  settings: new ChromeSettingsRepository(),
+  settings: createChromeSettings().settings,
   cache: new SchemaCache(new ChromeKeyValueStore(), validator),
   gateway: new ChromeTabGateway(),
   climate: new OpenMeteoClient(fetcher),

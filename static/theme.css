@@ -1,0 +1,37 @@
+/* Shared by the side panel and the options page. Light by default, dark via system or explicit choice. */
+:root {
+  color-scheme: light dark;
+  --bg: #f6f8fb; --surface: #ffffff; --surface-2: #eef2f7; --border: #dbe2ea;
+  --text: #17212b; --muted: #55646f; --accent: #1160d0; --accent-text: #ffffff; --focus: #1160d0;
+  --good-bg: #d9f2e2; --good-fg: #11592a; --mid-bg: #fdecc4; --mid-fg: #6d4b00; --bad-bg: #fbdad5; --bad-fg: #8a1a10;
+  --danger: #b3261e; --shadow: 0 1px 2px rgba(15, 30, 50, .08), 0 4px 12px rgba(15, 30, 50, .05);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f151c; --surface: #18212b; --surface-2: #1f2a36; --border: #2d3b4a;
+    --text: #e8eef5; --muted: #9fb0c0; --accent: #5aa2ff; --accent-text: #08101a; --focus: #8bbcff;
+    --good-bg: #153d27; --good-fg: #8be0a9; --mid-bg: #46360e; --mid-fg: #f2cf72; --bad-bg: #4a1d19; --bad-fg: #ffaba3;
+    --danger: #ff8f86; --shadow: none;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f151c; --surface: #18212b; --surface-2: #1f2a36; --border: #2d3b4a;
+  --text: #e8eef5; --muted: #9fb0c0; --accent: #5aa2ff; --accent-text: #08101a; --focus: #8bbcff;
+  --good-bg: #153d27; --good-fg: #8be0a9; --mid-bg: #46360e; --mid-fg: #f2cf72; --bad-bg: #4a1d19; --bad-fg: #ffaba3;
+  --danger: #ff8f86; --shadow: none;
+}
+* { box-sizing: border-box; }
+body { margin: 0; font: 14px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif; background: var(--bg); color: var(--text); }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+button, select, input {
+  font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border);
+  border-radius: 8px; padding: 7px 12px;
+}
+button { cursor: pointer; }
+button:hover:not(:disabled) { background: var(--surface-2); }
+button:disabled { opacity: .55; cursor: default; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+button.primary:hover:not(:disabled) { filter: brightness(1.08); background: var(--accent); }
+button.icon { padding: 6px 9px; line-height: 1; }
+.hint { color: var(--muted); font-size: 12px; font-weight: 400; }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

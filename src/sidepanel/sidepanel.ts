@@ -1,4 +1,7 @@
 import type { PanelRequest, PanelResponse, ProgressMessage } from "../messages";
+import { DealsStore, dealsFromReport, topDeals } from "../deals/deals";
+import { createChromeSettings, sessionArea } from "../settings/chrome";
+import { applyTheme, nextTheme, themeButtonLabel } from "../theme";
 import type { AnalysisReport, ListingVerdict, ResortClimate } from "../types";
 
 const $ = <T extends HTMLElement>(id: string): T => {
@@ -41,6 +44,8 @@ async function run(type: "ANALYSE" | "RELEARN"): Promise<void> {
     if (response.kind === "report") {
       setStatus("", false);
       render(response.report);
+      await deals.record(dealsFromReport(response.report, tab.url ?? ""));
+      await renderDeals();
     } else if (response.kind === "error") {
       setStatus(response.error, true);
     }
@@ -159,3 +164,69 @@ chrome.runtime.onMessage.addListener((message: ProgressMessage | PanelRequest) =
 analyseBtn.addEventListener("click", () => void run("ANALYSE"));
 relearnBtn.addEventListener("click", () => void run("RELEARN"));
 $("open-options").addEventListener("click", () => void chrome.runtime.openOptionsPage());
+
+const { preferences } = createChromeSettings();
+const themeBtn = $<HTMLButtonElement>("theme-toggle");
+
+async function initTheme(): Promise<void> {
+  let current = (await preferences.load()).theme;
+  const paint = (): void => {
+    applyTheme(document.documentElement, current);
+    const { icon, label } = themeButtonLabel(current);
+    themeBtn.textContent = icon;
+    themeBtn.setAttribute("aria-label", label);
+    themeBtn.title = label;
+  };
+  paint();
+  themeBtn.addEventListener("click", () => {
+    current = nextTheme(current);
+    paint();
+    void preferences.load().then((p) => preferences.save({ ...p, theme: current }));
+  });
+}
+void initTheme();
+
+const deals = new DealsStore(sessionArea());
+const dealsList = $<HTMLOListElement>("deals-list");
+
+function safeHttpUrl(url: string): string | null {
+  try {
+    const u = new URL(url);
+    return u.protocol === "https:" || u.protocol === "http:" ? u.href : null;
+  } catch {
+    return null;
+  }
+}
+
+async function renderDeals(): Promise<void> {
+  const top = topDeals(await deals.all());
+  dealsList.replaceChildren();
+  if (top.length === 0) {
+    dealsList.append(el("li", "note", "Nothing yet – analyse a results page."));
+    return;
+  }
+  for (const d of top) {
+    const li = el("li");
+    const left = el("div");
+    const href = safeHttpUrl(d.pageUrl);
+    if (href) {
+      const a = el("a", undefined, d.name);
+      a.href = href;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.title = "Open the results page this was found on";
+      left.append(a);
+    } else {
+      left.append(el("strong", undefined, d.name));
+    }
+    left.append(el("div", "site", [d.location, d.dates, d.site].filter(Boolean).join(" · ")));
+    const right = el("div");
+    right.append(el("div", `badge s${bucket(d.snowScore)}`, `❄ ${d.snowScore}/10`));
+    right.append(el("div", "site", d.priceText ?? ""));
+    li.append(left, right);
+    dealsList.append(li);
+  }
+}
+
+$("clear-deals").addEventListener("click", () => void deals.clear().then(renderDeals));
+void renderDeals();

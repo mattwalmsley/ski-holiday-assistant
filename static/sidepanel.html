@@ -2,53 +2,92 @@
 <html lang="en">
 <head>
   <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>Ski Holiday Assistant</title>
+  <link rel="stylesheet" href="theme.css" />
   <style>
-    body { font: 13px/1.45 system-ui, sans-serif; margin: 0; padding: 12px; color: #1d2733; }
-    h1 { font-size: 15px; margin: 0 0 8px; }
-    .bar { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; margin-bottom: 8px; }
-    button { padding: 6px 10px; border: 1px solid #c4ccd6; background: #fff; border-radius: 6px; cursor: pointer; }
-    button.primary { background: #1a6fd6; color: #fff; border-color: #1a6fd6; }
-    button:disabled { opacity: .5; cursor: default; }
-    .status { color: #51606f; min-height: 1.4em; }
-    .status.error { color: #b3261e; }
-    .summary { background: #eef4fc; padding: 8px; border-radius: 6px; }
-    .note { color: #6b7785; font-size: 12px; margin: 4px 0; }
-    .card { border: 1px solid #dde3ea; border-radius: 8px; padding: 10px; margin: 10px 0; }
-    .card-head { display: flex; justify-content: space-between; gap: 8px; align-items: baseline; }
-    .card h3 { font-size: 14px; margin: 0; }
-    .meta { color: #51606f; margin: 2px 0 6px; }
-    .badge { font-weight: 600; padding: 2px 8px; border-radius: 10px; white-space: nowrap; }
-    .badge.shigh { background: #d8f3e0; color: #17622f; }
-    .badge.smid { background: #fff0cc; color: #7a5600; }
-    .badge.slow { background: #fbdcd8; color: #8c1d13; }
-    .conf, .value { color: #51606f; margin: 2px 0; }
-    .flags { margin: 4px 0; padding-left: 18px; color: #8c1d13; }
-    table { border-collapse: collapse; margin-top: 6px; width: 100%; }
-    th, td { border-bottom: 1px solid #e5eaf0; padding: 2px 6px; text-align: right; }
+    .app { padding: 14px; }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
+    h1 { font-size: 16px; margin: 0; letter-spacing: -.01em; }
+    h1 span { color: var(--accent); }
+    .header-actions { display: flex; gap: 6px; }
+    .controls { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; box-shadow: var(--shadow); }
+    .controls label { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; color: var(--muted); }
+    .controls select { flex: 1; max-width: 60%; }
+    .controls .primary { width: 100%; padding: 10px; }
+    .secondary { display: flex; gap: 6px; margin-top: 8px; }
+    .secondary button { flex: 1; font-size: 13px; }
+    details.diag { margin-top: 8px; }
+    details.diag summary { cursor: pointer; color: var(--muted); font-size: 12px; }
+    details.diag .secondary { margin-top: 6px; }
+    .status { color: var(--muted); min-height: 1.4em; margin: 10px 2px; }
+    .status.error { color: var(--danger); font-weight: 500; }
+    .summary { background: var(--surface-2); padding: 10px 12px; border-radius: 10px; margin: 0 0 8px; }
+    .note { color: var(--muted); font-size: 12px; margin: 4px 2px; }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin: 10px 0; box-shadow: var(--shadow); }
+    .card-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
+    .card h3 { font-size: 14px; margin: 0; line-height: 1.3; }
+    .meta { color: var(--muted); margin: 4px 0 8px; font-size: 12.5px; }
+    .badge { font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; font-size: 12.5px; }
+    .badge.shigh { background: var(--good-bg); color: var(--good-fg); }
+    .badge.smid { background: var(--mid-bg); color: var(--mid-fg); }
+    .badge.slow { background: var(--bad-bg); color: var(--bad-fg); }
+    .card p { margin: 6px 0; }
+    .conf, .value { color: var(--muted); font-size: 12.5px; }
+    .flags { margin: 6px 0; padding-left: 18px; color: var(--bad-fg); }
+    details summary { cursor: pointer; color: var(--muted); font-size: 12.5px; }
+    table { border-collapse: collapse; margin-top: 6px; width: 100%; font-size: 12.5px; }
+    th, td { border-bottom: 1px solid var(--border); padding: 3px 6px; text-align: right; }
     th:first-child, td:first-child { text-align: left; }
-    footer { color: #6b7785; font-size: 11px; margin-top: 12px; }
+    .deals { margin-top: 16px; }
+    .deals h2 { font-size: 14px; margin: 0; display: flex; justify-content: space-between; align-items: center; }
+    .deals ol { list-style: none; padding: 0; margin: 8px 0 0; }
+    .deals li { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin: 6px 0; display: flex; gap: 10px; justify-content: space-between; }
+    .deals a { color: var(--accent); text-decoration: none; font-weight: 600; }
+    .deals a:hover { text-decoration: underline; }
+    .deals .site { color: var(--muted); font-size: 12px; }
+    .deals button { font-size: 12px; padding: 3px 8px; }
+    footer { color: var(--muted); font-size: 11.5px; margin-top: 16px; }
   </style>
 </head>
 <body>
-  <h1>❄ Ski Holiday Assistant</h1>
-  <div class="bar">
-    <label>Month
-      <select id="month">
-        <option value="auto">Auto-detect</option>
-        <option value="12">Dec</option><option value="1">Jan</option><option value="2">Feb</option>
-        <option value="3">Mar</option><option value="4">Apr</option>
-      </select>
-    </label>
-    <button id="analyse" class="primary">Analyse this page</button>
-    <button id="relearn" title="Forget the learned layout for this site and ask the AI again">Re-learn site</button>
-    <button id="open-options">Settings</button>
-    <button id="download-debug" title="Save a JSON report of the last run for debugging">Debug report</button>
-    <button id="copy-debug" title="Copy the same report to the clipboard">Copy</button>
+  <div class="app">
+    <header>
+      <h1><span aria-hidden="true">❄</span> Ski Holiday Assistant</h1>
+      <div class="header-actions">
+        <button id="theme-toggle" class="icon" type="button" aria-label="Theme: system. Click to change."></button>
+        <button id="open-options" class="icon" type="button" aria-label="Settings" title="Settings">⚙</button>
+      </div>
+    </header>
+    <section class="controls" aria-label="Analyse this page">
+      <label>Travel month
+        <select id="month">
+          <option value="auto">Auto-detect</option>
+          <option value="12">December</option><option value="1">January</option><option value="2">February</option>
+          <option value="3">March</option><option value="4">April</option>
+        </select>
+      </label>
+      <button id="analyse" class="primary" type="button">Analyse this page</button>
+      <div class="secondary">
+        <button id="relearn" type="button" title="Forget the learned layout for this site and ask the AI again">Re-learn site</button>
+      </div>
+      <details class="diag">
+        <summary>Troubleshooting</summary>
+        <div class="secondary">
+          <button id="download-debug" type="button" title="Save a JSON report of the last run for debugging">Download report</button>
+          <button id="copy-debug" type="button" title="Copy the same report to the clipboard">Copy report</button>
+        </div>
+      </details>
+    </section>
+    <div id="status" class="status" role="status" aria-live="polite"></div>
+    <div id="results"></div>
+    <section class="deals" aria-labelledby="deals-title">
+      <h2 id="deals-title">Top 5 deals this session <button id="clear-deals" type="button">Clear</button></h2>
+      <p class="hint">Best snow-and-price combination among everything you've analysed since opening the browser, across sites. Kept in memory only.</p>
+      <ol id="deals-list"></ol>
+    </section>
+    <footer>Snow figures are historical reanalysis estimates, not a forecast. AI output can be wrong – check the resort's own snow reports.</footer>
   </div>
-  <div id="status" class="status"></div>
-  <div id="results"></div>
-  <footer>Snow figures are historical reanalysis estimates, not a forecast. AI output can be wrong – check the resort's own snow reports.</footer>
   <script src="sidepanel.js"></script>
 </body>
 </html>

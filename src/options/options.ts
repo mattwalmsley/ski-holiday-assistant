@@ -1,8 +1,10 @@
 import { DEFAULT_MODELS } from "../llm/factory";
-import { ChromeSettingsRepository } from "../settings/repository";
+import { createChromeSettings } from "../settings/chrome";
+import type { ThemePreference } from "../settings/preferences";
+import { applyTheme } from "../theme";
 import type { ProviderId } from "../types";
 
-const repo = new ChromeSettingsRepository();
+const { settings: repo, preferences } = createChromeSettings();
 const $ = <T extends HTMLElement>(id: string): T => document.getElementById(id) as T;
 
 const provider = $<HTMLSelectElement>("provider");
@@ -10,6 +12,8 @@ const apiKey = $<HTMLInputElement>("apiKey");
 const model = $<HTMLInputElement>("model");
 const baseUrl = $<HTMLInputElement>("baseUrl");
 const baseUrlRow = $<HTMLDivElement>("baseUrlRow");
+const theme = $<HTMLSelectElement>("theme");
+const backup = $<HTMLInputElement>("backup");
 const status = $<HTMLSpanElement>("status");
 
 function syncUi(): void {
@@ -19,6 +23,10 @@ function syncUi(): void {
 }
 
 async function init(): Promise<void> {
+  const prefs = await preferences.load();
+  theme.value = prefs.theme;
+  backup.checked = prefs.backupToAccount;
+  applyTheme(document.documentElement, prefs.theme);
   const saved = await repo.load();
   if (saved) {
     provider.value = saved.provider;
@@ -30,6 +38,7 @@ async function init(): Promise<void> {
 }
 
 provider.addEventListener("change", syncUi);
+theme.addEventListener("change", () => applyTheme(document.documentElement, theme.value as ThemePreference));
 
 $("save").addEventListener("click", () => {
   void (async () => {
@@ -44,6 +53,8 @@ $("save").addEventListener("click", () => {
         return;
       }
     }
+    // Preferences first: saving settings reads the backup opt-in.
+    await preferences.save({ theme: theme.value as ThemePreference, backupToAccount: backup.checked });
     await repo.save({
       provider: id,
       apiKey: apiKey.value.trim(),
