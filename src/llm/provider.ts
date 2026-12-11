@@ -12,9 +12,20 @@ export interface LlmProvider {
   complete(request: LlmRequest): Promise<string>;
 }
 
+/** Why a call failed, in terms the UI can explain without showing the provider's raw JSON. */
+export type LlmFailureKind = "busy" | "auth" | "network" | "other";
+
+export function kindForStatus(status: number | undefined): LlmFailureKind {
+  if (status === 429 || status === 503 || status === 529) return "busy";
+  if (status === 401 || status === 403) return "auth";
+  return "other";
+}
+
 export class LlmError extends Error {
-  constructor(message: string, readonly status?: number) {
+  readonly kind: LlmFailureKind;
+  constructor(message: string, readonly status?: number, kind?: LlmFailureKind) {
     super(message);
     this.name = "LlmError";
+    this.kind = kind ?? kindForStatus(status);
   }
 }

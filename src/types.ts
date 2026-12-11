@@ -24,6 +24,8 @@ export interface Listing {
   readonly price: number | null;
   readonly currency: string | null;
   readonly extras: Readonly<Record<string, string>>;
+  /** Absolute https URL of the listing photo shown on the page, if one was found. Never sent to the AI. */
+  readonly imageUrl?: string;
 }
 
 /** What a schema actually hit on the live page – the key evidence when learning fails. */
@@ -102,6 +104,11 @@ export interface ResortClimate {
   readonly years: readonly ClimateYear[];
   /** Set by the analyser once altitudes are resolved. */
   readonly elevation?: ElevationInfo;
+  /**
+   * How sure we are the coordinates are the real resort. "unverified" places are still pinned (marked as
+   * such) but their weather and altitude are left out, because a namesake elsewhere would mislead.
+   */
+  readonly locationConfidence?: "verified" | "likely" | "unverified";
 }
 
 export interface ListingVerdict {
@@ -115,13 +122,14 @@ export interface ListingVerdict {
   readonly convenience?: number;
   /** 1-5: how much is included (lift pass, equipment, flights, board). */
   readonly inclusions?: number;
+  /** The AI's 1-5 rating for each personal priority the user switched on. */
+  readonly interests?: Readonly<Record<string, InterestRating>>;
   /**
    * How snowScore was produced: the deterministic base score, the AI's bounded adjustment and the
    * breakdown behind it. Absent only for reports from older versions. See docs/snow-score.md.
    */
   readonly snow?: SnowAssessment;
 }
-
 
 /** One input to the deterministic snow score. Stable shape: the side panel renders it. */
 export interface SnowScoreComponent {
@@ -173,11 +181,30 @@ export interface SnowAssessment {
   readonly breakdown: SnowScoreBreakdown | null;
 }
 
+/** `guess` = little evidence either in the listing or in what the AI knows of the resort. */
+export interface InterestRating {
+  readonly stars: number;
+  readonly evidence: "listing" | "knowledge" | "guess";
+}
+
 export interface AnalysisReport {
   readonly summary: string;
   readonly verdicts: readonly ListingVerdict[];
   readonly climate: readonly ResortClimate[];
   readonly listings: readonly Listing[];
   readonly month: number | null;
+  /** The notices' text only (kept for simple consumers); `notices` has the structure. */
   readonly notes: readonly string[];
+  /** Things worth telling the user that did not stop the analysis: missing weather, a failed batch, and so on. */
+  readonly notices?: readonly ReportNotice[];
+}
+
+export interface ReportNotice {
+  /** Stable within a report, e.g. "no-weather:Auris en Oisans, France"; used to dismiss one. */
+  readonly id: string;
+  readonly severity: "warning" | "info";
+  /** Already in the user's language. */
+  readonly text: string;
+  /** Page indexes that have no rating because of this problem; a retry can rate just these. */
+  readonly retryIndexes?: readonly number[];
 }

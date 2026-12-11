@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { dealsFromReport } from "../src/deals/deals";
-import { OSM_TILES, resolveTileUrl } from "../src/map/mapView";
+import { resolveTileUrl } from "../src/map/mapView";
+import { ExtensionOutlines } from "../src/map/outlines";
 import { cardId, dealId, dealKey, pinsFromDeals, pinsFromReport } from "../src/map/pins";
 import type { AnalysisReport, Listing } from "../src/types";
 
@@ -38,10 +39,25 @@ describe("map pins", () => {
 });
 
 describe("tile URL", () => {
-  it("accepts only https templates with {z}/{x}/{y}, otherwise uses OpenStreetMap", () => {
-    expect(resolveTileUrl("")).toBe(OSM_TILES);
-    expect(resolveTileUrl("http://t.test/{z}/{x}/{y}.png")).toBe(OSM_TILES);
-    expect(resolveTileUrl("javascript:alert(1)//{z}/{x}/{y}")).toBe(OSM_TILES);
+  it("is opt-in: only https templates with {z}/{x}/{y}; blank means offline outlines", () => {
+    expect(resolveTileUrl("")).toBeNull();
+    expect(resolveTileUrl("http://t.test/{z}/{x}/{y}.png")).toBeNull();
+    expect(resolveTileUrl("javascript:alert(1)//{z}/{x}/{y}")).toBeNull();
+    expect(resolveTileUrl("https://t.test/{z}/{x}")).toBeNull();
     expect(resolveTileUrl("https://t.test/{z}/{x}/{y}.png?key=1")).toBe("https://t.test/{z}/{x}/{y}.png?key=1");
+  });
+});
+
+describe("ExtensionOutlines", () => {
+  it("converts bundled TopoJSON countries into GeoJSON features", async () => {
+    const topology = {
+      type: "Topology", arcs: [[[0, 0], [10, 0], [0, 10], [-10, 0], [0, -10]]], transform: { scale: [1, 1], translate: [5, 45] },
+      objects: { countries: { type: "GeometryCollection", geometries: [{ type: "Polygon", arcs: [[0]], properties: { name: "Testland" } }] } },
+    };
+    const outlines = new ExtensionOutlines("x://countries", async () => new Response(JSON.stringify(topology)));
+    const data = await outlines.load();
+    expect(data.features).toHaveLength(1);
+    expect(data.features[0]?.properties?.["name"]).toBe("Testland");
+    await expect(new ExtensionOutlines("x://c", async () => new Response("", { status: 404 })).load()).rejects.toThrow(/unavailable/);
   });
 });

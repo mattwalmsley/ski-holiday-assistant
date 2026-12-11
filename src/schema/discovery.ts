@@ -92,6 +92,8 @@ export class SchemaDiscovery {
       "- Field selectors are relative to the card. Use an empty string to mean the card itself.",
       "- A field may be a selector string or {selector, attribute?, pattern?}. Omit fields that do not exist.",
       '- "name" and "price" are required. "price" must be the CURRENT per-person price, not a struck-through old price.',
+      "- The price selector may point at just the number; the currency symbol is read from the surrounding element, so prefer the element holding the per-person amount.",
+      "- The HTML sample may be shortened; a part after a <!-- price areas --> comment is where the price was found.",
       "- You may add up to 5 extra fields with lowercase_snake_case keys (e.g. rating, included, distance_to_lift).",
       "- The card selector must be generic: no :nth-child, no ids that belong to a single card.",
       "- Prefer stable class names; avoid long auto-generated hashes where an alternative exists.",

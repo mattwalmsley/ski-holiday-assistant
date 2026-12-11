@@ -1,11 +1,28 @@
+import { AutoAnalyseController, type AutoOutcome, type AutoStatus } from "../auto/autoAnalyser";
+import { RunTracker } from "../auto/runTracker";
+import { SessionBudget } from "../auto/sessionBudget";
+import { hydrateIcons, iconSvg } from "../ui/icons";
+import { MountainRating } from "../ui/mountainRating";
+import { englishTranslator } from "../i18n/english";
+import { translatorFromPreferences } from "../i18n/chromeLoader";
+import { LocaleFormat } from "../i18n/format";
+import { localizeDocument } from "../i18n/localize";
+import type { Translator } from "../i18n/translator";
 import type { PanelRequest, PanelResponse, ProgressMessage } from "../messages";
-import { CATEGORIES, DEFAULT_WEIGHTS, overallRating, ratingsFor, type Weights } from "../compare/ratings";
+import { enabledInterests, INTEREST_CATEGORIES } from "../compare/interests";
+import { ALL_CATEGORIES, DEFAULT_WEIGHTS, guessedCategories, overallRating, ratingsFor, type Weights } from "../compare/ratings";
+import { PrioritiesEditor } from "../ui/priorities";
+import { NoticeBoard, NoticesView } from "../ui/notices";
+import { mergeRetry } from "../analysis/retry";
 import { LeafletMapView, type MapView } from "../map/mapView";
-import { cardId, dealId, dealKey, pinsFromDeals, pinsFromReport, type MapPin } from "../map/pins";
+import { ExtensionOutlines } from "../map/outlines";
+import { ExtensionPlaces } from "../map/places";
+import { cardId, dealId, dealKey, pinnedElementId, pinsFromDeals, pinsFromPinned, pinsFromReport, type MapPin } from "../map/pins";
 import { DealsStore, dealsFromReport, topDeals } from "../deals/deals";
-import { createChromeSettings, sessionArea } from "../settings/chrome";
+import { createChromeSettings, localArea, sessionArea } from "../settings/chrome";
+import { MAX_PINNED, PinnedStore, pinFromDeal, pinFromListing, type PinnedDeal } from "../pinned/pinned";
 import { applyTheme, nextTheme, themeButtonLabel } from "../theme";
-import type { AnalysisReport, ListingVerdict, ResortClimate } from "../types";
+import type { AnalysisReport, ListingVerdict, ReportNotice, ResortClimate } from "../types";
 
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
@@ -27,35 +44,98 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, t
   return node;
 }
 
-async function run(type: "ANALYSE" | "RELEARN"): Promise<void> {
-  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
-  if (tab?.id === undefined) {
-    setStatus("No active tab.", true);
-    return;
+// Strings come from the translator; the HTML ships English inline until `initLanguage` swaps them.
+let tr: Translator = englishTranslator();
+let format = new LocaleFormat(tr);
+let mountains = new MountainRating(document, tr);
+const t = (key: string, ...subs: ReadonlyArray<string | number>): string => tr.t(key, ...subs);
+
+const board = new NoticeBoard();
+const noticesView = new NoticesView(document, () => tr, board, {
+  box: $<HTMLDetailsElement>("notices"),
+  count: $("notices-count"),
+  list: $("notices-list"),
+  clearButton: $<HTMLButtonElement>("notices-clear"),
+  retryButton: $<HTMLButtonElement>("notices-retry"),
+  live: $("notices-live"),
+});
+
+const tracker = new RunTracker();
+const sourceEl = $<HTMLParagraphElement>("source");
+const AUTO_LIMIT = 10;
+
+/** One analysis of one tab. Results are shown only if this is still the latest run and the tab is still on the same page. */
+async function execute(tabId: number, url: string, type: "ANALYSE" | "RELEARN", mode: "manual" | "auto"): Promise<AutoOutcome> {
+  if (mode === "manual" ? !(await ensureSiteAccess(url)) : !(await hasSiteAccess(url))) {
+    setStatus(t("statusNoAccess"), true);
+    return "no-access";
   }
-  if (!(await ensureSiteAccess(tab.url))) {
-    setStatus("Access to this site was not granted, so I can't read the listings.", true);
-    return;
-  }
+  const token = tracker.begin(tabId, url);
+  lastRun = { tabId, url, type };
+  board.clear(); // notices belong to one analysis
   const month = monthSelect.value === "auto" ? null : Number.parseInt(monthSelect.value, 10);
-  const request: PanelRequest = type === "ANALYSE" ? { type, tabId: tab.id, month } : { type, tabId: tab.id };
-  analyseBtn.disabled = relearnBtn.disabled = true;
-  resultsEl.replaceChildren();
-  setStatus("Starting…", false);
+  const request: PanelRequest = type === "ANALYSE" ? { type, tabId, month } : { type, tabId };
+  setBusy(true, type === "RELEARN" ? relearnBtn : analyseBtn);
+  if (mode === "manual") resultsEl.replaceChildren();
+  resultsEl.setAttribute("aria-busy", "true");
+  setStatus(mode === "auto" ? t("statusAnalysingAuto") : type === "RELEARN" ? t("statusRelearning") : t("statusAnalysing"), false);
   try {
     const response = (await chrome.runtime.sendMessage(request)) as PanelResponse;
+    const current = await chrome.tabs.get(tabId).catch(() => null);
+    if (!tracker.accepts(token, current?.url ?? null)) {
+      // A newer run replaced this one, or the tab moved on: these results belong to another page.
+      if (mode === "manual") setStatus(t("statusStale"), true);
+      return "stale";
+    }
     if (response.kind === "report") {
       setStatus("", false);
+      resultsEl.replaceChildren();
+      board.set(noticesOf(response.report));
       render(response.report);
-      await deals.record(dealsFromReport(response.report, tab.url ?? ""));
+      sourceEl.textContent = t("resultsFor", displayUrl(token.url));
+      sourceEl.hidden = false;
+      await deals.record(dealsFromReport(response.report, token.url));
       await renderDeals();
-    } else if (response.kind === "error") {
-      setStatus(response.error, true);
+      if (mode === "manual") await auto.anchorTo(tabId, token.url); // auto runs are re-anchored by the controller itself
+      return "done";
     }
+    if (response.kind === "error") {
+      setStatus(response.error, true);
+      return response.code === "no-listings" ? "no-listings" : "error";
+    }
+    return "error";
   } catch (err) {
     setStatus(err instanceof Error ? err.message : String(err), true);
+    return "error";
   } finally {
-    analyseBtn.disabled = relearnBtn.disabled = false;
+    resultsEl.removeAttribute("aria-busy");
+    setBusy(false);
+  }
+}
+
+function displayUrl(url: string): string {
+  try {
+    const u = new URL(url);
+    return `${u.host}${u.pathname}`;
+  } catch {
+    return url;
+  }
+}
+
+async function run(type: "ANALYSE" | "RELEARN"): Promise<void> {
+  const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
+  if (tab?.id === undefined || !tab.url) {
+    setStatus(t("statusNoTab"), true);
+    return;
+  }
+  await execute(tab.id, tab.url, type, "manual");
+}
+
+async function hasSiteAccess(url: string): Promise<boolean> {
+  try {
+    return await chrome.permissions.contains({ origins: [`${new URL(url).origin}/*`] });
+  } catch {
+    return false;
   }
 }
 
@@ -74,29 +154,61 @@ async function ensureSiteAccess(url: string | undefined): Promise<boolean> {
   return chrome.permissions.request({ origins: [origin] });
 }
 
+let busy = false;
+
+/** Disables both buttons and shows a spinner on the one that was pressed (and beside the status text). */
+function setBusy(on: boolean, pressed?: HTMLButtonElement): void {
+  busy = on;
+  analyseBtn.disabled = relearnBtn.disabled = on;
+  for (const b of [analyseBtn, relearnBtn]) {
+    b.classList.toggle("busy", on && b === pressed);
+    b.querySelector(".spinner")?.remove();
+    if (on && b === pressed) b.prepend(spinner());
+    if (b === analyseBtn || b === relearnBtn) b.setAttribute("aria-busy", on && b === pressed ? "true" : "false");
+  }
+}
+
+function spinner(): HTMLElement {
+  const s = el("span", "spinner");
+  s.setAttribute("aria-hidden", "true");
+  return s;
+}
+
+/** Where "Try again" on an error banner goes; set by each manual or automatic run. */
+let lastRun: { tabId: number; url: string; type: "ANALYSE" | "RELEARN" } | null = null;
+
 function setStatus(text: string, isError: boolean): void {
-  statusEl.textContent = text;
   statusEl.className = isError ? "status error" : "status";
+  statusEl.setAttribute("role", isError ? "alert" : "status"); // errors are announced at once
+  statusEl.replaceChildren(...(busy && !isError && text !== "" ? [spinner()] : []), document.createTextNode(text));
+  if (isError && text !== "") {
+    const actions = el("span", "status-actions");
+    const run = lastRun;
+    if (run) {
+      const again = el("button", undefined, t("errorRetry"));
+      again.type = "button";
+      again.addEventListener("click", () => void execute(run.tabId, run.url, run.type, "manual"));
+      actions.append(again);
+    }
+    const dismiss = el("button", undefined, t("noticeDismiss"));
+    dismiss.type = "button";
+    dismiss.addEventListener("click", () => setStatus("", false));
+    actions.append(dismiss);
+    statusEl.append(actions);
+  }
 }
 
 let weights: Weights = DEFAULT_WEIGHTS;
 
-/** Five snowflakes, `stars` of them filled. Screen readers get the number instead of the glyphs. */
-function flakes(stars: number, label: string): HTMLElement {
-  const wrap = el("span", "flakes");
-  wrap.setAttribute("role", "img");
-  wrap.setAttribute("aria-label", `${label}: ${stars} out of 5`);
-  for (let i = 1; i <= 5; i++) {
-    const flake = el("span", i <= Math.round(stars) ? "flake on" : "flake", "❄");
-    flake.setAttribute("aria-hidden", "true");
-    wrap.append(flake);
-  }
-  return wrap;
-}
+let lastReport: AnalysisReport | null = null;
+
+/** The report's notices; older reports only had plain-text notes. */
+const noticesOf = (report: AnalysisReport): readonly ReportNotice[] =>
+  report.notices ?? report.notes.map((text, i) => ({ id: `note:${i}`, severity: "warning" as const, text }));
 
 function render(report: AnalysisReport): void {
+  lastReport = report;
   if (report.summary) resultsEl.append(el("p", "summary", report.summary));
-  for (const note of report.notes) resultsEl.append(el("p", "note", note));
 
   const rows = report.listings.map((listing, index) => {
     const ratings = ratingsFor(report, index);
@@ -109,29 +221,44 @@ function render(report: AnalysisReport): void {
     const verdict = report.verdicts.find((v) => v.index === index);
     const card = el("section", "card");
     card.id = cardId(index);
+    const main = el("div", "card-main");
+    const photo = thumb(listing.imageUrl);
+    if (photo) main.append(photo);
+    const text = el("div", "card-text");
     const head = el("div", "card-head");
     head.append(el("h3", undefined, listing.name));
+    const cardPin = lastRun ? pinFromListing(report, index, lastRun.url, weights) : null;
+    if (cardPin) head.append(pinButton(cardPin));
     if (overall !== null) {
       const score = el("div", "overall");
-      score.append(flakes(overall, "Overall"), el("span", "overall-num", overall.toFixed(1)));
+      score.append(mountains.render(overall, t("overall")), el("span", "overall-num", format.rating(overall)));
       head.append(score);
     }
-    card.append(head);
-    card.append(el("p", "meta", [listing.location, listing.dates, listing.priceText].filter(Boolean).join(" · ")));
+    text.append(head);
+    text.append(el("p", "meta", [listing.location, listing.dates, listing.priceText].filter(Boolean).join(" · ")));
+    main.append(text);
+    card.append(main);
 
+    const guesses = guessedCategories(report, index);
     const grid = el("dl", "ratings");
-    for (const category of CATEGORIES) {
+    for (const category of ALL_CATEGORIES) {
       const stars = ratings[category.id];
       if (stars === undefined || weights[category.id] <= 0) continue;
       const value = el("dd");
-      value.append(flakes(stars, category.label));
-      grid.append(el("dt", undefined, category.label), value);
+      const guessed = guesses.has(category.id);
+      value.append(mountains.render(stars, t(category.labelKey), guessed), el("span", "stars-num", `${format.number(stars)}/5`));
+      if (guessed) {
+        const marker = el("span", "guess", t("guessMarker"));
+        marker.title = t("guessTitle");
+        value.append(marker);
+      }
+      grid.append(el("dt", undefined, t(category.labelKey)), value);
     }
     card.append(grid);
 
     if (verdict) {
       const more = el("details", "more");
-      more.append(el("summary", undefined, "Why these ratings"), ...verdictBlocks(verdict));
+      more.append(el("summary", undefined, t("whyRatings")), ...verdictBlocks(verdict));
       const climate = report.climate.find((c) => c.resort === listing.location);
       if (climate) more.append(climateTable(climate));
       card.append(more);
@@ -142,15 +269,27 @@ function render(report: AnalysisReport): void {
   updateMap();
 }
 
-function bucket(score: number): "low" | "mid" | "high" {
-  return score >= 7 ? "high" : score >= 4 ? "mid" : "low";
+/** Listing photo straight from the site's CDN: lazy, no Referer sent, and removed if it fails to load. */
+function thumb(url: string | undefined): HTMLImageElement | null {
+  if (!url?.startsWith("https://")) return null;
+  const img = el("img", "thumb");
+  img.alt = "";
+  img.loading = "lazy";
+  img.decoding = "async";
+  img.referrerPolicy = "no-referrer";
+  img.width = img.height = 80;
+  img.addEventListener("error", () => img.remove());
+  img.src = url;
+  return img;
 }
+
+const CONFIDENCE_KEY: Readonly<Record<ListingVerdict["confidence"], string>> = { low: "confLow", medium: "confMedium", high: "confHigh" };
 
 function verdictBlocks(v: ListingVerdict): HTMLElement[] {
   const blocks: HTMLElement[] = [
     el("p", undefined, v.reasoning),
-    el("p", "value", `Value: ${v.valueNotes}`),
-    el("p", "conf", `AI confidence: ${v.confidence}`),
+    el("p", "value", t("valueLine", v.valueNotes)),
+    el("p", "conf", t("confidenceLine", t(CONFIDENCE_KEY[v.confidence]))),
   ];
   if (v.redFlags.length > 0) {
     const ul = el("ul", "flags");
@@ -162,15 +301,15 @@ function verdictBlocks(v: ListingVerdict): HTMLElement[] {
 
 function climateTable(c: ResortClimate): HTMLElement {
   const details = el("details");
-  const alt = c.elevationM !== null ? ` · village ~${Math.round(c.elevationM)}m` : "";
-  details.append(el("summary", undefined, `Snow history (month ${c.month}${alt})`));
+  const alt = c.elevationM !== null ? t("villageAltitude", format.height(c.elevationM)) : "";
+  details.append(el("summary", undefined, t("snowHistory", format.month(c.month), alt)));
   const table = el("table");
   const header = el("tr");
-  for (const h of ["Year", "Snowfall cm", "Mean °C", "Days <0°C"]) header.append(el("th", undefined, h));
+  for (const h of [t("thYear"), t("thSnowfall"), t("thMeanTemp"), t("thFreezingDays")]) header.append(el("th", undefined, h));
   table.append(header);
   for (const y of c.years) {
     const row = el("tr");
-    for (const cell of [y.year, y.snowfallCm, y.meanTempC, y.daysBelowFreezing]) row.append(el("td", undefined, String(cell)));
+    for (const cell of [String(y.year), format.snowfall(y.snowfallCm), format.temperature(y.meanTempC), format.number(y.daysBelowFreezing, 0)]) row.append(el("td", undefined, cell));
     table.append(row);
   }
   details.append(table);
@@ -187,7 +326,7 @@ $("copy-debug").addEventListener("click", () => {
   void (async () => {
     const text = await fetchDebugReport();
     await navigator.clipboard.writeText(text);
-    setStatus(`Debug report copied (${Math.round(text.length / 1024)} KB).`, false);
+    setStatus(t("debugCopied", Math.round(text.length / 1024)), false);
   })().catch((err: unknown) => setStatus(err instanceof Error ? err.message : String(err), true));
 });
 
@@ -200,7 +339,7 @@ $("download-debug").addEventListener("click", () => {
     link.download = "ski-assistant-debug.json";
     link.click();
     URL.revokeObjectURL(url);
-    setStatus("Debug report downloaded (check your Downloads folder).", false);
+    setStatus(t("debugDownloaded"), false);
   })().catch((err: unknown) => setStatus(err instanceof Error ? err.message : String(err), true));
 });
 
@@ -215,13 +354,85 @@ $("open-options").addEventListener("click", () => void chrome.runtime.openOption
 const { preferences } = createChromeSettings();
 const themeBtn = $<HTMLButtonElement>("theme-toggle");
 
+/** Loads the chosen language, then fills the static page, the month list and every later string. */
+async function initLanguage(): Promise<void> {
+  tr = await translatorFromPreferences(preferences);
+  format = new LocaleFormat(tr);
+  mountains = new MountainRating(document, tr);
+  localizeDocument(document, tr);
+  noticesView.render();
+  const autoOption = monthSelect.options[0];
+  monthSelect.replaceChildren(...(autoOption ? [autoOption] : []));
+  for (const m of [12, 1, 2, 3, 4]) monthSelect.add(new Option(format.month(m), String(m)));
+}
+
+/** Rates only the listings that failed before, and merges them into the report on screen. */
+$("notices-retry").addEventListener("click", () => {
+  const report = lastReport;
+  const indexes = board.retryIndexes;
+  if (!report || indexes.length === 0 || busy) return;
+  const button = $<HTMLButtonElement>("notices-retry");
+  button.disabled = true;
+  setStatus(t("statusRetrying"), false);
+  void (async () => {
+    try {
+      const response = (await chrome.runtime.sendMessage({ type: "RETRY", report, indexes } satisfies PanelRequest)) as PanelResponse;
+      if (response.kind === "retry" && lastReport === report) {
+        const merged = mergeRetry(report, response.result);
+        setStatus("", false);
+        resultsEl.replaceChildren();
+        board.set(noticesOf(merged));
+        render(merged);
+        const current = lastRun?.url;
+        if (current) {
+          await deals.record(dealsFromReport(merged, current));
+          await renderDeals();
+        }
+      } else if (response.kind === "error") {
+        setStatus(response.error, true);
+      }
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : String(err), true);
+    } finally {
+      button.disabled = false;
+    }
+  })();
+});
+
+const prioritiesEditor = (): PrioritiesEditor => new PrioritiesEditor(document, tr, ALL_CATEGORIES.filter((c) => INTEREST_CATEGORIES.some((i) => i.id === c.id)), { showSource: false, withNote: true });
+let editor: PrioritiesEditor | null = null;
+
+/** Quick access to the personal priorities without opening Settings; saved as soon as something changes. */
+async function mountPriorities(current: Weights, note: string): Promise<void> {
+  editor = prioritiesEditor();
+  editor.mount($("priorities-body"), current, note);
+  editor.onChange(() => {
+    void (async () => {
+      const prefs = await preferences.load();
+      weights = { ...prefs.weights, ...editor?.readWeights() };
+      await preferences.save({ ...prefs, weights, note: editor?.readNote() ?? "" });
+      if (lastReport) {
+        resultsEl.replaceChildren();
+        render(lastReport);
+        // Priorities switched on after the analysis have no ratings yet.
+        const rated = new Set(lastReport.verdicts.flatMap((v) => Object.keys(v.interests ?? {})));
+        if (enabledInterests(weights).some((c) => !rated.has(c.id))) setStatus(t("rerunHint"), false);
+      }
+    })();
+  });
+}
+
 async function initTheme(): Promise<void> {
+  await initLanguage();
+  void renderDeals(); // the first render ran before the language was loaded
+  void renderPinned();
   const loaded = await preferences.load();
   weights = loaded.weights;
+  await mountPriorities(loaded.weights, loaded.note);
   let current = loaded.theme;
   const paint = (): void => {
     applyTheme(document.documentElement, current);
-    const { icon, label } = themeButtonLabel(current);
+    const { icon, label } = themeButtonLabel(current, tr);
     themeBtn.textContent = icon;
     themeBtn.setAttribute("aria-label", label);
     themeBtn.title = label;
@@ -236,6 +447,8 @@ async function initTheme(): Promise<void> {
 void initTheme();
 
 const deals = new DealsStore(sessionArea());
+const pinnedStore = new PinnedStore(localArea());
+let pinnedDeals: PinnedDeal[] = [];
 const dealsList = $<HTMLOListElement>("deals-list");
 
 function safeHttpUrl(url: string): string | null {
@@ -253,32 +466,125 @@ async function renderDeals(): Promise<void> {
   updateMap();
   dealsList.replaceChildren();
   if (top.length === 0) {
-    dealsList.append(el("li", "note", "Nothing yet – analyse a results page."));
+    dealsList.append(el("li", "note", t("dealsEmpty")));
     return;
   }
   for (const d of top) {
     const li = el("li");
     li.id = dealId(dealKey(d));
-    const left = el("div");
+    const left = el("div", "deal-main");
+    const dealPhoto = thumb(d.imageUrl);
+    if (dealPhoto) left.append(dealPhoto);
+    const info = el("div");
     const href = safeHttpUrl(d.pageUrl);
     if (href) {
       const a = el("a", undefined, d.name);
       a.href = href;
       a.target = "_blank";
       a.rel = "noopener noreferrer";
-      a.title = "Open the results page this was found on";
-      left.append(a);
+      a.title = t("dealOpenTitle");
+      info.append(a);
     } else {
-      left.append(el("strong", undefined, d.name));
+      info.append(el("strong", undefined, d.name));
     }
-    left.append(el("div", "site", [d.location, d.dates, d.site].filter(Boolean).join(" · ")));
+    info.append(el("div", "site", [d.location, d.dates, d.site].filter(Boolean).join(" · ")));
+    left.append(info);
     const right = el("div");
-    right.append(el("div", `badge s${bucket(d.snowScore)}`, `❄ ${d.snowScore}/10`));
-    right.append(el("div", "site", d.priceText ?? ""));
+    const top = el("div", "deal-top");
+    top.append(mountains.scoreBadge(d.snowScore, t("catSnow")), pinButton(pinFromDeal(d)));
+    right.className = "deal-side";
+    right.append(top, el("div", "price", d.priceText ?? ""));
     li.append(left, right);
     dealsList.append(li);
   }
 }
+
+/** A Pin/Unpin toggle for one deal; every such button is kept in step by `syncPinButtons`. */
+function pinButton(deal: PinnedDeal): HTMLButtonElement {
+  const button = el("button", "icon pin-btn");
+  button.type = "button";
+  button.dataset["pinId"] = deal.id;
+  button.dataset["pinName"] = deal.name;
+  paintPin(button, pinnedDeals.some((p) => p.id === deal.id));
+  button.addEventListener("click", () => void togglePin(deal));
+  return button;
+}
+
+/** Filled pin when pinned, outline when not; the tooltip and label say what a click will do. */
+function paintPin(button: HTMLButtonElement, pinned: boolean): void {
+  const label = pinned ? t("unpinButton") : t("pinButton");
+  button.replaceChildren(iconSvg(pinned ? "pinFilled" : "pin", 18));
+  button.title = label;
+  button.setAttribute("aria-pressed", String(pinned));
+  button.setAttribute("aria-label", `${label}: ${button.dataset["pinName"] ?? ""}`);
+}
+
+function syncPinButtons(): void {
+  for (const button of document.querySelectorAll<HTMLButtonElement>("button[data-pin-id]")) {
+    paintPin(button, pinnedDeals.some((p) => p.id === button.dataset["pinId"]));
+  }
+}
+
+async function togglePin(deal: PinnedDeal): Promise<void> {
+  if (pinnedDeals.some((p) => p.id === deal.id)) {
+    await pinnedStore.remove(deal.id);
+  } else if ((await pinnedStore.add(deal)) === "full") {
+    $<HTMLDetailsElement>("pinned-box").open = true;
+    setStatus(t("pinnedFull", MAX_PINNED), false);
+  }
+  await renderPinned();
+}
+
+async function renderPinned(): Promise<void> {
+  pinnedDeals = await pinnedStore.all();
+  const box = $<HTMLDetailsElement>("pinned-box");
+  const list = $("pinned-list");
+  $("pinned-count").textContent = `${pinnedDeals.length}/${MAX_PINNED}`;
+  const full = $("pinned-full");
+  full.hidden = pinnedDeals.length < MAX_PINNED;
+  full.textContent = t("pinnedFull", MAX_PINNED);
+  $("pinned-clear").hidden = pinnedDeals.length === 0;
+  list.replaceChildren();
+  if (pinnedDeals.length === 0) list.append(el("li", "note", t("pinnedEmpty")));
+  for (const p of pinnedDeals) {
+    const li = el("li");
+    li.id = pinnedElementId(p.id);
+    const main = el("div", "pin-main");
+    const photo = thumb(p.imageUrl);
+    if (photo) main.append(photo);
+    const info = el("div");
+    const href = safeHttpUrl(p.pageUrl);
+    if (href) {
+      const a = el("a", undefined, p.name);
+      a.href = href;
+      a.target = "_blank";
+      a.rel = "noopener noreferrer";
+      a.title = t("dealOpenTitle");
+      info.append(a);
+    } else {
+      info.append(el("strong", undefined, p.name));
+    }
+    info.append(el("div", "site", [p.location, p.dates, p.priceText, p.site].filter(Boolean).join(" · ")));
+    if (p.overall !== null) {
+      const score = el("div", "overall");
+      score.append(mountains.render(p.overall, t("overall")), el("span", "overall-num", format.rating(p.overall)));
+      info.append(score);
+    } else if (p.snowScore !== null) {
+      info.append(mountains.scoreBadge(p.snowScore, t("catSnow")));
+    }
+    info.append(el("div", "saved", t("pinnedSaved", format.date(p.pinnedAt))));
+    main.append(info);
+    const unpin = pinButton(p);
+    li.append(main, unpin);
+    list.append(li);
+  }
+  pinnedPins = pinsFromPinned(pinnedDeals);
+  updateMap();
+  syncPinButtons();
+}
+
+$("pinned-clear").addEventListener("click", () => void pinnedStore.clear().then(renderPinned));
+void renderPinned();
 
 $("clear-deals").addEventListener("click", () => void deals.clear().then(renderDeals));
 void renderDeals();
@@ -286,8 +592,15 @@ void renderDeals();
 // Pick up weight/theme changes made on the settings page without reopening the panel.
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "sync" && changes["preferences"]) {
+    const before = (changes["preferences"].oldValue as { language?: string } | undefined)?.language ?? "auto";
+    const after = (changes["preferences"].newValue as { language?: string } | undefined)?.language ?? "auto";
+    if (before !== after) {
+      location.reload(); // simplest way to re-render every string in the new language
+      return;
+    }
     void preferences.load().then((p) => {
       weights = p.weights;
+      if (lastReport) { resultsEl.replaceChildren(); render(lastReport); }
       applyTheme(document.documentElement, p.theme);
     });
   }
@@ -295,11 +608,12 @@ chrome.storage.onChanged.addListener((changes, area) => {
 
 // --- Map: pins for this page's resorts and the session's top deals; clicking a pin focuses its card.
 let pagePins: MapPin[] = [];
+let pinnedPins: MapPin[] = [];
 let dealPins: MapPin[] = [];
 let mapView: MapView | null = null;
 const mapSection = $<HTMLDetailsElement>("map-section");
 const mapEl = $<HTMLDivElement>("map");
-const mapHint = $<HTMLParagraphElement>("map-hint");
+const mapNote = $<HTMLParagraphElement>("map-note");
 
 function focusTarget(pin: MapPin): void {
   const target = document.getElementById(pin.targetId);
@@ -311,15 +625,22 @@ function focusTarget(pin: MapPin): void {
 }
 
 function updateMap(): void {
-  const pins = [...pagePins, ...dealPins];
-  mapHint.hidden = pins.length > 0;
-  if (pins.length === 0 && mapView === null) return;
+  const pins = [...pagePins, ...dealPins, ...pinnedPins];
+  const first = mapSection.hidden && pins.length > 0;
+  mapSection.hidden = pins.length === 0;
+  if (first) mapSection.open = true;
+  if (pins.length === 0) return;
   if (mapView === null) {
     void preferences.load().then((p) => {
       if (mapView !== null) return;
-      mapView = new LeafletMapView(mapEl, p.tileUrl);
+      mapView = new LeafletMapView(mapEl, {
+        tileUrl: p.tileUrl,
+        outlines: new ExtensionOutlines(chrome.runtime.getURL("countries-50m.json"), (url) => fetch(url)),
+        places: new ExtensionPlaces(chrome.runtime.getURL("places.json"), (url) => fetch(url)),
+        onTileProblem: () => { mapNote.textContent = t("mapTileProblem"); mapNote.hidden = false; },
+      });
       mapView.onSelect(focusTarget);
-      mapView.setPins([...pagePins, ...dealPins]);
+      mapView.setPins([...pagePins, ...dealPins, ...pinnedPins]);
     });
     return;
   }
@@ -327,3 +648,59 @@ function updateMap(): void {
 }
 
 mapSection.addEventListener("toggle", () => mapView?.refresh());
+
+// --- Auto-analyse: see src/auto/autoAnalyser.ts for the safety rules.
+const session = sessionArea();
+const autoBox = $<HTMLInputElement>("auto");
+const autoStatusEl = $<HTMLParagraphElement>("auto-status");
+const AUTO_KEY = "autoEnabled";
+
+const PAUSE_KEY: Readonly<Record<string, string>> = {
+  "left-site": "autoLeftSite",
+  "left-results": "autoLeftResults",
+  "no-listings": "autoNoListings",
+  "no-access": "autoNoAccess",
+  limit: "autoLimit",
+  error: "autoError",
+};
+
+function showAutoStatus(status: AutoStatus): void {
+  autoStatusEl.className = status.mode === "paused" ? "auto-status paused" : "auto-status";
+  autoStatusEl.hidden = !status.enabled;
+  if (!status.enabled) return;
+  const host = status.host ?? t("hostFallback");
+  const text =
+    status.mode === "paused" ? t(PAUSE_KEY[status.reason ?? "error"] ?? "autoError", status.reason === "limit" ? AUTO_LIMIT : host)
+    : status.mode === "waiting" ? t("autoWaiting")
+    : status.mode === "running" ? t("autoRunning")
+    : status.mode === "watching" ? t("autoWatching", host, status.used, status.limit)
+    : t("autoOn");
+  autoStatusEl.replaceChildren(iconSvg(status.mode === "paused" ? "pause" : "sync"), document.createTextNode(` ${text}`));
+}
+
+const auto = new AutoAnalyseController({
+  run: async (tabId, url) => execute(tabId, url, "ANALYSE", "auto"),
+  scheduler: { set: (fn, ms) => window.setTimeout(fn, ms), clear: (h) => window.clearTimeout(h as number) },
+  budget: new SessionBudget(session),
+  onStatus: showAutoStatus,
+  now: () => Date.now(),
+  limit: AUTO_LIMIT,
+  debounceMs: 2000,
+  minGapMs: 5000,
+});
+
+autoBox.addEventListener("change", () => {
+  void session.set({ [AUTO_KEY]: autoBox.checked });
+  void auto.setEnabled(autoBox.checked);
+});
+void session.get(AUTO_KEY).then((v) => {
+  autoBox.checked = v[AUTO_KEY] === true;
+  void auto.setEnabled(autoBox.checked, false); // reopening the panel must not refill the budget
+});
+
+chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
+  if (changeInfo.url !== undefined || changeInfo.status === "complete") auto.onNavigated(tabId, tab.url, tab.active);
+});
+chrome.tabs.onRemoved.addListener((tabId) => auto.tabClosed(tabId));
+
+hydrateIcons(document);

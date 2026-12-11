@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { CardFinder } from "../src/dom/cardFinder";
 import { PageSampler } from "../src/dom/pageSampler";
 import { DomReducer } from "../src/dom/reducer";
+import { SchemaExtractor, findImageUrl } from "../src/schema/extractor";
+import { SchemaValidator } from "../src/schema/validator";
 import { loadFixture } from "./helpers";
 
 describe("CardFinder", () => {
@@ -101,5 +103,55 @@ describe("regressions: long class lists and modifier classes (Sunweb-style marku
     expect(sample?.cardCount).toBe(3);
     expect(sample?.cardHint).toBe('[data-qa="product-card"]');
     expect(parse(html).querySelectorAll(sample?.cardHint ?? "").length).toBe(3);
+  });
+});
+
+describe("listing photos", () => {
+  const card = (html: string): Element => parse(`<article>${html}</article>`).body.firstElementChild as Element;
+
+  it("finds lazy-loaded, srcset and relative images, skipping data URIs and non-https", () => {
+    expect(findImageUrl(card('<img src="data:image/gif;base64,AAAA" data-src="https://cdn.test/a.jpg">'))).toBe("https://cdn.test/a.jpg");
+    expect(findImageUrl(card('<img srcset="https://cdn.test/b.jpg 1x, https://cdn.test/b2.jpg 2x">'))).toBe("https://cdn.test/b2.jpg");
+    expect(findImageUrl(card('<picture><source srcset="https://cdn.test/c.webp 400w"><img></picture>'))).toBe("https://cdn.test/c.webp");
+    expect(findImageUrl(card('<img src="http://insecure.test/d.jpg">'))).toBeNull();
+    expect(findImageUrl(card('<img src="data:image/gif;base64,AAAA">'))).toBeNull();
+    expect(findImageUrl(card("<p>no image</p>"))).toBeNull();
+  });
+
+  it("skips lazy-load placeholders and takes the widest source (Sunweb-style double <img>)", () => {
+    const html = `<img class="_4zOhMq_lazyImagePlaceholder _4zOhMq_lazyImage" src="https://cdn.test/blur-20.jpg">
+      <img class="_4zOhMq_image _4zOhMq_imageLoaded" src="https://cdn.test/photo-320.jpg"
+           srcset="https://cdn.test/photo-320.jpg 320w, https://cdn.test/photo-1280.jpg 1280w, https://cdn.test/photo-640.jpg 640w">`;
+    expect(findImageUrl(card(html))).toBe("https://cdn.test/photo-1280.jpg");
+    expect(findImageUrl(card('<img src="https://cdn.test/tiny.jpg" data-src="https://cdn.test/real.jpg">'))).toBe("https://cdn.test/real.jpg"); // lazy-load libraries keep the real URL in data-src
+    expect(findImageUrl(card('<img class="lazy-placeholder" src="https://cdn.test/blur.jpg" data-src="https://cdn.test/real.jpg">'))).toBe("https://cdn.test/real.jpg");
+    expect(findImageUrl(card('<img srcset="https://cdn.test/a.jpg 1x, https://cdn.test/a2.jpg 2x">'))).toBe("https://cdn.test/a2.jpg");
+  });
+
+  it("attaches the photo to extracted listings but keeps it out of the AI prompt fields", () => {
+    const doc = parse(`<div>${productCard("", "A", 5).replace("<h3", '<img src="https://cdn.test/a.jpg"><h3')}${productCard("", "B", 6)}</div>`);
+    const schema = new SchemaValidator().parse({ card: '[data-qa="product-card"]', fields: { name: "h3", price: ".Price_amount__z" } });
+    const result = new SchemaExtractor().extract(doc, schema);
+    expect(result.listings[0]?.imageUrl).toBe("https://cdn.test/a.jpg");
+    expect(result.listings[1]?.imageUrl).toBeUndefined();
+    expect(result.listings[0]?.extras).toEqual({});
+  });
+});
+
+describe("DomReducer keeps the price when a bloated card is clipped", () => {
+  it("appends the price area after the truncation marker", () => {
+    const bloat = "<p>flight details and gallery markup</p>".repeat(400);
+    const doc = parse(
+      `<section data-test-id="hotel-card"><h3>Hotel</h3>${bloat}<div class="price"><span>£</span><span data-test-id="price-amount">1080</span><span>pp</span></div></section>`,
+    );
+    const out = new DomReducer({ maxChars: 2000, maxTextPerNode: 120, maxAttrChars: 80 }).reduce(doc.body.firstElementChild as Element);
+    expect(out.length).toBeLessThanOrEqual(2100);
+    expect(out).toContain("…[truncated]<!-- price areas -->");
+    expect(out).toContain('data-test-id="price-amount">1080');
+  });
+
+  it("is unchanged for cards that fit", () => {
+    const doc = parse(`<div><span>£10</span></div>`);
+    expect(new DomReducer().reduce(doc.body.firstElementChild as Element)).toBe("<div><span>£10</span></div>");
   });
 });

@@ -1,0 +1,787 @@
+{
+  "extName": {
+    "message": "Ski Holiday Assistant"
+  },
+  "extDescription": {
+    "message": "Analysiere Skiurlaubs-Angebote auf jeder Buchungsseite: Schneehistorie, Preis-Leistung und Warnhinweise – mit eigenem KI-Schlüssel."
+  },
+  "actionTitle": {
+    "message": "Ski Holiday Assistant"
+  },
+  "languageEnglishName": {
+    "message": "German (Germany)"
+  },
+  "unitSystem": {
+    "message": "metric"
+  },
+  "themeSystem": {
+    "message": "System"
+  },
+  "themeLight": {
+    "message": "Hell"
+  },
+  "themeDark": {
+    "message": "Dunkel"
+  },
+  "themeButton": {
+    "message": "Design: $ARG1$. Zum Ändern klicken.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "settings": {
+    "message": "Einstellungen"
+  },
+  "analysePage": {
+    "message": "Diese Seite analysieren"
+  },
+  "relearnTitle": {
+    "message": "Aufbau dieser Seite neu lernen: verwerfen und die KI erneut fragen"
+  },
+  "travelMonth": {
+    "message": "Reisemonat"
+  },
+  "monthAuto": {
+    "message": "Automatisch"
+  },
+  "autoAnalyse": {
+    "message": "Automatisch analysieren, wenn ich zur nächsten Seite gehe"
+  },
+  "troubleshooting": {
+    "message": "Fehlerbehebung"
+  },
+  "downloadReport": {
+    "message": "Bericht herunterladen"
+  },
+  "downloadReportTitle": {
+    "message": "Einen JSON-Bericht des letzten Durchlaufs zur Fehlersuche speichern"
+  },
+  "copyReport": {
+    "message": "Bericht kopieren"
+  },
+  "copyReportTitle": {
+    "message": "Denselben Bericht in die Zwischenablage kopieren"
+  },
+  "mapTitle": {
+    "message": "Karte"
+  },
+  "mapLabel": {
+    "message": "Karte der Skigebiete"
+  },
+  "mapTileProblem": {
+    "message": "Die Kartenkacheln wurden nicht geladen. Prüfe die Kachel-URL und den Schlüssel in den Einstellungen (auch ein Werbe- oder Datenschutzblocker, der den Referer-Header entfernt, kann die Ursache sein) oder leere das Feld, um die Offline-Karte zu verwenden."
+  },
+  "dealsTitle": {
+    "message": "Top 5 Angebote dieser Sitzung"
+  },
+  "clearDeals": {
+    "message": "Leeren"
+  },
+  "dealsHint": {
+    "message": "Die beste Kombination aus Schnee und Preis unter allem, was du seit dem Öffnen des Browsers analysiert hast – über alle Seiten hinweg. Nur im Arbeitsspeicher gespeichert."
+  },
+  "dealsEmpty": {
+    "message": "Noch nichts – analysiere eine Ergebnisseite."
+  },
+  "dealOpenTitle": {
+    "message": "Die Ergebnisseite öffnen, auf der dies gefunden wurde"
+  },
+  "footer": {
+    "message": "Schneewerte sind historische Reanalyse-Schätzungen, keine Vorhersage. KI-Antworten können falsch sein – prüfe die Schneeberichte des Skigebiets selbst."
+  },
+  "resultsFor": {
+    "message": "Ergebnisse für $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "overall": {
+    "message": "Gesamt"
+  },
+  "ratingLabel": {
+    "message": "$ARG1$: $ARG2$ von 5",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "whyRatings": {
+    "message": "Warum diese Bewertungen"
+  },
+  "valueLine": {
+    "message": "Preis-Leistung: $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "confidenceLine": {
+    "message": "Sicherheit der KI: $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "confLow": {
+    "message": "niedrig"
+  },
+  "confMedium": {
+    "message": "mittel"
+  },
+  "confHigh": {
+    "message": "hoch"
+  },
+  "snowHistory": {
+    "message": "Schneehistorie ($ARG1$$ARG2$)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "villageAltitude": {
+    "message": " · Ort ~$ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "thYear": {
+    "message": "Jahr"
+  },
+  "thSnowfall": {
+    "message": "Schneefall"
+  },
+  "thMeanTemp": {
+    "message": "Ø Temperatur"
+  },
+  "thFreezingDays": {
+    "message": "Frosttage"
+  },
+  "catSnow": {
+    "message": "Schneesicherheit"
+  },
+  "catValue": {
+    "message": "Preis-Leistung"
+  },
+  "catAltitude": {
+    "message": "Höhenlage"
+  },
+  "catConvenience": {
+    "message": "Pistenzugang"
+  },
+  "catInclusions": {
+    "message": "Inklusivleistungen"
+  },
+  "srcSnow": {
+    "message": "KI-Einschätzung + Schneehistorie"
+  },
+  "srcValue": {
+    "message": "Preis im Vergleich zum üblichen Preis der Seite"
+  },
+  "srcAltitude": {
+    "message": "Höhe des Skigebiets (Open-Meteo)"
+  },
+  "srcConvenience": {
+    "message": "KI-Einschätzung (Ski-in/Ski-out, Lifte)"
+  },
+  "srcInclusions": {
+    "message": "KI-Einschätzung (Skipass, Ausrüstungsverleih, Flüge)"
+  },
+  "weightOff": {
+    "message": "Aus"
+  },
+  "weightLow": {
+    "message": "Niedrig"
+  },
+  "weightNormal": {
+    "message": "Normal"
+  },
+  "weightHigh": {
+    "message": "Hoch"
+  },
+  "statusNoAccess": {
+    "message": "Der Zugriff auf diese Seite wurde nicht erteilt, daher kann ich die Angebote nicht lesen."
+  },
+  "statusAnalysingAuto": {
+    "message": "Neue Seite wird analysiert…"
+  },
+  "statusRelearning": {
+    "message": "Diese Seite wird neu gelernt…"
+  },
+  "statusAnalysing": {
+    "message": "Diese Seite wird analysiert…"
+  },
+  "statusStale": {
+    "message": "Die Seite hat sich während der Analyse geändert, deshalb habe ich die Ergebnisse verworfen. Analysiere erneut."
+  },
+  "statusNoTab": {
+    "message": "Kein aktiver Tab."
+  },
+  "debugCopied": {
+    "message": "Debug-Bericht kopiert ($ARG1$ KB).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "debugDownloaded": {
+    "message": "Debug-Bericht heruntergeladen (siehe Ordner „Downloads“)."
+  },
+  "hostFallback": {
+    "message": "diese Seite"
+  },
+  "autoLeftSite": {
+    "message": "Pausiert: Du hast $ARG1$ verlassen. Analysiere eine Ergebnisseite, um fortzufahren.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "autoLeftResults": {
+    "message": "Pausiert: Das ist keine Ergebnisseite auf $ARG1$. Analysiere eine, um fortzufahren.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "autoNoListings": {
+    "message": "Pausiert: Auf dieser Seite wurden keine Angebote mit Preis gefunden."
+  },
+  "autoNoAccess": {
+    "message": "Pausiert: Ich habe noch keinen Zugriff auf diese Seite. Klicke einmal auf „Diese Seite analysieren“, um ihn zu erlauben."
+  },
+  "autoLimit": {
+    "message": "Pausiert: $ARG1$ automatische Analysen in dieser Sitzung erreicht. Analysiere manuell oder entferne und setze das Häkchen erneut, um zurückzusetzen.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "autoError": {
+    "message": "Pausiert: Die letzte automatische Analyse ist fehlgeschlagen (siehe Meldung oben)."
+  },
+  "autoWaiting": {
+    "message": "Seite hat sich geändert, Analyse gleich…"
+  },
+  "autoRunning": {
+    "message": "Neue Seite wird analysiert…"
+  },
+  "autoWatching": {
+    "message": "Beobachte $ARG1$ · $ARG2$ von $ARG3$ automatischen Analysen in dieser Sitzung verwendet.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      }
+    }
+  },
+  "autoOn": {
+    "message": "Aktiv. Analysiere eine Ergebnisseite, um mit der Beobachtung zu beginnen."
+  },
+  "errNoConfig": {
+    "message": "Wähle zuerst einen KI-Anbieter und trage deinen API-Schlüssel in den Einstellungen der Erweiterung ein."
+  },
+  "progLooking": {
+    "message": "Suche nach Reiseangeboten auf dieser Seite…"
+  },
+  "progRelearning": {
+    "message": "Der Aufbau dieser Seite hat sich geändert – ich lerne ihn neu…"
+  },
+  "progCached": {
+    "message": "Der zuvor gelernte Aufbau dieser Seite wird verwendet."
+  },
+  "progLearning": {
+    "message": "Aufbau dieser Seite wird gelernt (einmalig)…"
+  },
+  "progFound": {
+    "message": "$ARG1$ Angebote gefunden. Schneehistorie wird geprüft und analysiert…",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errNoListings": {
+    "message": "Ich konnte auf dieser Seite keine Liste von Reiseangeboten mit Preis finden."
+  },
+  "errUnexpectedReply": {
+    "message": "Unerwartete Antwort der Seite."
+  },
+  "errTabRead": {
+    "message": "Dieser Tab konnte nicht gelesen werden ($ARG1$). Wenn „Cannot access contents“ erscheint, erlaube den Zugriff auf die Seite, sobald du gefragt wirst, und versuche es erneut.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteTruncated": {
+    "message": "Die ersten $ARG1$ von $ARG2$ Angeboten auf der Seite wurden analysiert.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "noteNoMonth": {
+    "message": "Der Reisemonat konnte nicht ermittelt werden, daher wurden keine Wetterdaten verwendet."
+  },
+  "progRating": {
+    "message": "Angebote $ARG1$–$ARG2$ von $ARG3$ werden bewertet…",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      }
+    }
+  },
+  "noteNoVerdict": {
+    "message": "Keine Bewertung zurückgegeben für: $ARG1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteBatchFailed": {
+    "message": "Angebote $ARG1$–$ARG2$ (Stapel $ARG3$ von $ARG4$) konnten nicht bewertet werden: $ARG5$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      },
+      "arg4": {
+        "content": "$4"
+      },
+      "arg5": {
+        "content": "$5"
+      }
+    }
+  },
+  "noteStopped": {
+    "message": "Nach $ARG1$ fehlgeschlagenen Stapeln in Folge gestoppt; die übrigen $ARG2$ Angebote wurden nicht bewertet.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "errCouldNotRate": {
+    "message": "Die KI konnte kein Angebot bewerten: $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteNoWeather": {
+    "message": "Keine Wetterdaten gefunden für „$ARG1$“.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "unknownPlace": {
+    "message": "unbekannt"
+  },
+  "optionsTitle": {
+    "message": "Ski Holiday Assistant – Einstellungen"
+  },
+  "sectionAi": {
+    "message": "KI-Anbieter"
+  },
+  "labelProvider": {
+    "message": "Anbieter"
+  },
+  "providerCustom": {
+    "message": "Benutzerdefiniert (OpenAI-kompatibel, z. B. Ollama / OpenRouter)"
+  },
+  "labelApiKey": {
+    "message": "API-Schlüssel"
+  },
+  "apiKeyHint": {
+    "message": "Wird auf diesem Gerät gespeichert und nur an den von dir gewählten Anbieter gesendet."
+  },
+  "labelModel": {
+    "message": "Modell"
+  },
+  "refreshModels": {
+    "message": "Modellliste aktualisieren"
+  },
+  "modelCustomLabel": {
+    "message": "Eigener Modellname"
+  },
+  "modelTypePlaceholder": {
+    "message": "Modellnamen eingeben"
+  },
+  "modelPlaceholderFallback": {
+    "message": "Modellname"
+  },
+  "labelBaseUrl": {
+    "message": "Basis-URL"
+  },
+  "sectionRatings": {
+    "message": "Vergleichsbewertungen"
+  },
+  "ratingsHint": {
+    "message": "Jedes Angebot erhält pro Kategorie 1–5 Berge sowie eine Gesamtbewertung, gewichtet nach dem, was dir wichtig ist. „Aus“ blendet eine Kategorie aus."
+  },
+  "sectionAppearance": {
+    "message": "Darstellung, Sprache und Sicherung"
+  },
+  "labelTheme": {
+    "message": "Design"
+  },
+  "themeFollow": {
+    "message": "System folgen"
+  },
+  "labelLanguage": {
+    "message": "Sprache"
+  },
+  "languageAuto": {
+    "message": "Browsersprache"
+  },
+  "labelTiles": {
+    "message": "Kartenkacheln"
+  },
+  "optionalTag": {
+    "message": "(optional)"
+  },
+  "tileHint": {
+    "message": "Die Karte funktioniert standardmäßig offline: Ländergrenzen sowie größere Städte und Flughäfen. Für Details auf Straßenebene füge eine https-Kachel-URL eines Anbieters ein, bei dem du einen kostenlosen Schlüssel hast, und beachte dessen Namensnennungsregeln. Beispiele siehe unten (prüfe die aktuellen Bedingungen des jeweiligen Anbieters). Der öffentliche OpenStreetMap-Server blockiert Datenverkehr von Erweiterungen."
+  },
+  "labelBackup": {
+    "message": "Diese Einstellungen samt API-Schlüssel in meinem Chrome-Konto sichern"
+  },
+  "backupHint": {
+    "message": "Stellt sie wieder her, wenn die Erweiterung entfernt und erneut hinzugefügt wird. Erfordert Chrome-Synchronisierung; standardmäßig aus."
+  },
+  "save": {
+    "message": "Speichern"
+  },
+  "privacyNote": {
+    "message": "Der Seiteninhalt von Buchungsseiten wird an den gewählten Anbieter gesendet, wenn du auf „Analysieren“ klickst. Es wird nichts automatisch gesendet."
+  },
+  "saved": {
+    "message": "Gespeichert ✓"
+  },
+  "permDenied": {
+    "message": "Die Berechtigung für diesen Endpunkt wurde verweigert."
+  },
+  "modelsLoading": {
+    "message": "Modelle werden geladen…"
+  },
+  "modelsFallback": {
+    "message": "Eine integrierte Liste wird angezeigt ($ARG1$). Wähle „Andere“, um ein beliebiges Modell einzugeben.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "liveUnavailable": {
+    "message": "Live-Liste nicht verfügbar"
+  },
+  "modelsFromServer": {
+    "message": "$ARG1$ Modelle von deinem Server.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "modelsFromProvider": {
+    "message": "$ARG1$ Modelle vom Anbieter.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "modelsFromServerCached": {
+    "message": "$ARG1$ Modelle von deinem Server (im Cache, ↻ zum Aktualisieren).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "modelsFromProviderCached": {
+    "message": "$ARG1$ Modelle vom Anbieter (im Cache, ↻ zum Aktualisieren).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "modelDefault": {
+    "message": "Standard ($ARG1$)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "modelChoose": {
+    "message": "Modell wählen…"
+  },
+  "modelOther": {
+    "message": "Andere (Namen eingeben)…"
+  },
+  "btnAnalyse": {
+    "message": "Seite analysieren"
+  },
+  "btnRelearn": {
+    "message": "Seite neu lernen"
+  },
+  "panelPriorities": {
+    "message": "Deine Prioritäten"
+  },
+  "sectionPriorities": {
+    "message": "Deine Prioritäten"
+  },
+  "prioritiesHint": {
+    "message": "Wähle, was dir wichtig ist. Die KI bewertet jedes Angebot nach jeder aktivierten Priorität – anhand des Angebotstextes und ihres Wissens über das Skigebiet – und kennzeichnet Bewertungen, die sie nur aus wenigen Anhaltspunkten schätzt. „Aus“ lässt eine Priorität weg. Pro Analyse werden höchstens 6 verwendet."
+  },
+  "labelNote": {
+    "message": "Was mir wichtig ist (optional)"
+  },
+  "notePlaceholder": {
+    "message": "z. B. zwei Teenager, Snowboarden, lebhafte Abende, aber ruhige Nächte"
+  },
+  "noteHint": {
+    "message": "Wird zusammen mit den Angeboten an deinen KI-Anbieter gesendet (höchstens $ARG1$ Zeichen).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "guessMarker": {
+    "message": "Schätzung"
+  },
+  "guessTitle": {
+    "message": "Die KI hatte für diese Bewertung nur wenige Anhaltspunkte und schätzt."
+  },
+  "rerunHint": {
+    "message": "Analysiere erneut, um deine neuen Prioritäten zu bewerten."
+  },
+  "srcInterest": {
+    "message": "KI-Einschätzung aus dem Angebot und Wissen über das Skigebiet"
+  },
+  "ratingLabelEstimate": {
+    "message": "$ARG1$: $ARG2$ von 5 (Schätzung)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "catApres": {
+    "message": "Après-Ski & Nachtleben"
+  },
+  "catFamily": {
+    "message": "Familienfreundlich"
+  },
+  "catFood": {
+    "message": "Essen & Restaurants"
+  },
+  "catBars": {
+    "message": "Bars"
+  },
+  "catLuxury": {
+    "message": "Luxus & Komfort"
+  },
+  "catBeginners": {
+    "message": "Gut für Anfänger"
+  },
+  "catAdvanced": {
+    "message": "Fortgeschrittene & Variantenfahren"
+  },
+  "catSnowboard": {
+    "message": "Snowboard & Funparks"
+  },
+  "catWellness": {
+    "message": "Spa & Wellness"
+  },
+  "catQuiet": {
+    "message": "Ruhig & entspannt"
+  },
+  "catCrossCountry": {
+    "message": "Langlauf"
+  },
+  "catOffSlope": {
+    "message": "Aktivitäten abseits der Piste"
+  },
+  "reasonBusy": {
+    "message": "$ARG1$ ist gerade ausgelastet (es bat, es später erneut zu versuchen)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonAuth": {
+    "message": "$ARG1$ hat deinen API-Schlüssel abgelehnt",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonNetwork": {
+    "message": "$ARG1$ war nicht erreichbar",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteUnverifiedLocation": {
+    "message": "Der Standort von „$ARG1$“ konnte nicht bestätigt werden, daher wurden Schneehistorie und Höhe weggelassen.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteAltitudeEstimated": {
+    "message": "Die Höhe für „$ARG1$“ ist eine KI-Schätzung (nicht geprüft); den Schneewert daher mit Vorsicht lesen.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteAltitudeTown": {
+    "message": "Die Höhe für „$ARG1$“ ist die des Ortes, nicht der Bergstation (nicht geprüft); der Schneewert ist womöglich zu niedrig.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteAltitudeEstimateFailed": {
+    "message": "Die Höhe der Skigebiete konnte nicht geschätzt werden ($ARG1$); die Werte nutzen stattdessen die Ortshöhe.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noticesTitle": {
+    "message": "Hinweise"
+  },
+  "noticesClear": {
+    "message": "Alle löschen"
+  },
+  "noticeDismiss": {
+    "message": "Ausblenden"
+  },
+  "retryFailed": {
+    "message": "Fehlgeschlagene Angebote erneut versuchen"
+  },
+  "statusRetrying": {
+    "message": "Fehlende Angebote werden bewertet…"
+  },
+  "errorRetry": {
+    "message": "Erneut versuchen"
+  },
+  "noticesCountLabel": {
+    "message": "$ARG1$ Hinweise",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "pinnedTitle": {
+    "message": "Angeheftete Angebote"
+  },
+  "pinnedHint": {
+    "message": "Nur auf diesem Gerät gespeichert und nie an die KI gesendet. Preise ändern sich – prüfe die Seite vor der Buchung."
+  },
+  "pinnedFull": {
+    "message": "Du hast die maximal $ARG1$ Angebote angeheftet. Löse eines, um ein weiteres anzuheften.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "pinnedSaved": {
+    "message": "Gespeichert am $ARG1$ – aktuellen Preis auf der Seite prüfen",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mapHint": {
+    "message": "Blaue Markierungen sind die Skigebiete dieser Seite, orange deine besten Angebote, grüne die angehefteten. Hohle Markierungen sind unbestätigte Orte. Klicke auf eine Markierung, um dorthin zu springen."
+  },
+  "pinButton": {
+    "message": "Angebot anheften"
+  },
+  "unpinButton": {
+    "message": "Angebot lösen"
+  },
+  "pinnedEmpty": {
+    "message": "Noch nichts angeheftet. Nutze die Stecknadel bei einem Angebot, um es hier zu behalten."
+  },
+  "scoreLabel10": {
+    "message": "$ARG1$: $ARG2$ von 10",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  }
+}

@@ -1,0 +1,787 @@
+{
+  "extName": {
+    "message": "Ski Holiday Assistant"
+  },
+  "extDescription": {
+    "message": "Analitza ofertes d'esquí a qualsevol web de reserves: neu, preu i alertes en un tauler lateral, amb la teva clau d'IA."
+  },
+  "actionTitle": {
+    "message": "Ski Holiday Assistant"
+  },
+  "languageEnglishName": {
+    "message": "Catalan"
+  },
+  "unitSystem": {
+    "message": "metric"
+  },
+  "themeSystem": {
+    "message": "Sistema"
+  },
+  "themeLight": {
+    "message": "Clar"
+  },
+  "themeDark": {
+    "message": "Fosc"
+  },
+  "themeButton": {
+    "message": "Tema: $ARG1$. Fes clic per canviar-lo.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "settings": {
+    "message": "Configuració"
+  },
+  "analysePage": {
+    "message": "Analitza aquesta pàgina"
+  },
+  "relearnTitle": {
+    "message": "Torna a aprendre l'estructura d'aquest lloc: oblida-la i pregunta de nou a la IA"
+  },
+  "travelMonth": {
+    "message": "Mes del viatge"
+  },
+  "monthAuto": {
+    "message": "Detecció automàtica"
+  },
+  "autoAnalyse": {
+    "message": "Analitza automàticament quan passo a la pàgina següent"
+  },
+  "troubleshooting": {
+    "message": "Resolució de problemes"
+  },
+  "downloadReport": {
+    "message": "Baixa l'informe"
+  },
+  "downloadReportTitle": {
+    "message": "Desa un informe JSON de l'última execució per depurar"
+  },
+  "copyReport": {
+    "message": "Copia l'informe"
+  },
+  "copyReportTitle": {
+    "message": "Copia el mateix informe al porta-retalls"
+  },
+  "mapTitle": {
+    "message": "Mapa"
+  },
+  "mapLabel": {
+    "message": "Mapa de les estacions"
+  },
+  "mapTileProblem": {
+    "message": "No s'han carregat les tesel·les del mapa. Comprova l'URL i la clau de les tesel·les a la Configuració (un bloquejador d'anuncis o de privadesa que elimini la capçalera Referer també pot causar-ho) o buida el camp per utilitzar el mapa sense connexió."
+  },
+  "dealsTitle": {
+    "message": "Les 5 millors ofertes d'aquesta sessió"
+  },
+  "clearDeals": {
+    "message": "Esborra"
+  },
+  "dealsHint": {
+    "message": "La millor combinació de neu i preu d'entre tot el que has analitzat des que has obert el navegador, a tots els llocs. Es conserva només a la memòria."
+  },
+  "dealsEmpty": {
+    "message": "Encara res: analitza una pàgina de resultats."
+  },
+  "dealOpenTitle": {
+    "message": "Obre la pàgina de resultats on s'ha trobat això"
+  },
+  "footer": {
+    "message": "Les xifres de neu són estimacions de reanàlisi històrica, no una previsió. La IA pot equivocar-se: consulta els butlletins de neu de l'estació."
+  },
+  "resultsFor": {
+    "message": "Resultats de $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "overall": {
+    "message": "Global"
+  },
+  "ratingLabel": {
+    "message": "$ARG1$: $ARG2$ de 5",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "whyRatings": {
+    "message": "Per què aquestes valoracions"
+  },
+  "valueLine": {
+    "message": "Qualitat-preu: $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "confidenceLine": {
+    "message": "Confiança de la IA: $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "confLow": {
+    "message": "baixa"
+  },
+  "confMedium": {
+    "message": "mitjana"
+  },
+  "confHigh": {
+    "message": "alta"
+  },
+  "snowHistory": {
+    "message": "Historial de neu ($ARG1$$ARG2$)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "villageAltitude": {
+    "message": " · poble ~$ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "thYear": {
+    "message": "Any"
+  },
+  "thSnowfall": {
+    "message": "Nevades"
+  },
+  "thMeanTemp": {
+    "message": "Temp. mitjana"
+  },
+  "thFreezingDays": {
+    "message": "Dies de gelada"
+  },
+  "catSnow": {
+    "message": "Fiabilitat de la neu"
+  },
+  "catValue": {
+    "message": "Qualitat-preu"
+  },
+  "catAltitude": {
+    "message": "Altitud"
+  },
+  "catConvenience": {
+    "message": "Accés a les pistes"
+  },
+  "catInclusions": {
+    "message": "Què inclou"
+  },
+  "srcSnow": {
+    "message": "Criteri de la IA + historial de neu"
+  },
+  "srcValue": {
+    "message": "Preu respecte al preu habitual de la pàgina"
+  },
+  "srcAltitude": {
+    "message": "Altitud de l'estació (Open-Meteo)"
+  },
+  "srcConvenience": {
+    "message": "Criteri de la IA (peu de pista, remuntadors)"
+  },
+  "srcInclusions": {
+    "message": "Criteri de la IA (forfet, lloguer d'equip, vols)"
+  },
+  "weightOff": {
+    "message": "Desactivat"
+  },
+  "weightLow": {
+    "message": "Baixa"
+  },
+  "weightNormal": {
+    "message": "Normal"
+  },
+  "weightHigh": {
+    "message": "Alta"
+  },
+  "statusNoAccess": {
+    "message": "No s'ha concedit l'accés a aquest lloc, així que no puc llegir les ofertes."
+  },
+  "statusAnalysingAuto": {
+    "message": "S'està analitzant la pàgina nova…"
+  },
+  "statusRelearning": {
+    "message": "S'està tornant a aprendre aquest lloc…"
+  },
+  "statusAnalysing": {
+    "message": "S'està analitzant aquesta pàgina…"
+  },
+  "statusStale": {
+    "message": "La pàgina ha canviat mentre l'analitzava, així que he descartat aquests resultats. Torna a analitzar."
+  },
+  "statusNoTab": {
+    "message": "No hi ha cap pestanya activa."
+  },
+  "debugCopied": {
+    "message": "Informe de depuració copiat ($ARG1$ KB).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "debugDownloaded": {
+    "message": "Informe de depuració baixat (mira la carpeta Baixades)."
+  },
+  "hostFallback": {
+    "message": "aquest lloc"
+  },
+  "autoLeftSite": {
+    "message": "En pausa: has sortit de $ARG1$. Analitza una pàgina de resultats per continuar.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "autoLeftResults": {
+    "message": "En pausa: aquesta no és una pàgina de resultats de $ARG1$. Analitza'n una per continuar.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "autoNoListings": {
+    "message": "En pausa: no s'han trobat ofertes amb preu en aquella pàgina."
+  },
+  "autoNoAccess": {
+    "message": "En pausa: encara no tinc accés a aquest lloc. Prem Analitza aquesta pàgina una vegada per permetre'l."
+  },
+  "autoLimit": {
+    "message": "En pausa: s'han assolit $ARG1$ anàlisis automàtiques en aquesta sessió. Analitza manualment o desmarca i torna a marcar la casella per reiniciar.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "autoError": {
+    "message": "En pausa: l'última anàlisi automàtica ha fallat (mira el missatge de dalt)."
+  },
+  "autoWaiting": {
+    "message": "La pàgina ha canviat, s'analitzarà d'aquí un moment…"
+  },
+  "autoRunning": {
+    "message": "S'està analitzant la pàgina nova…"
+  },
+  "autoWatching": {
+    "message": "Vigilant $ARG1$ · $ARG2$ de $ARG3$ anàlisis automàtiques utilitzades en aquesta sessió.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      }
+    }
+  },
+  "autoOn": {
+    "message": "Activat. Analitza una pàgina de resultats per començar a vigilar-la."
+  },
+  "errNoConfig": {
+    "message": "Tria primer un proveïdor d'IA i afegeix la teva clau d'API a la configuració de l'extensió."
+  },
+  "progLooking": {
+    "message": "S'estan cercant ofertes de vacances en aquesta pàgina…"
+  },
+  "progRelearning": {
+    "message": "L'estructura d'aquest lloc ha canviat: es torna a aprendre…"
+  },
+  "progCached": {
+    "message": "S'utilitza l'estructura apresa abans per a aquest lloc."
+  },
+  "progLearning": {
+    "message": "S'està aprenent com està organitzat aquest lloc (només una vegada)…"
+  },
+  "progFound": {
+    "message": "S'han trobat $ARG1$ ofertes. Es consulta l'historial de neu i s'analitza…",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errNoListings": {
+    "message": "No he trobat cap llista d'ofertes de vacances amb preu en aquesta pàgina."
+  },
+  "errUnexpectedReply": {
+    "message": "Resposta inesperada de la pàgina."
+  },
+  "errTabRead": {
+    "message": "No s'ha pogut llegir aquesta pestanya ($ARG1$). Si diu «Cannot access contents», permet l'accés al lloc quan se't demani i torna-ho a provar.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteTruncated": {
+    "message": "S'han analitzat les primeres $ARG1$ de $ARG2$ ofertes de la pàgina.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "noteNoMonth": {
+    "message": "No s'ha pogut determinar el mes del viatge, per la qual cosa no s'han utilitzat dades meteorològiques."
+  },
+  "progRating": {
+    "message": "S'estan valorant les ofertes $ARG1$–$ARG2$ de $ARG3$…",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      }
+    }
+  },
+  "noteNoVerdict": {
+    "message": "No s'ha retornat cap valoració per a: $ARG1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteBatchFailed": {
+    "message": "No s'han pogut valorar les ofertes $ARG1$–$ARG2$ (lot $ARG3$ de $ARG4$): $ARG5$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      },
+      "arg4": {
+        "content": "$4"
+      },
+      "arg5": {
+        "content": "$5"
+      }
+    }
+  },
+  "noteStopped": {
+    "message": "S'ha aturat després de $ARG1$ lots fallits seguits; les $ARG2$ ofertes restants no s'han valorat.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "errCouldNotRate": {
+    "message": "La IA no ha pogut valorar cap oferta: $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteNoWeather": {
+    "message": "No s'han trobat dades meteorològiques per a «$ARG1$».",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "unknownPlace": {
+    "message": "desconegut"
+  },
+  "optionsTitle": {
+    "message": "Ski Holiday Assistant – Configuració"
+  },
+  "sectionAi": {
+    "message": "Proveïdor d'IA"
+  },
+  "labelProvider": {
+    "message": "Proveïdor"
+  },
+  "providerCustom": {
+    "message": "Personalitzat (compatible amb OpenAI, p. ex. Ollama / OpenRouter)"
+  },
+  "labelApiKey": {
+    "message": "Clau d'API"
+  },
+  "apiKeyHint": {
+    "message": "Es conserva en aquest dispositiu i només s'envia al proveïdor que triïs."
+  },
+  "labelModel": {
+    "message": "Model"
+  },
+  "refreshModels": {
+    "message": "Actualitza la llista de models"
+  },
+  "modelCustomLabel": {
+    "message": "Nom de model personalitzat"
+  },
+  "modelTypePlaceholder": {
+    "message": "Escriu el nom d'un model"
+  },
+  "modelPlaceholderFallback": {
+    "message": "nom del model"
+  },
+  "labelBaseUrl": {
+    "message": "URL base"
+  },
+  "sectionRatings": {
+    "message": "Valoracions de comparació"
+  },
+  "ratingsHint": {
+    "message": "Cada oferta rep d'1 a 5 muntanyes per categoria, més una valoració global ponderada segons el que més t'importi. «Desactivat» amaga una categoria."
+  },
+  "sectionAppearance": {
+    "message": "Aparença, idioma i còpia de seguretat"
+  },
+  "labelTheme": {
+    "message": "Tema"
+  },
+  "themeFollow": {
+    "message": "Segueix el sistema"
+  },
+  "labelLanguage": {
+    "message": "Idioma"
+  },
+  "languageAuto": {
+    "message": "Idioma del navegador"
+  },
+  "labelTiles": {
+    "message": "Tesel·les del mapa"
+  },
+  "optionalTag": {
+    "message": "(opcional)"
+  },
+  "tileHint": {
+    "message": "El mapa funciona sense connexió per defecte: contorns de països, ciutats principals i aeroports. Per veure el detall dels carrers, enganxa l'URL https de tesel·les d'un proveïdor del qual tinguis una clau gratuïta i segueix les seves normes d'atribució. A sota hi ha alguns exemples (consulta les condicions actuals de cada proveïdor). El servidor públic d'OpenStreetMap bloqueja el trànsit d'extensions."
+  },
+  "labelBackup": {
+    "message": "Fes una còpia d'aquesta configuració, inclosa la clau d'API, al meu compte de Chrome"
+  },
+  "backupHint": {
+    "message": "La restaura si l'extensió s'elimina i es torna a afegir. Cal la sincronització de Chrome; desactivat per defecte."
+  },
+  "save": {
+    "message": "Desa"
+  },
+  "privacyNote": {
+    "message": "El contingut de les pàgines de reserves s'envia al proveïdor triat quan fas clic a «Analitza». No s'envia res automàticament."
+  },
+  "saved": {
+    "message": "Desat ✓"
+  },
+  "permDenied": {
+    "message": "S'ha denegat el permís per a aquest punt d'accés."
+  },
+  "modelsLoading": {
+    "message": "S'estan carregant els models…"
+  },
+  "modelsFallback": {
+    "message": "Es mostra una llista integrada ($ARG1$). Tria «Altres» per escriure qualsevol model.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "liveUnavailable": {
+    "message": "llista en directe no disponible"
+  },
+  "modelsFromServer": {
+    "message": "$ARG1$ models del teu servidor.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "modelsFromProvider": {
+    "message": "$ARG1$ models del proveïdor.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "modelsFromServerCached": {
+    "message": "$ARG1$ models del teu servidor (a la memòria cau, ↻ per actualitzar).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "modelsFromProviderCached": {
+    "message": "$ARG1$ models del proveïdor (a la memòria cau, ↻ per actualitzar).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "modelDefault": {
+    "message": "Per defecte ($ARG1$)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "modelChoose": {
+    "message": "Tria un model…"
+  },
+  "modelOther": {
+    "message": "Altres (escriu un nom)…"
+  },
+  "btnAnalyse": {
+    "message": "Analitza la pàgina"
+  },
+  "btnRelearn": {
+    "message": "Reaprèn el lloc"
+  },
+  "panelPriorities": {
+    "message": "Les teves prioritats"
+  },
+  "sectionPriorities": {
+    "message": "Les teves prioritats"
+  },
+  "prioritiesHint": {
+    "message": "Tria el que t'importa. La IA valora cada oferta en cada prioritat que activis, a partir del text de l'oferta i del que sap de l'estació, i marca les valoracions que calcula amb poques proves. «Desactivat» deixa fora una prioritat. S'utilitzen fins a 6 per anàlisi."
+  },
+  "labelNote": {
+    "message": "Què m'importa (opcional)"
+  },
+  "notePlaceholder": {
+    "message": "p. ex. dos adolescents, snowboard, vespres animats però nits tranquil·les"
+  },
+  "noteHint": {
+    "message": "S'envia al teu proveïdor d'IA amb les ofertes (màxim $ARG1$ caràcters).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "guessMarker": {
+    "message": "estimació"
+  },
+  "guessTitle": {
+    "message": "La IA tenia poques proves per a aquesta valoració i l'està estimant."
+  },
+  "rerunHint": {
+    "message": "Torna a analitzar per valorar les teves noves prioritats."
+  },
+  "srcInterest": {
+    "message": "Criteri de la IA a partir de l'oferta i del seu coneixement de l'estació"
+  },
+  "ratingLabelEstimate": {
+    "message": "$ARG1$: $ARG2$ de 5 (estimació)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "catApres": {
+    "message": "Après-ski i vida nocturna"
+  },
+  "catFamily": {
+    "message": "Ideal per a famílies"
+  },
+  "catFood": {
+    "message": "Gastronomia i restaurants"
+  },
+  "catBars": {
+    "message": "Bars"
+  },
+  "catLuxury": {
+    "message": "Luxe i confort"
+  },
+  "catBeginners": {
+    "message": "Bo per a principiants"
+  },
+  "catAdvanced": {
+    "message": "Avançat i fora de pista"
+  },
+  "catSnowboard": {
+    "message": "Snowboard i snowparks"
+  },
+  "catWellness": {
+    "message": "Spa i benestar"
+  },
+  "catQuiet": {
+    "message": "Tranquil i relaxat"
+  },
+  "catCrossCountry": {
+    "message": "Esquí de fons"
+  },
+  "catOffSlope": {
+    "message": "Activitats fora de les pistes"
+  },
+  "reasonBusy": {
+    "message": "$ARG1$ està ocupat ara mateix (ha demanat tornar-ho a provar més tard)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonAuth": {
+    "message": "$ARG1$ ha rebutjat la teva clau d'API",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonNetwork": {
+    "message": "No s'ha pogut contactar amb $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteUnverifiedLocation": {
+    "message": "No s'ha pogut confirmar on és «$ARG1$», així que s'han ometut el seu historial de neu i la seva altitud.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteAltitudeEstimated": {
+    "message": "L'altitud de «$ARG1$» és una estimació de la IA (sense verificar): pren-te la puntuació de neu amb prudència.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteAltitudeTown": {
+    "message": "L'altitud de «$ARG1$» és la del poble, no la de la cota més alta (sense verificar): la puntuació de neu pot ser massa baixa.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteAltitudeEstimateFailed": {
+    "message": "No s'ha pogut estimar l'altitud de les estacions ($ARG1$); les puntuacions fan servir l'altitud dels pobles.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noticesTitle": {
+    "message": "Avisos"
+  },
+  "noticesClear": {
+    "message": "Esborra-ho tot"
+  },
+  "noticeDismiss": {
+    "message": "Descarta"
+  },
+  "retryFailed": {
+    "message": "Torna a provar les ofertes fallides"
+  },
+  "statusRetrying": {
+    "message": "S'estan valorant les ofertes que falten…"
+  },
+  "errorRetry": {
+    "message": "Torna-ho a provar"
+  },
+  "noticesCountLabel": {
+    "message": "$ARG1$ avisos",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "pinnedTitle": {
+    "message": "Ofertes fixades"
+  },
+  "pinnedHint": {
+    "message": "Es desen només en aquest dispositiu i mai no s'envien a la IA. Els preus canvien: comprova el lloc abans de reservar."
+  },
+  "pinnedFull": {
+    "message": "Has fixat el màxim de $ARG1$ ofertes. Deixa de fixar-ne una per afegir-ne una altra.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "pinnedSaved": {
+    "message": "Desada el $ARG1$ – comprova el preu actual al lloc",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mapHint": {
+    "message": "Els marcadors blaus són les estacions d'aquesta pàgina, els taronges les teves millors ofertes i els verds les fixades. Els marcadors buits són llocs sense confirmar. Fes clic en un marcador per anar-hi."
+  },
+  "pinButton": {
+    "message": "Fixa l'oferta"
+  },
+  "unpinButton": {
+    "message": "Deixa de fixar l'oferta"
+  },
+  "pinnedEmpty": {
+    "message": "Encara no hi ha res fixat. Utilitza la xinxeta en una oferta per conservar-la aquí."
+  },
+  "scoreLabel10": {
+    "message": "$ARG1$: $ARG2$ de 10",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  }
+}

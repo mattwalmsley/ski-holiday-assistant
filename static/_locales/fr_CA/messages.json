@@ -1,0 +1,14 @@
+{
+  "languageEnglishName": {
+    "message": "French (Canada)"
+  },
+  "srcInclusions": {
+    "message": "Avis de l'IA (passe de ski, location d'équipement, vols)"
+  },
+  "srcConvenience": {
+    "message": "Avis de l'IA (accès direct aux pistes, remontées)"
+  },
+  "catInclusions": {
+    "message": "Ce qui est inclus"
+  }
+}

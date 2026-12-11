@@ -1,6 +1,8 @@
-import { SNOW_DEPTH_THRESHOLD_M } from "../score/snowScore";
 import type { ClimateYear, ResortClimate } from "../types";
+import { bundledResortFacts } from "../resorts/bundled";
+import { SNOW_DEPTH_THRESHOLD_M } from "../score/snowScore";
 import { asNumber, asRecord, asString, type Fetcher } from "../util";
+import { CuratedFirstLocator, OpenMeteoGeocoder, type ResortLocation, type ResortLocator } from "./locator";
 
 /** Optional facts that improve a lookup: known coordinates skip geocoding, an elevation sets the downscaling height. */
 export interface ClimateHint {
@@ -15,13 +17,6 @@ export interface ResortDataSource {
   lookup(resortQuery: string, month: number, hint?: ClimateHint): Promise<ResortClimate | null>;
 }
 
-interface GeoPoint {
-  readonly name: string;
-  readonly latitude: number;
-  readonly longitude: number;
-  readonly elevation: number | null;
-}
-
 /** Standard atmosphere lapse rate, degrees C per metre. */
 const LAPSE_RATE_C_PER_M = 0.0065;
 
@@ -34,20 +29,16 @@ export class OpenMeteoClient implements ResortDataSource {
     private readonly fetcher: Fetcher,
     private readonly now: () => Date = () => new Date(),
     private readonly yearsBack: number = 5,
+    private readonly locator: ResortLocator = new CuratedFirstLocator(bundledResortFacts(), new OpenMeteoGeocoder(fetcher)),
   ) {}
 
   async lookup(resortQuery: string, month: number, hint: ClimateHint = {}): Promise<ResortClimate | null> {
-    const geo = hint.latitude !== undefined && hint.longitude !== undefined
-      ? { name: resortQuery.split(",")[0]?.trim() ?? resortQuery, latitude: hint.latitude, longitude: hint.longitude, elevation: null }
-      : await this.geocode(resortQuery);
+    const geo = await this.locate(resortQuery, hint);
     if (!geo) return null;
-    const elevationM = hint.elevationM ?? geo.elevation;
-    const lastYear = this.now().getUTCFullYear() - 1;
-    const yearList = Array.from({ length: this.yearsBack }, (_, i) => lastYear - this.yearsBack + 1 + i);
-    const settled = await Promise.allSettled(yearList.map((y) => this.monthOf(geo, y, month, elevationM)));
-    const years = settled
-      .map((r) => (r.status === "fulfilled" ? r.value : null))
-      .filter((y): y is ClimateYear => y !== null);
+    // A place we can't confirm is pinned (flagged) but gets no weather or altitude: a namesake elsewhere would mislead.
+    const unverified = geo.confidence === "unverified";
+    const elevationM = unverified ? null : hint.elevationM ?? geo.elevationM;
+    const years = unverified ? [] : await this.history(geo, month, elevationM);
     return {
       resort: geo.name,
       latitude: geo.latitude,
@@ -55,23 +46,33 @@ export class OpenMeteoClient implements ResortDataSource {
       elevationM,
       month,
       years,
+      locationConfidence: geo.confidence,
     };
   }
 
-  private async geocode(query: string): Promise<GeoPoint | null> {
-    // "Valfréjus, Valfréjus, France" -> search for the first segment only.
-    const name = query.split(",")[0]?.trim() ?? query;
-    const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=1&language=en`;
-    const data = asRecord(await this.getJson(url));
-    const results = data?.["results"];
-    const first = Array.isArray(results) ? asRecord(results[0] as unknown) : null;
-    const latitude = asNumber(first?.["latitude"]);
-    const longitude = asNumber(first?.["longitude"]);
-    if (!first || latitude === null || longitude === null) return null;
-    return { name: asString(first["name"]) ?? name, latitude, longitude, elevation: asNumber(first["elevation"]) };
+  /** Coordinates from the hint (curated facts) win; otherwise the locator decides. */
+  private async locate(query: string, hint: ClimateHint): Promise<ResortLocation | null> {
+    if (hint.latitude === undefined || hint.longitude === undefined) return this.locator.locate(query);
+    return {
+      name: query.split(",")[0]?.trim() ?? query,
+      latitude: hint.latitude,
+      longitude: hint.longitude,
+      elevationM: null,
+      confidence: "verified",
+      source: "curated",
+    };
   }
 
-  private async monthOf(geo: GeoPoint, year: number, month: number, elevationM: number | null): Promise<ClimateYear | null> {
+  private async history(geo: ResortLocation, month: number, elevationM: number | null): Promise<ClimateYear[]> {
+    const lastYear = this.now().getUTCFullYear() - 1;
+    const yearList = Array.from({ length: this.yearsBack }, (_, i) => lastYear - this.yearsBack + 1 + i);
+    const settled = await Promise.allSettled(yearList.map((y) => this.monthOf(geo, y, month, elevationM)));
+    return settled
+      .map((r) => (r.status === "fulfilled" ? r.value : null))
+      .filter((y): y is ClimateYear => y !== null);
+  }
+
+  private async monthOf(geo: ResortLocation, year: number, month: number, elevationM: number | null): Promise<ClimateYear | null> {
     const mm = String(month).padStart(2, "0");
     const lastDay = new Date(Date.UTC(year, month, 0)).getUTCDate();
     const params = new URLSearchParams({

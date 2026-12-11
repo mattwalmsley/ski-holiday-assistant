@@ -1,3 +1,4 @@
+import { enabledInterests, type TravellerProfile } from "../compare/interests";
 import { createProvider } from "../llm/factory";
 import { OpenMeteoClient } from "../climate/openMeteo";
 import { PersistentDebugSink } from "../debug";
@@ -5,22 +6,33 @@ import type { PanelRequest, PanelResponse, ProgressMessage } from "../messages";
 import { SchemaCache } from "../schema/cache";
 import { ChromeKeyValueStore } from "../schema/chromeStore";
 import { SchemaValidator } from "../schema/validator";
-import { EmptyResortFactsProvider, LlmAltitudeEstimator } from "../score/elevation";
+import { translatorFromPreferences } from "../i18n/chromeLoader";
+import { bundledResortFacts } from "../resorts/bundled";
+import { LlmAltitudeEstimator } from "../score/elevation";
 import { createChromeSettings } from "../settings/chrome";
-import { AnalysisService } from "./service";
+import { AnalysisService, NoListingsError } from "./service";
 import { ChromeTabGateway } from "./tabGateway";
 
 const fetcher = (url: string, init?: RequestInit): Promise<Response> => fetch(url, init);
 const validator = new SchemaValidator();
 const debug = new PersistentDebugSink(new ChromeKeyValueStore());
 
+const { settings, preferences } = createChromeSettings();
+const translate = (): ReturnType<typeof translatorFromPreferences> => translatorFromPreferences(preferences);
+
+const profile = async (): Promise<TravellerProfile> => {
+  const prefs = await preferences.load();
+  return { interests: enabledInterests(prefs.weights), note: prefs.note };
+};
+
 const service = new AnalysisService({
-  settings: createChromeSettings().settings,
+  profile,
+  settings,
+  translate,
   cache: new SchemaCache(new ChromeKeyValueStore(), validator),
-  gateway: new ChromeTabGateway(),
+  gateway: new ChromeTabGateway(translate),
   climate: new OpenMeteoClient(fetcher),
-  // TODO(resort-facts): swap in the curated dataset's provider once phase2/resort-facts merges.
-  facts: new EmptyResortFactsProvider(),
+  facts: bundledResortFacts(),
   createAltitudeEstimator: (llm) => new LlmAltitudeEstimator(llm),
   validator,
   debug,
@@ -41,6 +53,17 @@ chrome.runtime.onMessage.addListener(
       void debug.buildReport(meta).then((text) => sendResponse({ kind: "debug", text }));
       return true;
     }
+    if (message.type === "RETRY") {
+      service
+        .retry(message.report, message.indexes)
+        .then((result) => sendResponse({ kind: "retry", result }))
+        .catch((err: unknown) => {
+          const error = err instanceof Error ? err.message : String(err);
+          debug.record("error", { error, stack: err instanceof Error ? err.stack : undefined });
+          sendResponse({ kind: "error", error });
+        });
+      return true;
+    }
     if (message.type !== "ANALYSE" && message.type !== "RELEARN") return false;
     const month = message.type === "ANALYSE" ? message.month : null;
     service
@@ -50,7 +73,7 @@ chrome.runtime.onMessage.addListener(
         const error = err instanceof Error ? err.message : String(err);
         debug.record("error", { error, stack: err instanceof Error ? err.stack : undefined });
         console.error("[ski-assistant]", err);
-        sendResponse({ kind: "error", error });
+        sendResponse(err instanceof NoListingsError ? { kind: "error", error, code: "no-listings" } : { kind: "error", error });
       });
     return true; // async response
   },

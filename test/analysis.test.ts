@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { HolidayAnalyser } from "../src/analysis/analyser";
+import { OpenMeteoGeocoder } from "../src/climate/locator";
 import { OpenMeteoClient, type ClimateHint, type ResortDataSource } from "../src/climate/openMeteo";
+import type { LlmProvider } from "../src/llm/provider";
 import { LlmAltitudeEstimator, type AltitudeEstimator } from "../src/score/elevation";
 import type { ResortFacts, ResortFactsProvider } from "../src/shared/resortFacts";
 import { AnalysisService, type PageGateway } from "../src/background/service";
@@ -39,7 +41,7 @@ describe("OpenMeteoClient", () => {
       }
       return archive(url);
     };
-    const client = new OpenMeteoClient(fetcher, () => new Date("2026-12-11T00:00:00Z"), 2);
+    const client = new OpenMeteoClient(fetcher, () => new Date("2026-12-11T00:00:00Z"), 2, new OpenMeteoGeocoder(fetcher));
     const climate = await client.lookup("Valfréjus, Valfréjus, France", 3);
     expect(urls[0]).toContain("name=Valfr%C3%A9jus");
     const archives = urls.filter((u) => u.includes("archive-api"));
@@ -59,7 +61,7 @@ describe("OpenMeteoClient", () => {
   it("uses known coordinates and the top-station elevation instead of geocoding", async () => {
     const urls: string[] = [];
     const fetcher: Fetcher = async (url) => { urls.push(url); return archive(url); };
-    const client = new OpenMeteoClient(fetcher, () => new Date("2026-12-11T00:00:00Z"), 1);
+    const client = new OpenMeteoClient(fetcher, () => new Date("2026-12-11T00:00:00Z"), 1, new OpenMeteoGeocoder(fetcher));
     const climate = await client.lookup("Val Thorens, France", 3, { latitude: 45.3, longitude: 6.58, elevationM: 3230 });
     expect(urls.some((u) => u.includes("geocoding-api"))).toBe(false);
     expect(urls[0]).toContain("elevation=3230");
@@ -70,11 +72,11 @@ describe("OpenMeteoClient", () => {
 
   it("keeps the years that loaded when one year fails, and reports no snow depth when it is missing", async () => {
     const fetcher: Fetcher = async (url) => {
-      if (url.includes("geocoding-api")) return new Response(JSON.stringify({ results: [{ name: "X", latitude: 1, longitude: 2, elevation: null }] }));
       if (url.includes("start_date=2024")) return new Response("down", { status: 500 });
       return new Response(JSON.stringify({ daily: { time: ["2025-03-01"], snowfall_sum: [1], temperature_2m_mean: [2] } }));
     };
-    const climate = await new OpenMeteoClient(fetcher, () => new Date("2026-01-01T00:00:00Z"), 2).lookup("X", 3);
+    const climate = await new OpenMeteoClient(fetcher, () => new Date("2026-01-01T00:00:00Z"), 2, new OpenMeteoGeocoder(fetcher))
+      .lookup("X", 3, { latitude: 1, longitude: 2 });
     expect(climate?.years).toEqual([
       { year: 2025, snowfallCm: 1, meanTempC: 2, daysBelowFreezing: 0, days: 1, daysWithSnowDepth: null, meanFreezingLevelM: null },
     ]);
@@ -180,7 +182,7 @@ describe("HolidayAnalyser", () => {
       JSON.stringify({ resorts: [{ location: "Obscureville, AT", topM: 2100, baseM: 1100 }, { location: "Injected", topM: 9000 }] }),
       JSON.stringify({ summary: "s", verdicts: [] }),
     ]);
-    const report = await new HolidayAnalyser(llm, climate, { facts, altitudes: new LlmAltitudeEstimator(llm) }).analyse(
+    const report = await new HolidayAnalyser(llm, climate, undefined, undefined, undefined, { facts, altitudes: new LlmAltitudeEstimator(llm) }).analyse(
       [listing("A", "Val Thorens, France", "1 Mar"), listing("B", "Obscureville, AT", "1 Mar")], 3,
     );
     expect(llm.requests[0]?.user).toContain('["Obscureville, AT"]'); // only the unknown resort is estimated
@@ -198,9 +200,34 @@ describe("HolidayAnalyser", () => {
   it("carries on without altitudes when the estimate call fails", async () => {
     const llm = new ScriptedLlm([JSON.stringify({ summary: "s", verdicts: [] })]);
     const failing: AltitudeEstimator = { estimate: async () => { throw new Error("quota"); } };
-    const report = await new HolidayAnalyser(llm, new FakeClimate(), { altitudes: failing }).analyse([listing("A", "P", "1 Mar")], 3);
-    expect(report.notes.join(" ")).toContain("Could not estimate resort altitudes (quota)");
+    const report = await new HolidayAnalyser(llm, new FakeClimate(), undefined, undefined, undefined, { altitudes: failing }).analyse([listing("A", "P", "1 Mar")], 3);
+    expect(report.notes.join(" ")).toContain("Couldn't estimate resort altitudes (quota)");
     expect(report.climate[0]?.elevation?.referenceSource).toBe("geocoder");
+  });
+
+  it("gives an unverified location no altitude and no deterministic score", async () => {
+    const climate: ResortDataSource = {
+      lookup: async (q, month) => ({ ...climateFor(q, month), elevationM: null, years: [], locationConfidence: "unverified" }),
+    };
+    const llm = new ScriptedLlm([JSON.stringify({
+      summary: "s", verdicts: [{ index: 0, snowScore: 6, snowAdjustment: 1, confidence: "low", reasoning: "", valueNotes: "", redFlags: [] }],
+    })]);
+    const report = await new HolidayAnalyser(llm, climate).analyse([listing("A", "Somewhere, X", "1 Mar")], 3);
+    expect(report.climate[0]?.elevation).toBeUndefined();
+    expect(report.verdicts[0]?.snow).toMatchObject({ method: "llm-only", finalScore: 6 });
+    expect(report.notes.join(" ")).toContain("Couldn't confirm where");
+  });
+
+  it("recomputes the same deterministic score when retrying failed listings", async () => {
+    const llm = new ScriptedLlm([
+      JSON.stringify({ summary: "s", verdicts: [] }),
+      JSON.stringify({ summary: "r", verdicts: [{ index: 0, snowAdjustment: 0.5, adjustmentReason: "x", confidence: "low", reasoning: "", valueNotes: "", redFlags: [] }] }),
+    ]);
+    const analyser = new HolidayAnalyser(llm, new FakeClimate());
+    const report = await analyser.analyse([listing("A", "Valfréjus, France", "1 Mar")], 3);
+    expect(report.verdicts).toHaveLength(0);
+    const retried = await analyser.retry(report, [0]);
+    expect(retried.verdicts[0]?.snow).toMatchObject({ method: "deterministic+llm", baseScore: 5.3, finalScore: 5.8 });
   });
 
   it("skips weather when the month is unknown, and says so", async () => {
@@ -241,6 +268,58 @@ describe("HolidayAnalyser", () => {
     );
     expect(report.verdicts).toHaveLength(0);
     expect(report.notes.join(" ")).toContain("No verdict returned for: A, B");
+  });
+
+  it("keeps the verdicts of batches that worked when a later batch fails, and says which one failed", async () => {
+    const ok = JSON.stringify({
+      summary: "S",
+      verdicts: [0, 1, 2, 3, 4].map((index) => ({ index, snowScore: 6, confidence: "low", reasoning: "", valueNotes: "", redFlags: [] })),
+    });
+    const flaky: LlmProvider = {
+      id: "flaky",
+      complete: (() => {
+        let call = 0;
+        return async () => {
+          if (++call === 2) throw new Error("gemini: couldn't reach generativelanguage.googleapis.com after 4 attempts (Failed to fetch).");
+          return ok;
+        };
+      })(),
+    };
+    const twenty = Array.from({ length: 10 }, (_, i) => listing(`L${i}`, "Valfréjus, France", "Sat 13 Mar"));
+    const seen: string[] = [];
+    const report = await new HolidayAnalyser(flaky, new FakeClimate(), (t) => seen.push(t)).analyse(twenty, null);
+    expect(report.verdicts.map((v) => v.index)).toEqual([0, 1, 2, 3, 4]);
+    expect(report.listings).toHaveLength(10); // unrated listings are still shown
+    expect(report.notes.join(" ")).toContain("Listings 6–10 (batch 2 of 2) could not be rated");
+    expect(report.notes.join(" ")).toContain("Failed to fetch");
+    expect(seen).toEqual(["Rating listings 1–5 of 10…", "Rating listings 6–10 of 10…"]);
+  });
+
+  it("stops after two failed batches in a row, and throws if nothing could be rated", async () => {
+    const down: LlmProvider = { id: "down", complete: async () => { throw new Error("offline"); } };
+    const many = Array.from({ length: 20 }, (_, i) => listing(`L${i}`, "P", "1 Mar"));
+    await expect(new HolidayAnalyser(down, new FakeClimate()).analyse(many, 3)).rejects.toThrow(/could not rate any listings: offline/);
+    let calls = 0;
+    const counting: LlmProvider = { id: "c", complete: async () => { calls++; throw new Error("offline"); } };
+    await new HolidayAnalyser(counting, new FakeClimate()).analyse(many, 3).catch(() => undefined);
+    expect(calls).toBe(2);
+  });
+
+  it("looks up resort weather a few at a time, not all at once", async () => {
+    let active = 0;
+    let peak = 0;
+    const slow: ResortDataSource = {
+      async lookup(q, month) {
+        peak = Math.max(peak, ++active);
+        await new Promise((r) => setTimeout(r, 2));
+        active--;
+        return climateFor(q, month);
+      },
+    };
+    const llm = new ScriptedLlm(Array.from({ length: 4 }, () => JSON.stringify({ summary: "", verdicts: [] })));
+    const resorts = Array.from({ length: 20 }, (_, i) => listing(`L${i}`, `Resort${i}, France`, "1 Mar"));
+    await new HolidayAnalyser(llm, slow).analyse(resorts, 3);
+    expect(peak).toBeLessThanOrEqual(4);
   });
 
   it("still caps a very long page", async () => {

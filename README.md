@@ -1,34 +1,81 @@
-# Ski Holiday Assistant (Chrome extension, MV3)
+<p align="center"><img src="docs/brand/lockup-horizontal.png" alt="Ski Holiday Assistant" width="420" /></p>
 
-Side-panel assistant for ski-holiday booking sites. Site-agnostic: an LLM of your choice
-(Claude, ChatGPT, Gemini, or any OpenAI-compatible endpoint) learns each site's layout once,
-then everything else runs locally. Snow-reliability is grounded in real historical weather
-(Open-Meteo, free, no key) rather than the model's memory.
+<p align="center"><strong>Know the snow before you book.</strong></p>
 
-## Install (personal use)
-1. Unzip `ski-holiday-assistant-extension.zip`.
-2. Chrome -> `chrome://extensions` -> enable **Developer mode** -> **Load unpacked** -> pick the folder.
-3. Open the extension's **Settings**, pick a provider, paste your API key (stored locally only).
-4. Go to a results page, click the toolbar icon (opens the side panel), press **Analyse this page**.
+A Chrome side-panel extension for ski-holiday booking sites. Open a results page, press **Analyse**, and get each
+deal rated for snow-sureness, value, altitude, slope access and what's included, for your travel month. It works
+on any booking site: an AI of your choice (your own API key) learns each site's layout once, then extraction runs
+locally. Snow reliability is grounded in years of historical weather (Open-Meteo, no key needed), not the model's memory.
+
+![Brand overview](docs/brand/brand-overview.png)
+
+> **Status:** early and actively developed (v0.2.x). Not yet on the Chrome Web Store; install it unpacked (below).
+
+## What it does
+- **Your language:** English (UK, US, Canada), French (France, Canada), Spanish, German (Germany, Switzerland, Austria), Italian and Catalan. Defaults to the browser language; change it in Settings. The AI is asked to answer in the chosen language, and numbers, units and month names follow it. Translations are machine-drafted and await native-speaker review.
+- **Your priorities:** switch on extra ratings (après-ski, family, food, bars, luxury, beginners, off-piste, snowboard, spa, quiet, cross-country, off-slope) and add a note about what matters to you; the AI rates only those, and marks ratings it is guessing. Quick access in the side panel, full control in Settings.
+- **Pinned deals:** pin up to 10 listings (from a card or the Top 5) to keep them across browser restarts, each with a snapshot of its name, resort, price, dates, ratings, photo link and the date saved, plus a link back to the page and a green pin on the map. At the limit it tells you instead of dropping an older pin. Saved in this browser's local extension storage only; never synced and never sent to the AI.
+- **Notices:** minor problems (no weather for a resort, an unconfirmed location, a batch the AI provider was too busy to rate) sit in one collapsed, dismissable section, with a one-click retry for just the missing listings.
+- **Resort facts:** locations and altitudes come from a curated dataset of 190 resorts first (from the resort-facts PR), and only then from a geocoder that is filtered by country, mountain region and altitude; places it cannot confirm are shown hollow and get no weather data.
+- **Compare at a glance:** colour-coded 1–5 mountain ratings per category (filled in halves, with the number beside them so colour is never the only signal) with a weighted overall rating (you choose the weights in Settings); the AI's explanation sits behind a toggle.
+- **Top 5 deals this session:** the best snow-and-price combinations you've analysed across sites, kept in memory only.
+- **Map:** the resorts on the page, on an offline map with cities and airports. No tile server needed; optional detailed tiles from your own provider.
+- **Listing photos, light/dark/system theme, auto-analyse next page** (opt-in; pauses itself when you leave the site, with a per-session cap).
+- **Bring your own AI:** Claude, ChatGPT, Gemini, DeepSeek or any OpenAI-compatible endpoint (e.g. Ollama). Model dropdowns load from each provider.
+
+## Supported sites
+Layouts are learned, not hard-coded, so other sites often work. Tested with real pages from:
+
+| Site | Status |
+|---|---|
+| Sunweb (sunweb.co.uk) | Working (verified in a real browser) |
+| Crystal Ski (crystalski.co.uk) | Price parsing fixed in 0.2.8; fixture-tested, awaiting a live re-check |
+| Igluski (igluski.com) | Layout learned; analysis retry fix in 0.2.9 awaiting a live re-check |
+
+## Install (unpacked)
+1. `npm install && npm run check` (needs Node.js 20+; builds into `dist/`), or unzip a release zip from the
+   [Releases](https://github.com/mattwalmsley/ski-holiday-assistant/releases) page if one is available.
+2. Chrome → `chrome://extensions` → enable **Developer mode** → **Load unpacked** → pick the `dist/` folder.
+   To update, press **Reload** on the extension card (don't remove it, or local settings are wiped).
+3. Open **Settings** (⚙ in the panel), choose a provider, paste your API key.
+4. Go to a results page, click the toolbar icon to open the side panel, press **Analyse**.
+
+## Privacy
+- Page content (the layout sample and listing text) is sent to **your chosen AI provider** only when you press Analyse
+  (or when you have turned on auto-analyse for the page you analysed). Resort names go to Open-Meteo for weather.
+- Pinned deals are stored locally in the extension (up to 10 snapshots), never synced and never sent to the AI.
+- Your API key is stored on your device in Chrome extension storage. An optional, off-by-default backup puts settings
+  in your Chrome account's sync storage.
+- There is no developer server, no analytics and no tracking. Avoid analysing logged-in or checkout pages.
+- Debug reports contain the page HTML sent to the AI; review before sharing.
+- Full draft policy: [docs/chrome-store.md](docs/chrome-store.md#3-privacy-policy-draft).
 
 ## How it works
-1. **Discovery (LLM, once per site/page type)** – `CardFinder` locates the repeated priced blocks,
-   `DomReducer` shrinks the first two to ~1-2k chars, the LLM returns a JSON *extraction schema*
-   (CSS selectors + optional regexes). `SchemaValidator` accepts only selectors/regexes (never code),
-   and the schema is test-run on the live page; on failure the error is fed back for one retry.
-2. **Extraction (no LLM)** – cached schema is applied locally. If it stops working the site is re-learned.
-3. **Analysis (LLM)** – listings + Open-Meteo history for the travel month -> structured verdicts.
+1. **Discovery (AI, once per site/page type):** `CardFinder` locates the repeated priced blocks, `DomReducer` shrinks a few to ~10k chars each, the AI returns an *extraction schema* (CSS selectors + optional regexes). `SchemaValidator` accepts only selectors/regexes (never code) and the schema is test-run on the live page; failures are fed back for one retry.
+2. **Extraction (no AI):** the cached schema is applied locally. If it stops working the site is re-learned.
+3. **Analysis (AI):** listings plus Open-Meteo history for the travel month produce structured verdicts, in batches of five.
 
-## Dev
+## Development
     npm install
-    npm run check      # typecheck + vitest + build  -> dist/
+    npm run check      # typecheck + vitest + build -> dist/
 
-Source map: `src/llm` provider adapters · `src/dom` reducer + card finder · `src/schema` validate/extract/discover/cache ·
-`src/climate` Open-Meteo · `src/analysis` analyser · `src/background` orchestration · `src/sidepanel`, `src/options` UI.
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to report a site that doesn't work and how to send a fix, and
+[CLAUDE.md](CLAUDE.md) for the architecture, directory map and coding rules (it doubles as the brief for AI coding agents).
+Brand assets and palette: [docs/brand/BRANDING.md](docs/brand/BRANDING.md). Security issues: [SECURITY.md](SECURITY.md).
 
 ## Known limits
-- Not yet exercised inside a real Chrome with the extension loaded (side panel, activeTab injection): click the toolbar
-  icon on the booking tab first, or injection is refused.
-- Open-Meteo is ERA5 reanalysis (~10-25 km): it under-represents high-altitude snowfall; the UI says so.
-- Default model names (gpt-4o-mini, gemini-2.0-flash, claude-sonnet-5-5) are editable in Settings.
-- Page content is sent to your chosen LLM only when you click Analyse; avoid logged-in/checkout pages.
+- Open-Meteo is ERA5 reanalysis (~10–25 km): it under-represents high-altitude snowfall; the UI says so. Snow figures are historical estimates, not a forecast.
+- Pages that load more results without changing the URL aren't picked up by auto-analyse.
+- Many real-browser behaviours (side panel layout, map, auto-analyse) are covered by unit tests with fakes, not end-to-end tests.
+
+## Third-party assets
+- Icons: Material Design icons (Apache-2.0), paths bundled in `src/ui/icons.ts`.
+- Map: Leaflet (BSD-2-Clause); country outlines from Natural Earth (public domain) via `world-atlas` (ISC) and `topojson-client` (ISC), shipped as `countries-50m.json`; cities and airports from Natural Earth too (`assets/places.json`, built by `scripts/build-places.py`). Map tiles are opt-in and come from your own provider.
+- Brand artwork (logo, icons, promo tiles) from the project brand kit. Its wordmark and promo text were set in Outfit and Inter (SIL OFL); they are outlined in the artwork and no font is bundled in the extension.
+
+## Disclaimer
+Independent project, not affiliated with or endorsed by any booking site or AI provider named here. Snow figures are
+historical estimates, not a forecast, and AI output can be wrong: check the resort's own snow reports before booking.
+
+## License
+[MIT](LICENSE). Third-party components keep their own licences, listed above.

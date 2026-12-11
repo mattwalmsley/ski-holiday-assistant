@@ -2,6 +2,7 @@ import type { ExtractionDiagnostics, ExtractionResult, ExtractionSchema, FieldRu
 
 const CURRENCIES: Readonly<Record<string, string>> = { "£": "GBP", "€": "EUR", "$": "USD", CHF: "CHF" };
 const PRICE = /(£|€|\$|CHF)\s?(\d[\d.,]*)/;
+const CURRENCY_SYMBOL = /£|€|\$|CHF/;
 
 /** Applies a validated schema to a document. Pure DOM work, no LLM, no network. */
 export class SchemaExtractor {
@@ -14,7 +15,7 @@ export class SchemaExtractor {
     for (const card of cards) {
       const values = this.readFields(card, schema);
       for (const key of Object.keys(values)) fieldHits[key] = (fieldHits[key] ?? 0) + 1;
-      const listing = this.toListing(values);
+      const listing = this.toListing(values, findImageUrl(card));
       if (listing) listings.push(listing);
     }
     const diagnostics: ExtractionDiagnostics = { cardsMatched: cards.length, fieldHits };
@@ -40,13 +41,31 @@ export class SchemaExtractor {
   private readFields(card: Element, schema: ExtractionSchema): Record<string, string> {
     const values: Record<string, string> = {};
     for (const [key, rule] of Object.entries(schema.fields)) {
-      const value = this.readField(card, rule);
+      let value = this.readField(card, rule);
+      if (value && key === "price") value = this.withCurrency(card, rule, value);
       if (value) values[key] = value;
     }
     return values;
   }
 
-  private toListing(values: Record<string, string>): Listing | null {
+  /**
+   * Sites often split a price across elements (`<span>£</span><span>1080</span><span>pp</span>`), so the
+   * selector the AI picks yields a bare "1080". Borrow the symbol from the enclosing element when so.
+   */
+  private withCurrency(card: Element, rule: FieldRule, value: string): string {
+    if (CURRENCY_SYMBOL.test(value) || !/^\d[\d.,]*$/.test(value) || rule.selector === "" || rule.attribute) return value;
+    const target = card.querySelector(rule.selector);
+    for (let el = target?.parentElement ?? null, hops = 0; el && hops < 3 && card.contains(el); el = el.parentElement, hops++) {
+      const text = (el.textContent ?? "").replace(/\s+/g, " ");
+      const at = text.indexOf(value);
+      const before = at > 0 ? text.slice(Math.max(0, at - 6), at) : "";
+      const symbol = /(£|€|\$|CHF)\s?$/.exec(before)?.[1];
+      if (symbol) return `${symbol}${value}`;
+    }
+    return value;
+  }
+
+  private toListing(values: Record<string, string>, imageUrl: string | null): Listing | null {
     const name = values["name"];
     if (!name) return null;
 
@@ -62,6 +81,7 @@ export class SchemaExtractor {
       price: parsed?.amount ?? null,
       currency: parsed?.currency ?? null,
       extras: rest,
+      ...(imageUrl ? { imageUrl } : {}),
     };
   }
 
@@ -85,4 +105,66 @@ export class SchemaExtractor {
     const amount = Number.parseFloat(digits);
     return Number.isFinite(amount) ? { amount, currency: CURRENCIES[symbol] ?? symbol } : null;
   }
+}
+
+const PLAIN_SRC_ATTRS: readonly string[] = ["data-src", "data-lazy-src", "data-original", "src"];
+/** Class/attribute hints that an <img> is a blurred or tiny stand-in shown until the real photo loads. */
+const PLACEHOLDER = /placeholder|blur|skeleton|lazyload-?pre|spacer|loading|1x1|pixel/i;
+const MAX_URL = 2000;
+
+interface Candidate {
+  readonly url: string;
+  /** Best guess at the image's pixel width; 0 when unknown. */
+  readonly width: number;
+  readonly placeholder: boolean;
+}
+
+/**
+ * The best photo URL inside a card, https only. Prefers real photos over lazy-load placeholders and
+ * the widest source available (srcset descriptors, then the width the browser actually loaded).
+ */
+export function findImageUrl(card: Element): string | null {
+  const base = card.ownerDocument.baseURI;
+  const candidates: Candidate[] = [];
+  for (const img of Array.from(card.querySelectorAll("img"))) {
+    const placeholder = PLACEHOLDER.test(img.className) || PLACEHOLDER.test(img.getAttribute("src") ?? "");
+    const loaded = (img as HTMLImageElement).naturalWidth || 0;
+    const sets = [img.getAttribute("srcset"), img.getAttribute("data-srcset")];
+    for (const set of sets) if (set) candidates.push(...fromSrcset(set, base, placeholder));
+    const current = (img as HTMLImageElement).currentSrc;
+    if (current) pushUrl(candidates, current, base, loaded, placeholder);
+    for (const attr of PLAIN_SRC_ATTRS) pushUrl(candidates, img.getAttribute(attr) ?? "", base, loaded, placeholder);
+  }
+  for (const source of Array.from(card.querySelectorAll("picture source"))) {
+    candidates.push(...fromSrcset(source.getAttribute("srcset") ?? "", base, false));
+  }
+  // Real photos first, then the widest; stable order (page order) otherwise.
+  const best = candidates
+    .map((c, order) => ({ c, order }))
+    .sort((a, b) => Number(a.c.placeholder) - Number(b.c.placeholder) || b.c.width - a.c.width || a.order - b.order)[0];
+  return best?.c.url ?? null;
+}
+
+function pushUrl(out: Candidate[], raw: string, base: string, width: number, placeholder: boolean): void {
+  const value = raw.trim();
+  if (value === "" || value.startsWith("data:")) return;
+  try {
+    const url = new URL(value, base);
+    if (url.protocol === "https:" && url.href.length <= MAX_URL) out.push({ url: url.href, width, placeholder });
+  } catch {
+    // not a URL
+  }
+}
+
+/** "a.jpg 400w, b.jpg 800w" (or 1x/2x) -> candidates carrying their declared width. */
+function fromSrcset(srcset: string, base: string, placeholder: boolean): Candidate[] {
+  const out: Candidate[] = [];
+  for (const part of srcset.split(/,\s+|,(?=\S+\s+\d)/)) {
+    const [url, descriptor] = part.trim().split(/\s+/);
+    if (!url) continue;
+    const n = Number.parseFloat(descriptor ?? "");
+    const width = Number.isFinite(n) ? (descriptor?.endsWith("x") ? n * 400 : n) : 0;
+    pushUrl(out, url, base, width, placeholder);
+  }
+  return out;
 }

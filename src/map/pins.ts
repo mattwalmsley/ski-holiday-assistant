@@ -1,7 +1,8 @@
 import type { Deal } from "../deals/deals";
+import type { PinnedDeal } from "../pinned/pinned";
 import type { AnalysisReport } from "../types";
 
-export type PinKind = "page" | "deal";
+export type PinKind = "page" | "deal" | "pinned";
 
 /** One place on the map. Several listings in the same resort share a pin. */
 export interface MapPin {
@@ -14,6 +15,8 @@ export interface MapPin {
   readonly detail: string;
   /** DOM id of the card / list item this pin points to. */
   readonly targetId: string;
+  /** The place could not be confirmed (a namesake elsewhere is possible); drawn hollow with a warning. */
+  readonly uncertain?: boolean;
 }
 
 export const cardId = (index: number): string => `card-${index}`;
@@ -42,6 +45,27 @@ export function pinsFromReport(report: AnalysisReport, order: readonly number[])
       label: climate.resort.split(",")[0]?.trim() || climate.resort,
       detail: `${count} listing${count === 1 ? "" : "s"}${climate.elevationM !== null ? ` · village ~${Math.round(climate.elevationM)} m` : ""}`,
       targetId: cardId(first),
+      ...(climate.locationConfidence === "unverified" ? { uncertain: true } : {}),
+    });
+  }
+  return pins;
+}
+
+export const pinnedElementId = (id: string): string => `pinned-${id}`;
+
+export function pinsFromPinned(pinned: readonly PinnedDeal[]): MapPin[] {
+  const pins: MapPin[] = [];
+  for (const p of pinned) {
+    if (!valid(p.latitude, p.longitude)) continue;
+    pins.push({
+      id: `pinned:${p.id}`,
+      kind: "pinned",
+      latitude: p.latitude,
+      longitude: p.longitude as number,
+      label: p.name,
+      detail: [p.priceText, p.location].filter(Boolean).join(" · "),
+      targetId: pinnedElementId(p.id),
+      ...(p.locationUnverified ? { uncertain: true } : {}),
     });
   }
   return pins;
@@ -60,8 +84,9 @@ export function pinsFromDeals(deals: readonly Deal[]): MapPin[] {
       latitude: d.latitude,
       longitude: d.longitude as number,
       label: d.name,
-      detail: [d.priceText, `❄ ${d.snowScore}/10`].filter(Boolean).join(" · "),
+      detail: [d.priceText, `${d.snowScore}/10`].filter(Boolean).join(" · "),
       targetId: dealId(dealKey(d)),
+      ...(d.locationUnverified ? { uncertain: true } : {}),
     });
   }
   return pins;
