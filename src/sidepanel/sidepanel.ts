@@ -45,10 +45,10 @@ async function execute(tabId: number, url: string, type: "ANALYSE" | "RELEARN", 
   const token = tracker.begin(tabId, url);
   const month = monthSelect.value === "auto" ? null : Number.parseInt(monthSelect.value, 10);
   const request: PanelRequest = type === "ANALYSE" ? { type, tabId, month } : { type, tabId };
-  analyseBtn.disabled = relearnBtn.disabled = true;
+  setBusy(true, type === "RELEARN" ? relearnBtn : analyseBtn);
   if (mode === "manual") resultsEl.replaceChildren();
   resultsEl.setAttribute("aria-busy", "true");
-  setStatus(mode === "auto" ? "Analysing the new page…" : "Starting…", false);
+  setStatus(mode === "auto" ? "Analysing the new page…" : type === "RELEARN" ? "Re-learning this site…" : "Analysing this page…", false);
   try {
     const response = (await chrome.runtime.sendMessage(request)) as PanelResponse;
     const current = await chrome.tabs.get(tabId).catch(() => null);
@@ -78,7 +78,7 @@ async function execute(tabId: number, url: string, type: "ANALYSE" | "RELEARN", 
     return "error";
   } finally {
     resultsEl.removeAttribute("aria-busy");
-    analyseBtn.disabled = relearnBtn.disabled = false;
+    setBusy(false);
   }
 }
 
@@ -123,9 +123,29 @@ async function ensureSiteAccess(url: string | undefined): Promise<boolean> {
   return chrome.permissions.request({ origins: [origin] });
 }
 
+let busy = false;
+
+/** Disables both buttons and shows a spinner on the one that was pressed (and beside the status text). */
+function setBusy(on: boolean, pressed?: HTMLButtonElement): void {
+  busy = on;
+  analyseBtn.disabled = relearnBtn.disabled = on;
+  for (const b of [analyseBtn, relearnBtn]) {
+    b.classList.toggle("busy", on && b === pressed);
+    b.querySelector(".spinner")?.remove();
+    if (on && b === pressed) b.append(spinner());
+    if (b === analyseBtn || b === relearnBtn) b.setAttribute("aria-busy", on && b === pressed ? "true" : "false");
+  }
+}
+
+function spinner(): HTMLElement {
+  const s = el("span", "spinner");
+  s.setAttribute("aria-hidden", "true");
+  return s;
+}
+
 function setStatus(text: string, isError: boolean): void {
-  statusEl.textContent = text;
   statusEl.className = isError ? "status error" : "status";
+  statusEl.replaceChildren(...(busy && !isError && text !== "" ? [spinner()] : []), document.createTextNode(text));
 }
 
 let weights: Weights = DEFAULT_WEIGHTS;

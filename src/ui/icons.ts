@@ -11,28 +11,86 @@ export const ICON_PATHS = {
   sync: "M12 4V1L8 5l4 4V6c3.31 0 6 2.69 6 6 0 1.01-.25 1.97-.7 2.8l1.46 1.46C19.54 15.03 20 13.57 20 12c0-4.42-3.58-8-8-8zm0 14c-3.31 0-6-2.69-6-6 0-1.01.25-1.97.7-2.8L5.24 7.74C4.46 8.97 4 10.43 4 12c0 4.42 3.58 8 8 8v3l4-4-4-4v3z",
 } as const;
 
-export type IconName = keyof typeof ICON_PATHS;
+/** An icon built from one or more shapes; `hole` cuts a circle out of the shapes drawn before `overHole`. */
+interface Shape {
+  readonly d: string;
+  readonly transform?: string;
+}
+export interface IconDef {
+  readonly shapes: readonly Shape[];
+  readonly hole?: { readonly cx: number; readonly cy: number; readonly r: number };
+}
+
+/** Material "find_in_page": a magnifying glass on a page. */
+const FIND_IN_PAGE =
+  "M20 19.59V8l-6-6H6c-1.1 0-1.99.9-1.99 2L4 20c0 1.1.89 2 1.99 2H18c.45 0 .85-.15 1.19-.4l-4.43-4.43c-.8.52-1.74.83-2.76.83-2.76 0-5-2.24-5-5s2.24-5 5-5 5 2.24 5 5c0 1.02-.31 1.96-.83 2.75L20 19.59zM9 13c0 1.66 1.34 3 3 3s3-1.34 3-3-1.34-3-3-3-3 1.34-3 3z";
+/** Material "psychology": a head with a gear for a brain. */
+const PSYCHOLOGY_A = "M13 8.57a1.43 1.43 0 1 0 0 2.86 1.43 1.43 0 0 0 0-2.86z";
+const PSYCHOLOGY_B =
+  "M13 3C9.25 3 6.2 5.94 6.02 9.64L4.1 12.2a.5.5 0 0 0 .4.8H6v3c0 1.1.9 2 2 2h1v3h7v-4.68A6.999 6.999 0 0 0 13 3zm3 7c0 .13-.01.26-.02.39l.83.66c.08.06.1.16.05.25l-.8 1.39c-.05.09-.16.12-.24.09l-.99-.4c-.21.16-.43.29-.67.39L14 13.83c-.01.1-.1.17-.2.17h-1.6c-.1 0-.18-.07-.2-.17l-.15-1.06c-.25-.1-.47-.23-.68-.39l-.99.4c-.09.03-.2 0-.25-.09l-.8-1.39a.19.19 0 0 1 .05-.25l.84-.66c-.01-.13-.02-.26-.02-.39s.02-.27.04-.39l-.85-.66c-.08-.06-.1-.16-.05-.26l.8-1.38c.05-.09.15-.12.24-.09l1 .4c.2-.15.43-.29.67-.39L12 6.17c.02-.1.1-.17.2-.17h1.6c.1 0 .18.07.2.17l.15 1.06c.24.1.46.23.67.39l1-.4c.09-.03.2 0 .24.09l.8 1.38a.2.2 0 0 1-.05.26l-.85.66c.03.12.04.25.04.39z";
+const REFRESH = ICON_PATHS.refresh;
+
+export const ICONS: Readonly<Record<string, IconDef>> = {
+  ...Object.fromEntries(Object.entries(ICON_PATHS).map(([k, d]) => [k, { shapes: [{ d }] } as IconDef])),
+  analyse: { shapes: [{ d: FIND_IN_PAGE }] },
+  /** No single Material icon pairs a brain with a refresh arrow, so this composes two: psychology + refresh badge. */
+  relearn: {
+    shapes: [
+      { d: PSYCHOLOGY_A, transform: "translate(-1.5 -1.5) scale(.9)" },
+      { d: PSYCHOLOGY_B, transform: "translate(-1.5 -1.5) scale(.9)" },
+      { d: REFRESH, transform: "translate(10.2 10.2) scale(.6)" },
+    ],
+    hole: { cx: 17.4, cy: 17.4, r: 6.6 },
+  },
+};
+
+export type IconName = keyof typeof ICON_PATHS | "analyse" | "relearn";
 
 const SVG_NS = "http://www.w3.org/2000/svg";
+let maskCounter = 0;
 
-export function iconSvg(name: IconName): SVGSVGElement {
+export function iconSvg(name: IconName, size = 18): SVGSVGElement {
+  const def = ICONS[name];
   const svg = document.createElementNS(SVG_NS, "svg");
   svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("width", "18");
-  svg.setAttribute("height", "18");
+  svg.setAttribute("width", String(size));
+  svg.setAttribute("height", String(size));
   svg.setAttribute("aria-hidden", "true");
   svg.setAttribute("focusable", "false");
-  const path = document.createElementNS(SVG_NS, "path");
-  path.setAttribute("d", ICON_PATHS[name]);
-  path.setAttribute("fill", "currentColor");
-  svg.append(path);
+  if (!def) return svg;
+  const draw = (shape: Shape, fill: string): SVGPathElement => {
+    const path = document.createElementNS(SVG_NS, "path");
+    path.setAttribute("d", shape.d);
+    path.setAttribute("fill", fill);
+    if (shape.transform) path.setAttribute("transform", shape.transform);
+    return path;
+  };
+  const refresh = def.hole ? def.shapes[def.shapes.length - 1] : undefined;
+  const base = def.hole ? def.shapes.slice(0, -1) : def.shapes;
+  if (def.hole && refresh) {
+    // Punch a hole around the badge so the arrow reads on any button background.
+    const id = `icon-hole-${++maskCounter}`;
+    const mask = document.createElementNS(SVG_NS, "mask");
+    mask.setAttribute("id", id);
+    const white = document.createElementNS(SVG_NS, "rect");
+    for (const [k, v] of Object.entries({ x: "0", y: "0", width: "24", height: "24", fill: "#fff" })) white.setAttribute(k, v);
+    const cut = document.createElementNS(SVG_NS, "circle");
+    for (const [k, v] of Object.entries({ cx: String(def.hole.cx), cy: String(def.hole.cy), r: String(def.hole.r), fill: "#000" })) cut.setAttribute(k, v);
+    mask.append(white, cut);
+    const group = document.createElementNS(SVG_NS, "g");
+    group.setAttribute("mask", `url(#${id})`);
+    group.append(...base.map((shape) => draw(shape, "currentColor")));
+    svg.append(mask, group, draw(refresh, "currentColor"));
+  } else {
+    svg.append(...base.map((shape) => draw(shape, "currentColor")));
+  }
   return svg;
 }
 
-/** Fills every `<span data-icon="name">` in the document with its icon. */
+/** Fills every `<span data-icon="name">` in the document with its icon (`data-size` overrides 18px). */
 export function hydrateIcons(root: ParentNode): void {
   for (const span of Array.from(root.querySelectorAll<HTMLElement>("[data-icon]"))) {
-    const name = span.dataset["icon"] as IconName | undefined;
-    if (name && name in ICON_PATHS) span.replaceChildren(iconSvg(name));
+    const name = span.dataset["icon"] ?? "";
+    if (name in ICONS) span.replaceChildren(iconSvg(name as IconName, Number(span.dataset["size"] ?? 18)));
   }
 }
