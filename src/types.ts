@@ -84,6 +84,10 @@ export interface ListingVerdict {
   readonly reasoning: string;
   readonly valueNotes: string;
   readonly redFlags: readonly string[];
+  /** 1-5: how easy it is to reach the slopes (ski-in/out, lifts nearby). Absent if the AI did not say. */
+  readonly convenience?: number;
+  /** 1-5: how much is included (lift pass, equipment, flights, board). */
+  readonly inclusions?: number;
 }
 
 export interface AnalysisReport {

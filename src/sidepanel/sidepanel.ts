@@ -1,4 +1,5 @@
 import type { PanelRequest, PanelResponse, ProgressMessage } from "../messages";
+import { CATEGORIES, DEFAULT_WEIGHTS, overallRating, ratingsFor, type Weights } from "../compare/ratings";
 import { DealsStore, dealsFromReport, topDeals } from "../deals/deals";
 import { createChromeSettings, sessionArea } from "../settings/chrome";
 import { applyTheme, nextTheme, themeButtonLabel } from "../theme";
@@ -76,23 +77,64 @@ function setStatus(text: string, isError: boolean): void {
   statusEl.className = isError ? "status error" : "status";
 }
 
+let weights: Weights = DEFAULT_WEIGHTS;
+
+/** Five snowflakes, `stars` of them filled. Screen readers get the number instead of the glyphs. */
+function flakes(stars: number, label: string): HTMLElement {
+  const wrap = el("span", "flakes");
+  wrap.setAttribute("role", "img");
+  wrap.setAttribute("aria-label", `${label}: ${stars} out of 5`);
+  for (let i = 1; i <= 5; i++) {
+    const flake = el("span", i <= Math.round(stars) ? "flake on" : "flake", "❄");
+    flake.setAttribute("aria-hidden", "true");
+    wrap.append(flake);
+  }
+  return wrap;
+}
+
 function render(report: AnalysisReport): void {
   if (report.summary) resultsEl.append(el("p", "summary", report.summary));
   for (const note of report.notes) resultsEl.append(el("p", "note", note));
 
-  report.listings.forEach((listing, index) => {
+  const rows = report.listings.map((listing, index) => {
+    const ratings = ratingsFor(report, index);
+    return { listing, index, ratings, overall: overallRating(ratings, weights) };
+  });
+  // Best overall first, so the comparison reads top-down; unrated listings sink.
+  rows.sort((a, b) => (b.overall ?? -1) - (a.overall ?? -1) || a.index - b.index);
+
+  for (const { listing, index, ratings, overall } of rows) {
     const verdict = report.verdicts.find((v) => v.index === index);
     const card = el("section", "card");
     const head = el("div", "card-head");
     head.append(el("h3", undefined, listing.name));
-    if (verdict) head.append(el("span", `badge s${bucket(verdict.snowScore)}`, `❄ ${verdict.snowScore}/10`));
+    if (overall !== null) {
+      const score = el("div", "overall");
+      score.append(flakes(overall, "Overall"), el("span", "overall-num", overall.toFixed(1)));
+      head.append(score);
+    }
     card.append(head);
     card.append(el("p", "meta", [listing.location, listing.dates, listing.priceText].filter(Boolean).join(" · ")));
-    if (verdict) card.append(...verdictBlocks(verdict));
-    const climate = report.climate.find((c) => c.resort === listing.location);
-    if (climate) card.append(climateTable(climate));
+
+    const grid = el("dl", "ratings");
+    for (const category of CATEGORIES) {
+      const stars = ratings[category.id];
+      if (stars === undefined || weights[category.id] <= 0) continue;
+      const value = el("dd");
+      value.append(flakes(stars, category.label));
+      grid.append(el("dt", undefined, category.label), value);
+    }
+    card.append(grid);
+
+    if (verdict) {
+      const more = el("details", "more");
+      more.append(el("summary", undefined, "Why these ratings"), ...verdictBlocks(verdict));
+      const climate = report.climate.find((c) => c.resort === listing.location);
+      if (climate) more.append(climateTable(climate));
+      card.append(more);
+    }
     resultsEl.append(card);
-  });
+  }
 }
 
 function bucket(score: number): "low" | "mid" | "high" {
@@ -103,7 +145,7 @@ function verdictBlocks(v: ListingVerdict): HTMLElement[] {
   const blocks: HTMLElement[] = [
     el("p", undefined, v.reasoning),
     el("p", "value", `Value: ${v.valueNotes}`),
-    el("p", "conf", `Confidence: ${v.confidence}`),
+    el("p", "conf", `AI confidence: ${v.confidence}`),
   ];
   if (v.redFlags.length > 0) {
     const ul = el("ul", "flags");
@@ -169,7 +211,9 @@ const { preferences } = createChromeSettings();
 const themeBtn = $<HTMLButtonElement>("theme-toggle");
 
 async function initTheme(): Promise<void> {
-  let current = (await preferences.load()).theme;
+  const loaded = await preferences.load();
+  weights = loaded.weights;
+  let current = loaded.theme;
   const paint = (): void => {
     applyTheme(document.documentElement, current);
     const { icon, label } = themeButtonLabel(current);
@@ -230,3 +274,13 @@ async function renderDeals(): Promise<void> {
 
 $("clear-deals").addEventListener("click", () => void deals.clear().then(renderDeals));
 void renderDeals();
+
+// Pick up weight/theme changes made on the settings page without reopening the panel.
+chrome.storage.onChanged.addListener((changes, area) => {
+  if (area === "sync" && changes["preferences"]) {
+    void preferences.load().then((p) => {
+      weights = p.weights;
+      applyTheme(document.documentElement, p.theme);
+    });
+  }
+});

@@ -91,8 +91,9 @@ export class HolidayAnalyser {
       "Return JSON:",
       `{"summary": "<2-3 sentences comparing the options>",`,
       ` "verdicts": [{"index": <number>, "snowScore": <1-10>, "confidence": "low"|"medium"|"high",`,
-      `   "reasoning": "<snow reliability for that month, mention altitude and the data>",`,
-      `   "valueNotes": "<what is/isn't included, price fairness>", "redFlags": ["..."]}]}`,
+      `   "convenience": <1-5, 5 = ski-in/ski-out or lifts at the door>, "inclusions": <1-5, 5 = lift pass, equipment and flights all included>,`,
+      `   "reasoning": "<snow reliability for that month, mention altitude and the data; max 30 words>",`,
+      `   "valueNotes": "<what is/isn't included, price fairness; max 25 words>", "redFlags": ["<max 3, each under 10 words>"]}]}`,
       "One verdict per listing index. snowScore 10 = very reliable snow for that month.",
     ].join("\n");
   }
@@ -110,6 +111,8 @@ export class HolidayAnalyser {
         if (!v || index === null || score === null || index < from || index >= to) continue;
         const confidence = asString(v["confidence"]);
         const flags = v["redFlags"];
+        const convenience = asNumber(v["convenience"]);
+        const inclusions = asNumber(v["inclusions"]);
         verdicts.push({
           index,
           snowScore: Math.min(10, Math.max(1, Math.round(score))),
@@ -117,6 +120,8 @@ export class HolidayAnalyser {
           reasoning: asString(v["reasoning"]) ?? "",
           valueNotes: asString(v["valueNotes"]) ?? "",
           redFlags: Array.isArray(flags) ? (flags as unknown[]).filter((f): f is string => typeof f === "string") : [],
+          ...(convenience !== null ? { convenience } : {}),
+          ...(inclusions !== null ? { inclusions } : {}),
         });
       }
     }

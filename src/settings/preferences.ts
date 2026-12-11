@@ -1,5 +1,6 @@
 import type { StorageAreaLike } from "./repository";
-import { asRecord, asString } from "../util";
+import { CATEGORIES, DEFAULT_WEIGHTS, type Weights } from "../compare/ratings";
+import { asNumber, asRecord, asString } from "../util";
 
 export type ThemePreference = "system" | "light" | "dark";
 
@@ -7,9 +8,11 @@ export interface Preferences {
   readonly theme: ThemePreference;
   /** Mirror settings (including the API key) to the user's Chrome account. Off by default. */
   readonly backupToAccount: boolean;
+  /** How much each rating category counts (0 = hidden). */
+  readonly weights: Weights;
 }
 
-export const DEFAULT_PREFERENCES: Preferences = { theme: "system", backupToAccount: false };
+export const DEFAULT_PREFERENCES: Preferences = { theme: "system", backupToAccount: false, weights: DEFAULT_WEIGHTS };
 const KEY = "preferences";
 
 /** Non-secret UI preferences; never contains the API key. */
@@ -22,10 +25,21 @@ export class PreferencesRepository {
     return {
       theme: theme === "light" || theme === "dark" ? theme : "system",
       backupToAccount: raw?.["backupToAccount"] === true,
+      weights: parseWeights(raw?.["weights"]),
     };
   }
 
   async save(prefs: Preferences): Promise<void> {
     await this.area.set({ [KEY]: prefs });
   }
+}
+
+function parseWeights(raw: unknown): Weights {
+  const r = asRecord(raw);
+  const out = { ...DEFAULT_WEIGHTS };
+  for (const { id } of CATEGORIES) {
+    const n = asNumber(r?.[id]);
+    if (n !== null) out[id] = Math.min(3, Math.max(0, Math.round(n)));
+  }
+  return out;
 }

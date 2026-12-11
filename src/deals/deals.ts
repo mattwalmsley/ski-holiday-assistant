@@ -1,5 +1,6 @@
 import type { StorageAreaLike } from "../settings/repository";
 import type { AnalysisReport } from "../types";
+import { typicalPrice, valueFactor } from "../compare/value";
 import { asRecord, asString } from "../util";
 
 /** One analysed listing, kept for the "best deals this session" panel. */
@@ -19,16 +20,6 @@ export interface Deal {
 
 const KEY = "sessionDeals";
 const MAX_STORED = 200;
-const VALUE_FLOOR = 0.5;
-const VALUE_CEIL = 1.5;
-
-const median = (values: readonly number[]): number | null => {
-  if (values.length === 0) return null;
-  const sorted = [...values].sort((a, b) => a - b);
-  const mid = Math.floor(sorted.length / 2);
-  return sorted.length % 2 === 1 ? (sorted[mid] ?? null) : (((sorted[mid - 1] ?? 0) + (sorted[mid] ?? 0)) / 2);
-};
-
 /**
  * dealScore = snowScore x valueFactor, where valueFactor compares a listing's price with the
  * median price of the same results page (clamped to 0.5-1.5). Normalising within a page keeps
@@ -41,15 +32,12 @@ export function dealsFromReport(report: AnalysisReport, pageUrl: string, now: Da
   } catch {
     return [];
   }
-  const typical = median(report.listings.map((l) => l.price).filter((p): p is number => p !== null && p > 0));
+  const typical = typicalPrice(report.listings.map((l) => l.price));
   const deals: Deal[] = [];
   report.listings.forEach((listing, index) => {
     const verdict = report.verdicts.find((v) => v.index === index);
     if (!verdict) return;
-    const factor =
-      typical !== null && listing.price !== null && listing.price > 0
-        ? Math.min(VALUE_CEIL, Math.max(VALUE_FLOOR, typical / listing.price))
-        : 1;
+    const factor = valueFactor(listing.price, typical);
     deals.push({
       site, pageUrl, name: listing.name, location: listing.location, dates: listing.dates,
       priceText: listing.priceText, price: listing.price, currency: listing.currency,

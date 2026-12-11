@@ -32,6 +32,15 @@
     .badge.shigh { background: var(--good-bg); color: var(--good-fg); }
     .badge.smid { background: var(--mid-bg); color: var(--mid-fg); }
     .badge.slow { background: var(--bad-bg); color: var(--bad-fg); }
+    .overall { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
+    .overall-num { font-weight: 700; font-variant-numeric: tabular-nums; }
+    .flakes { display: inline-flex; gap: 1px; letter-spacing: 0; }
+    .flake { color: var(--border); font-size: 13px; }
+    .flake.on { color: var(--accent); }
+    .ratings { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 8px 0; }
+    .ratings dt { color: var(--muted); font-size: 12.5px; }
+    .ratings dd { margin: 0; justify-self: end; }
+    details.more { border-top: 1px solid var(--border); padding-top: 6px; margin-top: 6px; }
     .card p { margin: 6px 0; }
     .conf, .value { color: var(--muted); font-size: 12.5px; }
     .flags { margin: 6px 0; padding-left: 18px; color: var(--bad-fg); }
