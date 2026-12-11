@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>Ski Holiday Assistant</title>
+  <title data-i18n="extName">Ski Holiday Assistant</title>
   <link rel="stylesheet" href="tokens.css" />
   <link rel="stylesheet" href="theme.css" />
   <link rel="stylesheet" href="leaflet.css" />
@@ -54,11 +54,13 @@
     .deals .deal-main { display: flex; gap: 8px; min-width: 0; }
     .overall { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
     .overall-num { font-weight: 700; font-variant-numeric: tabular-nums; }
-    .flakes { display: inline-flex; gap: 1px; letter-spacing: 0; }
-    .flake { color: var(--border); font-size: 13px; }
-    .flake.on { color: var(--rate-mid); }
-    .flakes.lvl-low .flake.on { color: var(--rate-low); }
-    .flakes.lvl-high .flake.on { color: var(--rate-high); }
+    .mtns { display: inline-flex; gap: 1px; }
+    .mtn { position: relative; display: inline-block; width: 15px; height: 13px; color: var(--border-strong); }
+    .mtn svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    .mtn-on { color: var(--rate-mid); }
+    .mtn-on.half { clip-path: inset(0 50% 0 0); }
+    .lvl-low .mtn-on { color: var(--rate-low); }
+    .lvl-high .mtn-on { color: var(--rate-high); }
     .stars-num { font-size: 12px; color: var(--muted); font-variant-numeric: tabular-nums; margin-left: 4px; }
     .ratings dd { display: flex; align-items: center; justify-content: flex-end; }
     .ratings { display: grid; grid-template-columns: 1fr auto; gap: 4px 12px; margin: 8px 0; }
@@ -98,49 +100,48 @@
 <body>
   <div class="app">
     <header>
-      <h1><img class="brand-mark" src="icons/mark.svg" width="22" height="22" alt="" /> Ski Holiday Assistant</h1>
+      <h1><img class="brand-mark" src="icons/mark.svg" width="22" height="22" alt="" /> <span data-i18n="extName">Ski Holiday Assistant</span></h1>
       <div class="header-actions">
-        <button id="theme-toggle" class="icon" type="button" aria-label="Theme: system. Click to change."></button>
-        <button id="open-options" class="icon" type="button" aria-label="Settings" title="Settings"><span data-icon="settings"></span></button>
+        <button id="theme-toggle" class="icon" type="button" ></button>
+        <button id="open-options" class="icon" type="button" data-i18n-attr="aria-label:settings;title:settings" aria-label="Settings" title="Settings"><span data-icon="settings"></span></button>
       </div>
     </header>
-    <section class="controls" aria-label="Analyse this page">
+    <section class="controls" data-i18n-attr="aria-label:analysePage" aria-label="Analyse this page">
       <div class="actions">
-        <button id="analyse" class="primary iconbtn" type="button" aria-label="Analyse this page" title="Analyse this page"><span data-icon="analyse" data-size="24"></span></button>
-        <button id="relearn" class="iconbtn" type="button" aria-label="Re-learn this site's layout" title="Re-learn this site's layout: forget it and ask the AI again"><span data-icon="relearn" data-size="24"></span></button>
+        <button id="analyse" class="primary iconbtn" type="button" data-i18n-attr="aria-label:analysePage;title:analysePage" aria-label="Analyse this page" title="Analyse this page"><span data-icon="analyse" data-size="24"></span></button>
+        <button id="relearn" class="iconbtn" type="button" data-i18n-attr="aria-label:relearnLabel;title:relearnTitle" aria-label="Re-learn this site's layout" title="Re-learn this site's layout: forget it and ask the AI again"><span data-icon="relearn" data-size="24"></span></button>
       </div>
-      <label class="month">Travel month
+      <label class="month"><span data-i18n="travelMonth">Travel month</span>
         <select id="month">
-          <option value="auto">Auto-detect</option>
-          <option value="12">December</option><option value="1">January</option><option value="2">February</option>
-          <option value="3">March</option><option value="4">April</option>
+          <option value="auto" data-i18n="monthAuto">Auto-detect</option>
+          <!-- Month names are filled in from Intl in the user's language -->
         </select>
       </label>
-      <label class="auto"><input id="auto" type="checkbox" /> Auto-analyse when I go to the next page</label>
+      <label class="auto"><input id="auto" type="checkbox" /> <span data-i18n="autoAnalyse">Auto-analyse when I go to the next page</span></label>
       <p id="auto-status" class="auto-status" role="status" aria-live="polite" hidden></p>
       <details class="diag">
-        <summary>Troubleshooting</summary>
+        <summary data-i18n="troubleshooting">Troubleshooting</summary>
         <div class="secondary">
-          <button id="download-debug" type="button" title="Save a JSON report of the last run for debugging">Download report</button>
-          <button id="copy-debug" type="button" title="Copy the same report to the clipboard">Copy report</button>
+          <button id="download-debug" type="button" data-i18n-attr="title:downloadReportTitle" title="Save a JSON report of the last run for debugging" data-i18n="downloadReport">Download report</button>
+          <button id="copy-debug" type="button" data-i18n-attr="title:copyReportTitle" title="Copy the same report to the clipboard" data-i18n="copyReport">Copy report</button>
         </div>
       </details>
     </section>
     <div id="status" class="status" role="status" aria-live="polite"></div>
     <details id="map-section" class="map-section" hidden>
-      <summary>Map</summary>
-      <div id="map" class="map" role="region" aria-label="Map of the resorts"></div>
-      <p class="hint">Blue pins are this page's resorts, orange are your top deals. Click a pin to jump to it.</p>
+      <summary data-i18n="mapTitle">Map</summary>
+      <div id="map" class="map" role="region" data-i18n-attr="aria-label:mapLabel" aria-label="Map of the resorts"></div>
+      <p class="hint" data-i18n="mapHint">Blue pins are this page's resorts, orange are your top deals. Click a pin to jump to it.</p>
       <p id="map-note" class="hint map-note" role="status" hidden></p>
     </details>
     <p id="source" class="source" hidden></p>
     <div id="results"></div>
     <section class="deals" aria-labelledby="deals-title">
-      <h2 id="deals-title">Top 5 deals this session <button id="clear-deals" type="button">Clear</button></h2>
-      <p class="hint">Best snow-and-price combination among everything you've analysed since opening the browser, across sites. Kept in memory only.</p>
+      <h2 id="deals-title"><span data-i18n="dealsTitle">Top 5 deals this session</span> <button id="clear-deals" type="button" data-i18n="clearDeals">Clear</button></h2>
+      <p class="hint" data-i18n="dealsHint">Best snow-and-price combination among everything you've analysed since opening the browser, across sites. Kept in memory only.</p>
       <ol id="deals-list"></ol>
     </section>
-    <footer>Snow figures are historical reanalysis estimates, not a forecast. AI output can be wrong – check the resort's own snow reports.</footer>
+    <footer data-i18n="footer">Snow figures are historical reanalysis estimates, not a forecast. AI output can be wrong – check the resort's own snow reports.</footer>
   </div>
   <script src="sidepanel.js"></script>
 </body>

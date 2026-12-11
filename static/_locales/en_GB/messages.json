@@ -1,0 +1,578 @@
+{
+  "extName": {
+    "message": "Ski Holiday Assistant"
+  },
+  "extDescription": {
+    "message": "Analyse ski holiday deals on any booking site: snow history, value and red flags in a side panel, using your own AI key."
+  },
+  "actionTitle": {
+    "message": "Ski Holiday Assistant"
+  },
+  "languageEnglishName": {
+    "message": "English (United Kingdom)"
+  },
+  "unitSystem": {
+    "message": "metric"
+  },
+  "themeSystem": {
+    "message": "System"
+  },
+  "themeLight": {
+    "message": "Light"
+  },
+  "themeDark": {
+    "message": "Dark"
+  },
+  "themeButton": {
+    "message": "Theme: $ARG1$. Click to change.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "settings": {
+    "message": "Settings"
+  },
+  "analysePage": {
+    "message": "Analyse this page"
+  },
+  "relearnLabel": {
+    "message": "Re-learn this site's layout"
+  },
+  "relearnTitle": {
+    "message": "Re-learn this site's layout: forget it and ask the AI again"
+  },
+  "travelMonth": {
+    "message": "Travel month"
+  },
+  "monthAuto": {
+    "message": "Auto-detect"
+  },
+  "autoAnalyse": {
+    "message": "Auto-analyse when I go to the next page"
+  },
+  "troubleshooting": {
+    "message": "Troubleshooting"
+  },
+  "downloadReport": {
+    "message": "Download report"
+  },
+  "downloadReportTitle": {
+    "message": "Save a JSON report of the last run for debugging"
+  },
+  "copyReport": {
+    "message": "Copy report"
+  },
+  "copyReportTitle": {
+    "message": "Copy the same report to the clipboard"
+  },
+  "mapTitle": {
+    "message": "Map"
+  },
+  "mapLabel": {
+    "message": "Map of the resorts"
+  },
+  "mapHint": {
+    "message": "Blue pins are this page's resorts, orange are your top deals. Click a pin to jump to it."
+  },
+  "mapTileProblem": {
+    "message": "The map tiles didn't load. Check the tile URL and key in Settings (an ad or privacy blocker that strips Referer headers can also cause this), or clear the field to use the offline map."
+  },
+  "dealsTitle": {
+    "message": "Top 5 deals this session"
+  },
+  "clearDeals": {
+    "message": "Clear"
+  },
+  "dealsHint": {
+    "message": "Best snow-and-price combination among everything you've analysed since opening the browser, across sites. Kept in memory only."
+  },
+  "dealsEmpty": {
+    "message": "Nothing yet – analyse a results page."
+  },
+  "dealOpenTitle": {
+    "message": "Open the results page this was found on"
+  },
+  "footer": {
+    "message": "Snow figures are historical reanalysis estimates, not a forecast. AI output can be wrong – check the resort's own snow reports."
+  },
+  "resultsFor": {
+    "message": "Results for $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "overall": {
+    "message": "Overall"
+  },
+  "ratingLabel": {
+    "message": "$ARG1$: $ARG2$ out of 5",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "whyRatings": {
+    "message": "Why these ratings"
+  },
+  "valueLine": {
+    "message": "Value: $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "confidenceLine": {
+    "message": "AI confidence: $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "confLow": {
+    "message": "low"
+  },
+  "confMedium": {
+    "message": "medium"
+  },
+  "confHigh": {
+    "message": "high"
+  },
+  "snowHistory": {
+    "message": "Snow history ($ARG1$$ARG2$)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "villageAltitude": {
+    "message": " · village ~$ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "thYear": {
+    "message": "Year"
+  },
+  "thSnowfall": {
+    "message": "Snowfall"
+  },
+  "thMeanTemp": {
+    "message": "Mean temp."
+  },
+  "thFreezingDays": {
+    "message": "Days below freezing"
+  },
+  "catSnow": {
+    "message": "Snow-sureness"
+  },
+  "catValue": {
+    "message": "Value"
+  },
+  "catAltitude": {
+    "message": "Altitude"
+  },
+  "catConvenience": {
+    "message": "Slope access"
+  },
+  "catInclusions": {
+    "message": "What's included"
+  },
+  "srcSnow": {
+    "message": "AI judgement + snow history"
+  },
+  "srcValue": {
+    "message": "Price vs the page's typical price"
+  },
+  "srcAltitude": {
+    "message": "Resort elevation (Open-Meteo)"
+  },
+  "srcConvenience": {
+    "message": "AI judgement (ski-in/ski-out, lifts)"
+  },
+  "srcInclusions": {
+    "message": "AI judgement (lift pass, equipment hire, flights)"
+  },
+  "weightOff": {
+    "message": "Off"
+  },
+  "weightLow": {
+    "message": "Low"
+  },
+  "weightNormal": {
+    "message": "Normal"
+  },
+  "weightHigh": {
+    "message": "High"
+  },
+  "statusNoAccess": {
+    "message": "Access to this site was not granted, so I can't read the listings."
+  },
+  "statusAnalysingAuto": {
+    "message": "Analysing the new page…"
+  },
+  "statusRelearning": {
+    "message": "Re-learning this site…"
+  },
+  "statusAnalysing": {
+    "message": "Analysing this page…"
+  },
+  "statusStale": {
+    "message": "The page changed while I was analysing it, so I discarded those results. Analyse again."
+  },
+  "statusNoTab": {
+    "message": "No active tab."
+  },
+  "debugCopied": {
+    "message": "Debug report copied ($ARG1$ KB).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "debugDownloaded": {
+    "message": "Debug report downloaded (check your Downloads folder)."
+  },
+  "hostFallback": {
+    "message": "this site"
+  },
+  "autoLeftSite": {
+    "message": "Paused: you left $ARG1$. Analyse a results page to carry on.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "autoLeftResults": {
+    "message": "Paused: this isn't a results page on $ARG1$. Analyse one to carry on.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "autoNoListings": {
+    "message": "Paused: no priced listings found on that page."
+  },
+  "autoNoAccess": {
+    "message": "Paused: I don't have access to this site yet. Press Analyse page once to allow it."
+  },
+  "autoLimit": {
+    "message": "Paused: reached $ARG1$ auto-analyses this session. Analyse manually, or untick and retick the box to reset.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "autoError": {
+    "message": "Paused: the last auto-analysis failed (see the message above)."
+  },
+  "autoWaiting": {
+    "message": "Page changed, analysing in a moment…"
+  },
+  "autoRunning": {
+    "message": "Analysing the new page…"
+  },
+  "autoWatching": {
+    "message": "Watching $ARG1$ · $ARG2$ of $ARG3$ auto-analyses used this session.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      }
+    }
+  },
+  "autoOn": {
+    "message": "On. Analyse a results page to start watching it."
+  },
+  "errNoConfig": {
+    "message": "Choose an AI provider and add your API key in the extension settings first."
+  },
+  "progLooking": {
+    "message": "Looking for holiday listings on this page…"
+  },
+  "progRelearning": {
+    "message": "This site's layout has changed – re-learning it…"
+  },
+  "progCached": {
+    "message": "Using the layout I learned earlier for this site."
+  },
+  "progLearning": {
+    "message": "Learning how this site is laid out (one-off)…"
+  },
+  "progFound": {
+    "message": "Found $ARG1$ listings. Checking snow history and analysing…",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errNoListings": {
+    "message": "I couldn't find a list of priced holiday listings on this page."
+  },
+  "errUnexpectedReply": {
+    "message": "Unexpected reply from the page."
+  },
+  "errTabRead": {
+    "message": "Couldn't read this tab ($ARG1$). If it says \"Cannot access contents\", allow access to the site when asked and try again.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteTruncated": {
+    "message": "Analysed the first $ARG1$ of $ARG2$ listings on the page.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "noteNoMonth": {
+    "message": "Could not work out the travel month, so no weather data was used."
+  },
+  "progRating": {
+    "message": "Rating listings $ARG1$–$ARG2$ of $ARG3$…",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      }
+    }
+  },
+  "noteNoVerdict": {
+    "message": "No verdict returned for: $ARG1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteBatchFailed": {
+    "message": "Listings $ARG1$–$ARG2$ (batch $ARG3$ of $ARG4$) could not be rated: $ARG5$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      },
+      "arg4": {
+        "content": "$4"
+      },
+      "arg5": {
+        "content": "$5"
+      }
+    }
+  },
+  "noteStopped": {
+    "message": "Stopped after $ARG1$ failed batches in a row; the remaining $ARG2$ listings were not rated.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "errCouldNotRate": {
+    "message": "The AI could not rate any listings: $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteNoWeather": {
+    "message": "No weather data found for \"$ARG1$\".",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "unknownPlace": {
+    "message": "unknown"
+  },
+  "optionsTitle": {
+    "message": "Ski Holiday Assistant – Settings"
+  },
+  "sectionAi": {
+    "message": "AI provider"
+  },
+  "labelProvider": {
+    "message": "Provider"
+  },
+  "providerCustom": {
+    "message": "Custom (OpenAI-compatible, e.g. Ollama / OpenRouter)"
+  },
+  "labelApiKey": {
+    "message": "API key"
+  },
+  "apiKeyHint": {
+    "message": "Kept on this device and sent only to the provider you choose."
+  },
+  "labelModel": {
+    "message": "Model"
+  },
+  "refreshModels": {
+    "message": "Refresh model list"
+  },
+  "modelCustomLabel": {
+    "message": "Custom model name"
+  },
+  "modelTypePlaceholder": {
+    "message": "Type a model name"
+  },
+  "modelPlaceholderFallback": {
+    "message": "model name"
+  },
+  "labelBaseUrl": {
+    "message": "Base URL"
+  },
+  "sectionRatings": {
+    "message": "Comparison ratings"
+  },
+  "ratingsHint": {
+    "message": "Each listing gets 1–5 mountains per category, plus an overall rating weighted by what matters to you. \"Off\" hides a category."
+  },
+  "sectionAppearance": {
+    "message": "Appearance, language and backup"
+  },
+  "labelTheme": {
+    "message": "Theme"
+  },
+  "themeFollow": {
+    "message": "Follow system"
+  },
+  "labelLanguage": {
+    "message": "Language"
+  },
+  "languageAuto": {
+    "message": "Browser language"
+  },
+  "labelTiles": {
+    "message": "Map tiles"
+  },
+  "optionalTag": {
+    "message": "(optional)"
+  },
+  "tileHint": {
+    "message": "The map works offline by default: country outlines plus major cities and airports. For street-level detail, paste an https tile URL from a provider you have a free key with, and follow its attribution rules. Examples are below (check each provider's current terms). OpenStreetMap's own public server blocks extension traffic."
+  },
+  "labelBackup": {
+    "message": "Back up these settings, including the API key, to my Chrome account"
+  },
+  "backupHint": {
+    "message": "Restores them if the extension is removed and added again. Needs Chrome sync; off by default."
+  },
+  "save": {
+    "message": "Save"
+  },
+  "privacyNote": {
+    "message": "Page content from booking sites is sent to your chosen provider when you click \"Analyse\". Nothing is sent automatically."
+  },
+  "saved": {
+    "message": "Saved ✓"
+  },
+  "permDenied": {
+    "message": "Permission for that endpoint was denied."
+  },
+  "modelsLoading": {
+    "message": "Loading models…"
+  },
+  "modelsFallback": {
+    "message": "Showing a built-in list ($ARG1$). Pick \"Other\" to type any model.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "liveUnavailable": {
+    "message": "live list unavailable"
+  },
+  "modelsFromServer": {
+    "message": "$ARG1$ models from your server.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "modelsFromProvider": {
+    "message": "$ARG1$ models from the provider.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "modelsFromServerCached": {
+    "message": "$ARG1$ models from your server (cached, ↻ to refresh).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "modelsFromProviderCached": {
+    "message": "$ARG1$ models from the provider (cached, ↻ to refresh).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "modelDefault": {
+    "message": "Default ($ARG1$)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "modelChoose": {
+    "message": "Choose a model…"
+  },
+  "modelOther": {
+    "message": "Other (type a name)…"
+  }
+}

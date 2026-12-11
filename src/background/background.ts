@@ -5,18 +5,23 @@ import type { PanelRequest, PanelResponse, ProgressMessage } from "../messages";
 import { SchemaCache } from "../schema/cache";
 import { ChromeKeyValueStore } from "../schema/chromeStore";
 import { SchemaValidator } from "../schema/validator";
+import { translatorFromPreferences } from "../i18n/chromeLoader";
 import { createChromeSettings } from "../settings/chrome";
-import { AnalysisService } from "./service";
+import { AnalysisService, NoListingsError } from "./service";
 import { ChromeTabGateway } from "./tabGateway";
 
 const fetcher = (url: string, init?: RequestInit): Promise<Response> => fetch(url, init);
 const validator = new SchemaValidator();
 const debug = new PersistentDebugSink(new ChromeKeyValueStore());
 
+const { settings, preferences } = createChromeSettings();
+const translate = (): ReturnType<typeof translatorFromPreferences> => translatorFromPreferences(preferences);
+
 const service = new AnalysisService({
-  settings: createChromeSettings().settings,
+  settings,
+  translate,
   cache: new SchemaCache(new ChromeKeyValueStore(), validator),
-  gateway: new ChromeTabGateway(),
+  gateway: new ChromeTabGateway(translate),
   climate: new OpenMeteoClient(fetcher),
   validator,
   debug,
@@ -46,7 +51,7 @@ chrome.runtime.onMessage.addListener(
         const error = err instanceof Error ? err.message : String(err);
         debug.record("error", { error, stack: err instanceof Error ? err.stack : undefined });
         console.error("[ski-assistant]", err);
-        sendResponse({ kind: "error", error });
+        sendResponse(err instanceof NoListingsError ? { kind: "error", error, code: "no-listings" } : { kind: "error", error });
       });
     return true; // async response
   },

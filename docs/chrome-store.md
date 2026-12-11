@@ -22,7 +22,7 @@ The marquee tile shows an illustrative card ("Example resort · March"). It is p
 
 > Know the snow before you book.
 >
-> Open a ski-holiday results page, click Analyse, and compare every deal at a glance: colour-coded snowflake ratings for snow-sureness, value, altitude, slope access and what's included, weighted by what matters to you. Snow-sureness is grounded in years of historical weather for your travel month, with the AI's reasoning and red flags a tap away.
+> Open a ski-holiday results page, click Analyse, and compare every deal at a glance: colour-coded mountain ratings for snow-sureness, value, altitude, slope access and what's included, weighted by what matters to you. Snow-sureness is grounded in years of historical weather for your travel month, with the AI's reasoning and red flags a tap away.
 >
 > • Works on any booking site: the extension learns each site's layout once, then reads pages locally.
 > • Top 5 deals this session, across different sites.
@@ -36,6 +36,10 @@ The marquee tile shows an illustrative card ("Example resort · March"). It is p
 > Snow figures are historical estimates, not a forecast. AI output can be wrong; check the resort's own snow reports. This extension is independent and not affiliated with any booking site or AI provider named above.
 
 Keep third-party names (Claude, ChatGPT, Gemini, DeepSeek) to factual compatibility statements; don't use their logos.
+
+## 2b. Localised listing
+
+The extension ships `_locales/` for 11 locales (see README). The store dashboard takes a separate listing per language, so paste the translated `extDescription` (short description, at most 132 characters; a test enforces this) from `static/_locales/<locale>/messages.json`, and translate the long description above. Chrome Web Store language codes are `en-GB`, `en-US`, `en-CA`, `fr`, `fr-CA`, `es`, `de`, `de-CH`, `de-AT`, `it`, `ca`. **All translations are machine-drafted and need native-speaker review before release**, particularly the regional variants (fr_CA, de_CH, de_AT) and ski terms (lift pass / forfait / Skipass / skipass / forfet). Screenshots should be re-taken per language if you want them localised.
 
 ## 3. Privacy policy (draft)
 

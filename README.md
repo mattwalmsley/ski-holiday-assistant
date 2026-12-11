@@ -13,7 +13,8 @@ locally. Snow reliability is grounded in years of historical weather (Open-Meteo
 > and link them here (they are also required for the Chrome Web Store listing, see [docs/chrome-store.md](docs/chrome-store.md)).
 
 ## What it does
-- **Compare at a glance:** colour-coded 1–5 snowflake ratings per category with a weighted overall rating (you choose the weights in Settings); the AI's explanation sits behind a toggle.
+- **Your language:** English (UK, US, Canada), French (France, Canada), Spanish, German (Germany, Switzerland, Austria), Italian and Catalan. Defaults to the browser language; change it in Settings. The AI is asked to answer in the chosen language, and numbers, units and month names follow it. Translations are machine-drafted and await native-speaker review.
+- **Compare at a glance:** colour-coded 1–5 mountain ratings per category (filled in halves, with the number beside them so colour is never the only signal) with a weighted overall rating (you choose the weights in Settings); the AI's explanation sits behind a toggle.
 - **Top 5 deals this session:** the best snow-and-price combinations you've analysed across sites, kept in memory only.
 - **Map:** the resorts on the page, on an offline map with cities and airports. No tile server needed; optional detailed tiles from your own provider.
 - **Listing photos, light/dark/system theme, auto-analyse next page** (opt-in; pauses itself when you leave the site, with a per-session cap).

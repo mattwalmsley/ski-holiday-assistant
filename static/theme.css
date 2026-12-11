@@ -16,7 +16,7 @@
   --bad-bg: var(--c-snow-low-bg); --bad-fg: var(--c-snow-low-fg);
   --danger: var(--c-error); --shadow: var(--shadow-card);
   --sea: var(--c-surface-sunken);
-  /* Rating snowflakes: UI colours, each >= 3:1 on the surface and page backgrounds (see test/theme.test.ts). */
+  /* Rating mountains: UI colours, each >= 3:1 on the surface and page backgrounds (see test/theme.test.ts). */
   --rate-low: var(--avalanche-500); --rate-mid: var(--amber-700); --rate-high: var(--pine-500);
 }
 @media (prefers-color-scheme: dark) {

@@ -58,7 +58,7 @@ describe("brand theme", () => {
 
   const themes = [["light", light], ["dark", dark]] as const;
 
-  it.each(themes)("%s: rating snowflakes are visible (>= 3:1) on page, card and sunken backgrounds", (_name, v) => {
+  it.each(themes)("%s: rating mountains are visible (>= 3:1) on page, card and sunken backgrounds", (_name, v) => {
     for (const flake of ["--rate-low", "--rate-mid", "--rate-high"]) {
       for (const bg of ["--c-bg", "--c-surface", "--c-surface-sunken"]) {
         expect(contrast(v(flake), v(bg)), `${flake} on ${bg}`).toBeGreaterThanOrEqual(3);

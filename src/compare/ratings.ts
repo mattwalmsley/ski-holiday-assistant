@@ -5,25 +5,25 @@ export type CategoryId = "snow" | "value" | "altitude" | "convenience" | "inclus
 
 export interface CategoryDef {
   readonly id: CategoryId;
-  readonly label: string;
-  /** Where the rating comes from, shown in Settings. */
-  readonly source: string;
+  /** Message keys for the category name and for where its rating comes from (shown in Settings). */
+  readonly labelKey: string;
+  readonly sourceKey: string;
 }
 
 export const CATEGORIES: readonly CategoryDef[] = [
-  { id: "snow", label: "Snow-sureness", source: "AI judgement + snow history" },
-  { id: "value", label: "Value", source: "Price vs the page's typical price" },
-  { id: "altitude", label: "Altitude", source: "Resort elevation (Open-Meteo)" },
-  { id: "convenience", label: "Slope access", source: "AI judgement (ski-in/out, lifts)" },
-  { id: "inclusions", label: "What's included", source: "AI judgement (pass, rental, flights)" },
+  { id: "snow", labelKey: "catSnow", sourceKey: "srcSnow" },
+  { id: "value", labelKey: "catValue", sourceKey: "srcValue" },
+  { id: "altitude", labelKey: "catAltitude", sourceKey: "srcAltitude" },
+  { id: "convenience", labelKey: "catConvenience", sourceKey: "srcConvenience" },
+  { id: "inclusions", labelKey: "catInclusions", sourceKey: "srcInclusions" },
 ];
 
 /** 0 = hide the category and leave it out of the overall rating. */
 export type Weights = Readonly<Record<CategoryId, number>>;
 
 export const DEFAULT_WEIGHTS: Weights = { snow: 3, value: 2, altitude: 1, convenience: 1, inclusions: 1 };
-export const WEIGHT_LEVELS: ReadonlyArray<{ value: number; label: string }> = [
-  { value: 0, label: "Off" }, { value: 1, label: "Low" }, { value: 2, label: "Normal" }, { value: 3, label: "High" },
+export const WEIGHT_LEVELS: ReadonlyArray<{ value: number; labelKey: string }> = [
+  { value: 0, labelKey: "weightOff" }, { value: 1, labelKey: "weightLow" }, { value: 2, labelKey: "weightNormal" }, { value: 3, labelKey: "weightHigh" },
 ];
 
 export type Ratings = Partial<Record<CategoryId, number>>;

@@ -18,7 +18,7 @@ export type PanelRequest =
 export type PanelResponse =
   | { readonly kind: "report"; readonly report: AnalysisReport }
   | { readonly kind: "debug"; readonly text: string }
-  | { readonly kind: "error"; readonly error: string };
+  | { readonly kind: "error"; readonly error: string; /** Machine-readable cause, so the UI needn't match translated text. */ readonly code?: "no-listings" };
 
 /** background -> side panel (broadcast) */
 export interface ProgressMessage {

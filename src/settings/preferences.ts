@@ -1,6 +1,7 @@
 import type { StorageAreaLike } from "./repository";
 import { CATEGORIES, DEFAULT_WEIGHTS, type Weights } from "../compare/ratings";
 import { asNumber, asRecord, asString } from "../util";
+import { isSupportedLocale, type LanguagePreference } from "../i18n/locales";
 
 export type ThemePreference = "system" | "light" | "dark";
 
@@ -12,9 +13,11 @@ export interface Preferences {
   readonly weights: Weights;
   /** Optional https tile URL template for the map ({z}/{x}/{y}); empty = OpenStreetMap. */
   readonly tileUrl: string;
+  /** "auto" follows the browser language; otherwise a supported locale code such as "de_CH". */
+  readonly language: LanguagePreference;
 }
 
-export const DEFAULT_PREFERENCES: Preferences = { theme: "system", backupToAccount: false, weights: DEFAULT_WEIGHTS, tileUrl: "" };
+export const DEFAULT_PREFERENCES: Preferences = { theme: "system", backupToAccount: false, weights: DEFAULT_WEIGHTS, tileUrl: "", language: "auto" };
 const KEY = "preferences";
 
 /** Non-secret UI preferences; never contains the API key. */
@@ -29,12 +32,18 @@ export class PreferencesRepository {
       backupToAccount: raw?.["backupToAccount"] === true,
       weights: parseWeights(raw?.["weights"]),
       tileUrl: asString(raw?.["tileUrl"]) ?? "",
+      language: parseLanguage(raw?.["language"]),
     };
   }
 
   async save(prefs: Preferences): Promise<void> {
     await this.area.set({ [KEY]: prefs });
   }
+}
+
+function parseLanguage(raw: unknown): LanguagePreference {
+  const value = asString(raw);
+  return value !== null && isSupportedLocale(value) ? value : "auto";
 }
 
 function parseWeights(raw: unknown): Weights {

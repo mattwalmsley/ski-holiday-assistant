@@ -1,8 +1,9 @@
 {
   "manifest_version": 3,
-  "name": "Ski Holiday Assistant",
-  "version": "0.2.10",
-  "description": "Analyse ski holiday deals on any booking site: snow history, value and red flags in a side panel, using your own AI key.",
+  "name": "__MSG_extName__",
+  "version": "0.2.11",
+  "default_locale": "en_GB",
+  "description": "__MSG_extDescription__",
   "minimum_chrome_version": "116",
   "permissions": [
     "activeTab",
@@ -37,7 +38,7 @@
     "128": "icons/icon-128.png"
   },
   "action": {
-    "default_title": "Ski Holiday Assistant",
+    "default_title": "__MSG_actionTitle__",
     "default_icon": {
       "16": "icons/icon-16.png",
       "32": "icons/icon-32.png",

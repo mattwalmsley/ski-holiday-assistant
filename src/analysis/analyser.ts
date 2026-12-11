@@ -1,6 +1,8 @@
 import type { LlmProvider } from "../llm/provider";
 import type { ResortDataSource } from "../climate/openMeteo";
 import type { AnalysisReport, Listing, ListingVerdict, ResortClimate } from "../types";
+import { englishTranslator } from "../i18n/english";
+import type { Translator } from "../i18n/translator";
 import { asNumber, asRecord, asString, extractJson, inferMonth, mapLimit } from "../util";
 
 const SYSTEM_PROMPT = `You are a careful ski-holiday advisor helping a customer compare package deals.
@@ -21,18 +23,19 @@ export class HolidayAnalyser {
     private readonly llm: LlmProvider,
     private readonly climate: ResortDataSource,
     private readonly progress: (text: string) => void = () => undefined,
+    private readonly translator: Translator = englishTranslator(),
   ) {}
 
   async analyse(listings: readonly Listing[], monthOverride: number | null): Promise<AnalysisReport> {
     const subset = listings.slice(0, MAX_LISTINGS);
     const notes: string[] = [];
     if (listings.length > subset.length) {
-      notes.push(`Analysed the first ${subset.length} of ${listings.length} listings on the page.`);
+      notes.push(this.translator.t("noteTruncated", subset.length, listings.length));
     }
 
     const month = monthOverride ?? this.firstMonth(subset);
     const climate = month === null ? [] : await this.loadClimate(subset, month, notes);
-    if (month === null) notes.push("Could not work out the travel month, so no weather data was used.");
+    if (month === null) notes.push(this.translator.t("noteNoMonth"));
 
     const summaries: string[] = [];
     const verdicts: ListingVerdict[] = [];
@@ -44,10 +47,10 @@ export class HolidayAnalyser {
       const end = Math.min(start + BATCH_SIZE, subset.length);
       const batch = subset.slice(start, end);
       const places = new Set(batch.map((l) => l.location));
-      this.progress(`Rating listings ${start + 1}–${end} of ${subset.length}…`);
+      this.progress(this.translator.t("progRating", start + 1, end, subset.length));
       try {
         const reply = await this.llm.complete({
-          system: SYSTEM_PROMPT,
+          system: `${SYSTEM_PROMPT}\n${this.languageInstruction()}`,
           user: this.buildPrompt(batch, start, climate.filter((c) => places.has(c.resort)), month),
           json: true,
           maxTokens: 3000,
@@ -56,22 +59,27 @@ export class HolidayAnalyser {
         if (parsed.summary) summaries.push(parsed.summary);
         verdicts.push(...parsed.verdicts);
         const missing = batch.filter((_, i) => !parsed.verdicts.some((v) => v.index === start + i));
-        if (missing.length > 0) notes.push(`No verdict returned for: ${missing.map((l) => l.name).join(", ")}.`);
+        if (missing.length > 0) notes.push(this.translator.t("noteNoVerdict", missing.map((l) => l.name).join(", ")));
         failures = 0;
       } catch (err) {
         lastError = err instanceof Error ? err.message : String(err);
-        notes.push(`Listings ${start + 1}–${end} (batch ${b + 1} of ${batches}) could not be rated: ${lastError}`);
+        notes.push(this.translator.t("noteBatchFailed", start + 1, end, b + 1, batches, lastError));
         // Keep what the earlier batches produced; give up if the provider keeps failing.
         if (++failures >= 2 && b < batches - 1) {
-          notes.push(`Stopped after ${failures} failed batches in a row; the remaining ${subset.length - end} listings were not rated.`);
+          notes.push(this.translator.t("noteStopped", failures, subset.length - end));
           break;
         }
       }
     }
     if (verdicts.length === 0 && subset.length > 0 && lastError !== "") {
-      throw new Error(`The AI could not rate any listings: ${lastError}`);
+      throw new Error(this.translator.t("errCouldNotRate", lastError));
     }
     return { summary: summaries.join(" "), verdicts, climate, listings: subset, month, notes };
+  }
+
+  /** The reply's free text is shown to the user, so it must be in their language; JSON keys and enum values stay English. */
+  private languageInstruction(): string {
+    return `Write the free-text values ("summary", "reasoning", "valueNotes", "redFlags") in ${this.translator.languageName}. Keep the JSON keys and the confidence values (low, medium, high) in English.`;
   }
 
   private firstMonth(listings: readonly Listing[]): number | null {
@@ -94,7 +102,7 @@ export class HolidayAnalyser {
     const out: ResortClimate[] = [];
     settled.forEach((r, i) => {
       if (r.value) out.push({ ...r.value, resort: places[i] ?? r.value.resort });
-      else notes.push(`No weather data found for "${places[i] ?? "unknown"}".`);
+      else notes.push(this.translator.t("noteNoWeather", places[i] ?? this.translator.t("unknownPlace")));
     });
     return out;
   }

@@ -2,6 +2,12 @@ import { AutoAnalyseController, type AutoOutcome, type AutoStatus } from "../aut
 import { RunTracker } from "../auto/runTracker";
 import { SessionBudget } from "../auto/sessionBudget";
 import { hydrateIcons, iconSvg } from "../ui/icons";
+import { MountainRating } from "../ui/mountainRating";
+import { englishTranslator } from "../i18n/english";
+import { translatorFromPreferences } from "../i18n/chromeLoader";
+import { LocaleFormat } from "../i18n/format";
+import { localizeDocument } from "../i18n/localize";
+import type { Translator } from "../i18n/translator";
 import type { PanelRequest, PanelResponse, ProgressMessage } from "../messages";
 import { CATEGORIES, DEFAULT_WEIGHTS, overallRating, ratingsFor, type Weights } from "../compare/ratings";
 import { LeafletMapView, type MapView } from "../map/mapView";
@@ -33,6 +39,12 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, t
   return node;
 }
 
+// Strings come from the translator; the HTML ships English inline until `initLanguage` swaps them.
+let tr: Translator = englishTranslator();
+let format = new LocaleFormat(tr);
+let mountains = new MountainRating(document, tr);
+const t = (key: string, ...subs: ReadonlyArray<string | number>): string => tr.t(key, ...subs);
+
 const tracker = new RunTracker();
 const sourceEl = $<HTMLParagraphElement>("source");
 const AUTO_LIMIT = 10;
@@ -40,7 +52,7 @@ const AUTO_LIMIT = 10;
 /** One analysis of one tab. Results are shown only if this is still the latest run and the tab is still on the same page. */
 async function execute(tabId: number, url: string, type: "ANALYSE" | "RELEARN", mode: "manual" | "auto"): Promise<AutoOutcome> {
   if (mode === "manual" ? !(await ensureSiteAccess(url)) : !(await hasSiteAccess(url))) {
-    setStatus("Access to this site was not granted, so I can't read the listings.", true);
+    setStatus(t("statusNoAccess"), true);
     return "no-access";
   }
   const token = tracker.begin(tabId, url);
@@ -49,20 +61,20 @@ async function execute(tabId: number, url: string, type: "ANALYSE" | "RELEARN", 
   setBusy(true, type === "RELEARN" ? relearnBtn : analyseBtn);
   if (mode === "manual") resultsEl.replaceChildren();
   resultsEl.setAttribute("aria-busy", "true");
-  setStatus(mode === "auto" ? "Analysing the new page…" : type === "RELEARN" ? "Re-learning this site…" : "Analysing this page…", false);
+  setStatus(mode === "auto" ? t("statusAnalysingAuto") : type === "RELEARN" ? t("statusRelearning") : t("statusAnalysing"), false);
   try {
     const response = (await chrome.runtime.sendMessage(request)) as PanelResponse;
     const current = await chrome.tabs.get(tabId).catch(() => null);
     if (!tracker.accepts(token, current?.url ?? null)) {
       // A newer run replaced this one, or the tab moved on: these results belong to another page.
-      if (mode === "manual") setStatus("The page changed while I was analysing it, so I discarded those results. Analyse again.", true);
+      if (mode === "manual") setStatus(t("statusStale"), true);
       return "stale";
     }
     if (response.kind === "report") {
       setStatus("", false);
       resultsEl.replaceChildren();
       render(response.report);
-      sourceEl.textContent = `Results for ${displayUrl(token.url)}`;
+      sourceEl.textContent = t("resultsFor", displayUrl(token.url));
       sourceEl.hidden = false;
       await deals.record(dealsFromReport(response.report, token.url));
       await renderDeals();
@@ -71,7 +83,7 @@ async function execute(tabId: number, url: string, type: "ANALYSE" | "RELEARN", 
     }
     if (response.kind === "error") {
       setStatus(response.error, true);
-      return /couldn't find a list of priced/i.test(response.error) ? "no-listings" : "error";
+      return response.code === "no-listings" ? "no-listings" : "error";
     }
     return "error";
   } catch (err) {
@@ -95,7 +107,7 @@ function displayUrl(url: string): string {
 async function run(type: "ANALYSE" | "RELEARN"): Promise<void> {
   const [tab] = await chrome.tabs.query({ active: true, currentWindow: true });
   if (tab?.id === undefined || !tab.url) {
-    setStatus("No active tab.", true);
+    setStatus(t("statusNoTab"), true);
     return;
   }
   await execute(tab.id, tab.url, type, "manual");
@@ -151,20 +163,6 @@ function setStatus(text: string, isError: boolean): void {
 
 let weights: Weights = DEFAULT_WEIGHTS;
 
-/** Five snowflakes, `stars` of them filled. Screen readers get the number instead of the glyphs. */
-function flakes(stars: number, label: string): HTMLElement {
-  const level = stars >= 4 ? "high" : stars >= 3 ? "mid" : "low";
-  const wrap = el("span", `flakes lvl-${level}`);
-  wrap.setAttribute("role", "img");
-  wrap.setAttribute("aria-label", `${label}: ${stars} out of 5`);
-  for (let i = 1; i <= 5; i++) {
-    const flake = el("span", i <= Math.round(stars) ? "flake on" : "flake", "❄");
-    flake.setAttribute("aria-hidden", "true");
-    wrap.append(flake);
-  }
-  return wrap;
-}
-
 function render(report: AnalysisReport): void {
   if (report.summary) resultsEl.append(el("p", "summary", report.summary));
   for (const note of report.notes) resultsEl.append(el("p", "note", note));
@@ -188,7 +186,7 @@ function render(report: AnalysisReport): void {
     head.append(el("h3", undefined, listing.name));
     if (overall !== null) {
       const score = el("div", "overall");
-      score.append(flakes(overall, "Overall"), el("span", "overall-num", overall.toFixed(1)));
+      score.append(mountains.render(overall, t("overall")), el("span", "overall-num", format.rating(overall)));
       head.append(score);
     }
     text.append(head);
@@ -201,14 +199,14 @@ function render(report: AnalysisReport): void {
       const stars = ratings[category.id];
       if (stars === undefined || weights[category.id] <= 0) continue;
       const value = el("dd");
-      value.append(flakes(stars, category.label), el("span", "stars-num", `${stars}/5`));
-      grid.append(el("dt", undefined, category.label), value);
+      value.append(mountains.render(stars, t(category.labelKey)), el("span", "stars-num", `${format.number(stars)}/5`));
+      grid.append(el("dt", undefined, t(category.labelKey)), value);
     }
     card.append(grid);
 
     if (verdict) {
       const more = el("details", "more");
-      more.append(el("summary", undefined, "Why these ratings"), ...verdictBlocks(verdict));
+      more.append(el("summary", undefined, t("whyRatings")), ...verdictBlocks(verdict));
       const climate = report.climate.find((c) => c.resort === listing.location);
       if (climate) more.append(climateTable(climate));
       card.append(more);
@@ -237,11 +235,13 @@ function bucket(score: number): "low" | "mid" | "high" {
   return score >= 7 ? "high" : score >= 4 ? "mid" : "low";
 }
 
+const CONFIDENCE_KEY: Readonly<Record<ListingVerdict["confidence"], string>> = { low: "confLow", medium: "confMedium", high: "confHigh" };
+
 function verdictBlocks(v: ListingVerdict): HTMLElement[] {
   const blocks: HTMLElement[] = [
     el("p", undefined, v.reasoning),
-    el("p", "value", `Value: ${v.valueNotes}`),
-    el("p", "conf", `AI confidence: ${v.confidence}`),
+    el("p", "value", t("valueLine", v.valueNotes)),
+    el("p", "conf", t("confidenceLine", t(CONFIDENCE_KEY[v.confidence]))),
   ];
   if (v.redFlags.length > 0) {
     const ul = el("ul", "flags");
@@ -253,15 +253,15 @@ function verdictBlocks(v: ListingVerdict): HTMLElement[] {
 
 function climateTable(c: ResortClimate): HTMLElement {
   const details = el("details");
-  const alt = c.elevationM !== null ? ` · village ~${Math.round(c.elevationM)}m` : "";
-  details.append(el("summary", undefined, `Snow history (month ${c.month}${alt})`));
+  const alt = c.elevationM !== null ? t("villageAltitude", format.height(c.elevationM)) : "";
+  details.append(el("summary", undefined, t("snowHistory", format.month(c.month), alt)));
   const table = el("table");
   const header = el("tr");
-  for (const h of ["Year", "Snowfall cm", "Mean °C", "Days <0°C"]) header.append(el("th", undefined, h));
+  for (const h of [t("thYear"), t("thSnowfall"), t("thMeanTemp"), t("thFreezingDays")]) header.append(el("th", undefined, h));
   table.append(header);
   for (const y of c.years) {
     const row = el("tr");
-    for (const cell of [y.year, y.snowfallCm, y.meanTempC, y.daysBelowFreezing]) row.append(el("td", undefined, String(cell)));
+    for (const cell of [String(y.year), format.snowfall(y.snowfallCm), format.temperature(y.meanTempC), format.number(y.daysBelowFreezing, 0)]) row.append(el("td", undefined, cell));
     table.append(row);
   }
   details.append(table);
@@ -278,7 +278,7 @@ $("copy-debug").addEventListener("click", () => {
   void (async () => {
     const text = await fetchDebugReport();
     await navigator.clipboard.writeText(text);
-    setStatus(`Debug report copied (${Math.round(text.length / 1024)} KB).`, false);
+    setStatus(t("debugCopied", Math.round(text.length / 1024)), false);
   })().catch((err: unknown) => setStatus(err instanceof Error ? err.message : String(err), true));
 });
 
@@ -291,7 +291,7 @@ $("download-debug").addEventListener("click", () => {
     link.download = "ski-assistant-debug.json";
     link.click();
     URL.revokeObjectURL(url);
-    setStatus("Debug report downloaded (check your Downloads folder).", false);
+    setStatus(t("debugDownloaded"), false);
   })().catch((err: unknown) => setStatus(err instanceof Error ? err.message : String(err), true));
 });
 
@@ -306,13 +306,25 @@ $("open-options").addEventListener("click", () => void chrome.runtime.openOption
 const { preferences } = createChromeSettings();
 const themeBtn = $<HTMLButtonElement>("theme-toggle");
 
+/** Loads the chosen language, then fills the static page, the month list and every later string. */
+async function initLanguage(): Promise<void> {
+  tr = await translatorFromPreferences(preferences);
+  format = new LocaleFormat(tr);
+  mountains = new MountainRating(document, tr);
+  localizeDocument(document, tr);
+  const autoOption = monthSelect.options[0];
+  monthSelect.replaceChildren(...(autoOption ? [autoOption] : []));
+  for (const m of [12, 1, 2, 3, 4]) monthSelect.add(new Option(format.month(m), String(m)));
+}
+
 async function initTheme(): Promise<void> {
+  await initLanguage();
   const loaded = await preferences.load();
   weights = loaded.weights;
   let current = loaded.theme;
   const paint = (): void => {
     applyTheme(document.documentElement, current);
-    const { icon, label } = themeButtonLabel(current);
+    const { icon, label } = themeButtonLabel(current, tr);
     themeBtn.textContent = icon;
     themeBtn.setAttribute("aria-label", label);
     themeBtn.title = label;
@@ -344,7 +356,7 @@ async function renderDeals(): Promise<void> {
   updateMap();
   dealsList.replaceChildren();
   if (top.length === 0) {
-    dealsList.append(el("li", "note", "Nothing yet – analyse a results page."));
+    dealsList.append(el("li", "note", t("dealsEmpty")));
     return;
   }
   for (const d of top) {
@@ -360,7 +372,7 @@ async function renderDeals(): Promise<void> {
       a.href = href;
       a.target = "_blank";
       a.rel = "noopener noreferrer";
-      a.title = "Open the results page this was found on";
+      a.title = t("dealOpenTitle");
       info.append(a);
     } else {
       info.append(el("strong", undefined, d.name));
@@ -381,6 +393,12 @@ void renderDeals();
 // Pick up weight/theme changes made on the settings page without reopening the panel.
 chrome.storage.onChanged.addListener((changes, area) => {
   if (area === "sync" && changes["preferences"]) {
+    const before = (changes["preferences"].oldValue as { language?: string } | undefined)?.language ?? "auto";
+    const after = (changes["preferences"].newValue as { language?: string } | undefined)?.language ?? "auto";
+    if (before !== after) {
+      location.reload(); // simplest way to re-render every string in the new language
+      return;
+    }
     void preferences.load().then((p) => {
       weights = p.weights;
       applyTheme(document.documentElement, p.theme);
@@ -418,7 +436,7 @@ function updateMap(): void {
         tileUrl: p.tileUrl,
         outlines: new ExtensionOutlines(chrome.runtime.getURL("countries-50m.json"), (url) => fetch(url)),
         places: new ExtensionPlaces(chrome.runtime.getURL("places.json"), (url) => fetch(url)),
-        onTileProblem: (message) => { mapNote.textContent = message; mapNote.hidden = false; },
+        onTileProblem: () => { mapNote.textContent = t("mapTileProblem"); mapNote.hidden = false; },
       });
       mapView.onSelect(focusTarget);
       mapView.setPins([...pagePins, ...dealPins]);
@@ -436,26 +454,26 @@ const autoBox = $<HTMLInputElement>("auto");
 const autoStatusEl = $<HTMLParagraphElement>("auto-status");
 const AUTO_KEY = "autoEnabled";
 
-const PAUSE_TEXT: Readonly<Record<string, (host: string) => string>> = {
-  "left-site": (h) => `Paused: you left ${h}. Analyse a results page to carry on.`,
-  "left-results": (h) => `Paused: this isn't a results page on ${h}. Analyse one to carry on.`,
-  "no-listings": () => "Paused: no priced listings found on that page.",
-  "no-access": () => "Paused: I don't have access to this site yet. Press Analyse page once to allow it.",
-  limit: () => `Paused: reached ${AUTO_LIMIT} auto-analyses this session. Analyse manually, or untick and retick the box to reset.`,
-  error: () => "Paused: the last auto-analysis failed (see the message above).",
+const PAUSE_KEY: Readonly<Record<string, string>> = {
+  "left-site": "autoLeftSite",
+  "left-results": "autoLeftResults",
+  "no-listings": "autoNoListings",
+  "no-access": "autoNoAccess",
+  limit: "autoLimit",
+  error: "autoError",
 };
 
 function showAutoStatus(status: AutoStatus): void {
   autoStatusEl.className = status.mode === "paused" ? "auto-status paused" : "auto-status";
   autoStatusEl.hidden = !status.enabled;
   if (!status.enabled) return;
-  const host = status.host ?? "this site";
+  const host = status.host ?? t("hostFallback");
   const text =
-    status.mode === "paused" ? (PAUSE_TEXT[status.reason ?? "error"] ?? PAUSE_TEXT["error"])?.(host) ?? ""
-    : status.mode === "waiting" ? "Page changed, analysing in a moment…"
-    : status.mode === "running" ? "Analysing the new page…"
-    : status.mode === "watching" ? `Watching ${host} · ${status.used} of ${status.limit} auto-analyses used this session.`
-    : "On. Analyse a results page to start watching it.";
+    status.mode === "paused" ? t(PAUSE_KEY[status.reason ?? "error"] ?? "autoError", status.reason === "limit" ? AUTO_LIMIT : host)
+    : status.mode === "waiting" ? t("autoWaiting")
+    : status.mode === "running" ? t("autoRunning")
+    : status.mode === "watching" ? t("autoWatching", host, status.used, status.limit)
+    : t("autoOn");
   autoStatusEl.replaceChildren(iconSvg(status.mode === "paused" ? "pause" : "sync"), document.createTextNode(` ${text}`));
 }
 
