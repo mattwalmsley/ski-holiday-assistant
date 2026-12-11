@@ -8,24 +8,13 @@
   <link rel="stylesheet" href="theme.css" />
   <link rel="stylesheet" href="leaflet.css" />
   <style>
-    .app { padding: 12px 14px; max-width: 44rem; }
-    header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
-    h1.lockup { margin: 0; line-height: 0; min-width: 0; }
-    h1.lockup img { height: 28px; width: auto; max-width: 100%; }
-    .lockup-dark { display: none; }
-    :root[data-theme="dark"] .lockup-light { display: none; }
-    :root[data-theme="dark"] .lockup-dark { display: inline; }
-    @media (prefers-color-scheme: dark) {
-      :root:not([data-theme="light"]) .lockup-light { display: none; }
-      :root:not([data-theme="light"]) .lockup-dark { display: inline; }
-    }
-    .header-actions { display: flex; gap: 6px; flex: none; }
+    .app { padding: 10px 14px; max-width: 44rem; }
+    .header-actions { display: flex; gap: 6px; flex: none; margin-left: auto; align-items: center; }
     .controls { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px; box-shadow: var(--shadow); }
     /* Two text-only buttons of one fixed width: they never stretch with the panel, and only
        shrink (equally, wrapping their text) when the panel is too narrow for both. */
-    .actions { display: flex; gap: 8px; }
-    .btn { flex: 0 1 9.5rem; min-width: 0; height: 36px; padding: 0 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; font-size: 13px; line-height: 1.1; text-align: center; overflow-wrap: anywhere; }
-    @media (max-width: 360px) { .btn { height: auto; min-height: 36px; padding: 4px 8px; } }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
+    .btn { flex: 1 1 7rem; max-width: 9.5rem; min-width: 0; min-height: 36px; padding: 4px 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; font-size: 13px; line-height: 1.15; text-align: center; overflow-wrap: break-word; }
     .btn .spinner { margin: 0; flex: none; }
     .options-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 8px; }
     .month { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12.5px; min-width: 0; }
@@ -128,17 +117,14 @@
 </head>
 <body>
   <div class="app">
-    <header>
-      <h1 class="lockup"><img class="lockup-light" src="icons/lockup.svg" data-i18n-attr="alt:extName" alt="Ski Holiday Assistant" /><img class="lockup-dark" src="icons/lockup-on-dark.svg" alt="" /></h1>
-      <div class="header-actions">
-        <button id="theme-toggle" class="icon" type="button"></button>
-        <button id="open-options" class="icon" type="button" data-i18n-attr="aria-label:settings;title:settings" aria-label="Settings" title="Settings"><span data-icon="settings"></span></button>
-      </div>
-    </header>
     <section class="controls" data-i18n-attr="aria-label:analysePage" aria-label="Analyse this page">
       <div class="actions">
         <button id="analyse" class="primary btn" type="button" data-i18n-attr="title:analysePage" title="Analyse this page"><span class="btn-label" data-i18n="btnAnalyse">Analyse page</span></button>
         <button id="relearn" class="btn" type="button" data-i18n-attr="title:relearnTitle" title="Re-learn this site's layout: forget it and ask the AI again"><span class="btn-label" data-i18n="btnRelearn">Re-learn site</span></button>
+        <div class="header-actions">
+          <button id="theme-toggle" class="icon" type="button"></button>
+          <button id="open-options" class="icon" type="button" data-i18n-attr="aria-label:settings;title:settings" aria-label="Settings" title="Settings"><span data-icon="settings"></span></button>
+        </div>
       </div>
       <div class="options-row">
         <label class="month"><span data-i18n="travelMonth">Travel month</span>
