@@ -27,16 +27,29 @@
 * { box-sizing: border-box; }
 body { margin: 0; font: 14px/1.5 var(--font-ui); background: var(--bg); color: var(--text); }
 a { color: var(--link); }
+/* Shape and size, from the brand tokens (tokens.css). Use these, never literal radii (test/radius.test.ts). */
+:root {
+  --r-control: var(--radius-md);   /* every button, select and text field */
+  --r-card: var(--radius-lg);      /* cards, panels, the map */
+  --r-badge: var(--radius-pill);   /* badges, counts, chips, dots */
+  --r-thumb: var(--radius-sm);     /* photos */
+  --control-h: 36px;               /* standard control height */
+  --control-h-sm: 28px;            /* compact: icon buttons, Clear, Dismiss, Retry, selects in the panel */
+}
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 button, select, input {
   font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md); padding: 7px 12px;
+  border-radius: var(--r-control); padding: 5px 12px; min-height: var(--control-h);
 }
+textarea { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-control); padding: 6px 10px; }
 button { cursor: pointer; }
 button:hover:not(:disabled) { background: var(--surface-2); }
 button:disabled { opacity: .55; cursor: default; }
 button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
 button.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
-button.icon { padding: 6px 9px; line-height: 1; display: inline-flex; align-items: center; }
+button.icon, button.sm, .deals button, .notices-actions button, .status-actions button, .secondary button {
+  min-height: var(--control-h-sm); padding: 3px 10px; font-size: 12.5px;
+}
+button.icon { min-width: var(--control-h-sm); padding: 3px 7px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
 .hint { color: var(--muted); font-size: 12px; font-weight: 400; }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }

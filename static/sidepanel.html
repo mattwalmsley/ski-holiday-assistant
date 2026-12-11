@@ -10,50 +10,50 @@
   <style>
     .app { padding: 10px 14px; max-width: 44rem; }
     .header-actions { display: flex; gap: 6px; flex: none; margin-left: auto; align-items: center; }
-    .controls { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px; box-shadow: var(--shadow); }
+    .controls { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 10px; box-shadow: var(--shadow); }
     /* Two text-only buttons of one fixed width: they never stretch with the panel, and only
        shrink (equally, wrapping their text) when the panel is too narrow for both. */
     .actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: stretch; }
-    .btn { flex: 1 1 7rem; max-width: 9.5rem; min-width: 0; min-height: 36px; padding: 4px 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; font-size: 13px; line-height: 1.15; text-align: center; overflow-wrap: break-word; }
+    .btn { flex: 1 1 7rem; max-width: 9.5rem; min-width: 0; min-height: var(--control-h); padding: 4px 10px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 13px; line-height: 1.15; text-align: center; overflow-wrap: break-word; }
     .btn .spinner { margin: 0; flex: none; }
     .options-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 8px; }
     .month { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12.5px; min-width: 0; }
-    .month select { width: 9.5rem; max-width: 100%; min-height: 30px; padding: 3px 6px; font-size: 13px; }
+    .month select { width: 9.5rem; max-width: 100%; min-height: var(--control-h-sm); padding: 3px 6px; font-size: 13px; }
     .auto { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12.5px; min-width: 0; flex: 1 1 10rem; }
     .auto input { width: 15px; height: 15px; padding: 0; flex: none; }
-    .auto-status { margin: 8px 0 0; padding: 5px 9px; border-radius: 8px; background: var(--surface-2); font-size: 12px; color: var(--muted); }
+    .auto-status { margin: 8px 0 0; padding: 5px 9px; border-radius: var(--r-control); background: var(--surface-2); font-size: 12px; color: var(--muted); }
     .auto-status.paused { background: var(--mid-bg); color: var(--mid-fg); }
     .disclosures { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 6px; }
     details.diag { flex: 1 1 100%; }
     details.diag summary { cursor: pointer; color: var(--muted); font-size: 12px; padding: 2px 0; }
     details.diag[open] { flex-basis: 100%; }
     .secondary { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
-    .secondary button { flex: 1 1 8rem; font-size: 12.5px; }
+    .secondary button { flex: 1 1 8rem; }
     .priorities-body { margin-top: 6px; }
     .priorities-body .weight { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 4px 0; font-size: 12.5px; }
-    .priorities-body .weight select { width: 7.5rem; min-height: 28px; padding: 2px 6px; font-size: 12.5px; flex: none; }
+    .priorities-body .weight select { width: 7.5rem; min-height: var(--control-h-sm); padding: 2px 6px; font-size: 12.5px; flex: none; }
     .priorities-body .note-field { margin-top: 8px; font-size: 12.5px; }
     .priorities-body .note-field textarea { width: 100%; margin-top: 3px; resize: vertical; font: inherit; font-size: 12.5px; }
     .source { color: var(--muted); font-size: 12px; margin: 4px 2px; word-break: break-all; }
-    .spinner { display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
+    .spinner { display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: var(--r-badge); animation: spin .8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) { .spinner { animation: none; border-top-color: var(--border); border-right-color: var(--accent); } }
     .primary .spinner { border-color: color-mix(in srgb, var(--accent-text) 35%, transparent); border-top-color: var(--accent-text); }
     .ico { display: inline-flex; }
-    .guess { font-size: 11px; color: var(--muted); border: 1px dashed var(--border-strong); border-radius: 999px; padding: 0 6px; margin-left: 4px; white-space: nowrap; }
-    .pinned { margin: 12px 0 0; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; }
+    .guess { font-size: 11px; color: var(--muted); border: 1px dashed var(--border-strong); border-radius: var(--r-badge); padding: 0 6px; margin-left: 4px; white-space: nowrap; }
+    .pinned { margin: 12px 0 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 6px 10px; }
     .pinned > summary { cursor: pointer; font-size: 13px; font-weight: 600; }
-    .pinned .count { display: inline-block; min-width: 18px; padding: 0 6px; border-radius: 999px; background: var(--good-bg); color: var(--good-fg); font-size: 11.5px; text-align: center; margin-left: 4px; }
+    .pinned .count { display: inline-block; min-width: 18px; padding: 0 6px; border-radius: var(--r-badge); background: var(--good-bg); color: var(--good-fg); font-size: 11.5px; text-align: center; margin-left: 4px; }
     .pinned-full { color: var(--mid-fg); }
     .pinned-list { list-style: none; margin: 4px 0; padding: 0; }
     .pinned-list li { display: flex; gap: 8px; justify-content: space-between; align-items: flex-start; padding: 7px 0; border-top: 1px solid var(--border); }
     .pinned-list .pin-main { display: flex; gap: 8px; min-width: 0; }
-    .pinned-list .thumb { width: 40px; height: 40px; border-radius: 6px; }
+    .pinned-list .thumb { width: 40px; height: 40px; }
     .pinned-list a { color: var(--link); text-decoration: none; font-weight: 600; overflow-wrap: anywhere; }
     .pinned-list .site { color: var(--muted); font-size: 12px; overflow-wrap: anywhere; }
     .pinned-list .badge { display: inline-block; width: fit-content; margin: 3px 0; }
     .pinned-list .saved { color: var(--muted); font-size: 11.5px; }
-    .pin-btn { flex: none; padding: 3px 5px; min-height: 26px; line-height: 0; color: var(--muted); }
+    .pin-btn { flex: none; line-height: 0; color: var(--muted); }
     .pin-btn[aria-pressed="true"] { background: var(--good-bg); color: var(--good-fg); border-color: var(--rate-high); }
     .deal-side { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; flex: none; }
     .deal-top { display: flex; align-items: center; gap: 6px; }
@@ -64,32 +64,30 @@
     .card-head .pin-btn { margin-top: 2px; }
     .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
     .status .status-actions { display: inline-flex; gap: 6px; margin-left: 8px; vertical-align: middle; }
-    .status .status-actions button { font-size: 12px; padding: 2px 8px; min-height: 26px; }
-    .notices { margin: 8px 0; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; }
+    .notices { margin: 8px 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 6px 10px; }
     .notices > summary { cursor: pointer; font-size: 12.5px; font-weight: 600; }
-    .notices .count { display: inline-block; min-width: 18px; padding: 0 6px; border-radius: 999px; background: var(--mid-bg); color: var(--mid-fg); font-size: 11.5px; text-align: center; margin-left: 4px; }
+    .notices .count { display: inline-block; min-width: 18px; padding: 0 6px; border-radius: var(--r-badge); background: var(--mid-bg); color: var(--mid-fg); font-size: 11.5px; text-align: center; margin-left: 4px; }
     .notices-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
-    .notices-actions button { font-size: 12.5px; min-height: 28px; padding: 3px 10px; }
     .notices-list { list-style: none; margin: 4px 0 2px; padding: 0; }
     .notice { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 5px 0; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); }
     .notice-text { min-width: 0; overflow-wrap: anywhere; }
-    .notice-dismiss { flex: none; padding: 0 7px; min-height: 22px; line-height: 1; }
+    .notice-dismiss { flex: none; }
     .status { color: var(--muted); min-height: 1.4em; margin: 10px 2px; }
     .status.error { color: var(--danger); font-weight: 500; }
-    .summary { background: var(--surface-2); padding: 10px 12px; border-radius: 10px; margin: 0 0 8px; }
+    .summary { background: var(--surface-2); padding: 10px 12px; border-radius: var(--r-card); margin: 0 0 8px; }
     .note { color: var(--muted); font-size: 12px; margin: 4px 2px; }
-    .card { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; margin: 10px 0; box-shadow: var(--shadow); }
+    .card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 12px; margin: 10px 0; box-shadow: var(--shadow); }
     .card-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
     .card h3 { font-size: 14px; margin: 0; line-height: 1.3; }
     .meta { color: var(--muted); margin: 4px 0 8px; font-size: 12.5px; }
-    .badge { font-weight: 700; padding: 3px 10px; border-radius: 999px; white-space: nowrap; font-size: 12.5px; }
+    .badge { font-weight: 700; padding: 3px 10px; border-radius: var(--r-badge); white-space: nowrap; font-size: 12.5px; }
     .badge.shigh { background: var(--good-bg); color: var(--good-fg); }
     .badge.smid { background: var(--mid-bg); color: var(--mid-fg); }
     .badge.slow { background: var(--bad-bg); color: var(--bad-fg); }
     .card-main { display: flex; gap: 10px; }
     .card-text { flex: 1; min-width: 0; }
-    .thumb { width: 80px; height: 80px; object-fit: cover; border-radius: 8px; flex: none; background: var(--surface-2); }
-    .deals .thumb { width: 40px; height: 40px; border-radius: 6px; }
+    .thumb { width: 80px; height: 80px; object-fit: cover; border-radius: var(--r-thumb); flex: none; background: var(--surface-2); }
+    .deals .thumb { width: 40px; height: 40px; }
     .deals .deal-main { display: flex; gap: 8px; min-width: 0; }
     .overall { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
     .overall-num { font-weight: 700; font-variant-numeric: tabular-nums; }
@@ -116,20 +114,20 @@
     .deals { margin-top: 16px; }
     .deals h2 { font-size: 14px; margin: 0; display: flex; justify-content: space-between; align-items: center; }
     .deals ol { list-style: none; padding: 0; margin: 8px 0 0; }
-    .deals li { background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 8px 10px; margin: 6px 0; display: flex; gap: 10px; justify-content: space-between; }
+    .deals li { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 8px 10px; margin: 6px 0; display: flex; gap: 10px; justify-content: space-between; }
     .deals a { color: var(--link); text-decoration: none; font-weight: 600; }
     .deals a:hover { text-decoration: underline; }
     .deals .site { color: var(--muted); font-size: 12px; }
     .deals button { font-size: 12px; padding: 3px 8px; }
     .map-section { margin: 10px 0; }
     .map-section > summary { cursor: pointer; font-weight: 600; margin-bottom: 6px; }
-    .map { height: 220px; border-radius: 12px; border: 1px solid var(--border); overflow: hidden; background: var(--sea); }
+    .map { height: 220px; border-radius: var(--r-card); border: 1px solid var(--border); overflow: hidden; background: var(--sea); }
     :root[data-theme="dark"] .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9); }
     @media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9); } }
     .map .country { fill: var(--surface); stroke: var(--muted); stroke-opacity: .5; }
     .place-icon { width: 0; height: 0; }
     .place { position: absolute; transform: translate(-3px, -7px); white-space: nowrap; font-size: 10.5px; color: var(--muted); text-shadow: 0 0 3px var(--sea), 0 0 3px var(--sea), 0 0 2px var(--sea); pointer-events: none; }
-    .place-city::before { content: ""; display: inline-block; width: 4px; height: 4px; border-radius: 50%; background: var(--muted); margin: 0 4px 1px 0; vertical-align: middle; }
+    .place-city::before { content: ""; display: inline-block; width: 4px; height: 4px; border-radius: var(--r-badge); background: var(--muted); margin: 0 4px 1px 0; vertical-align: middle; }
     .place-airport { color: var(--accent); }
     .map-note { color: var(--danger); }
     .pulse { outline: 2px solid var(--highlight); outline-offset: 2px; }

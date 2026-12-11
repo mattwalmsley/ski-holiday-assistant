@@ -16,7 +16,7 @@
       :root:not([data-theme="light"]) .lockup-light { display: none; }
       :root:not([data-theme="light"]) .lockup-dark { display: inline; }
     }
-    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow); }
+    .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow); }
     h2 { font-size: 14px; margin: 0 0 8px; }
     label { display: block; margin-top: 14px; font-weight: 600; }
     label.inline { display: flex; gap: 8px; align-items: flex-start; font-weight: 500; }
@@ -24,7 +24,7 @@
     input[type=text], input[type=password], input[type=url], select { width: 100%; margin-top: 4px; }
     .row { display: flex; gap: 6px; }
     .row select { flex: 1; margin-top: 4px; }
-    .row button { margin-top: 4px; }
+    .row button { margin-top: 4px; min-height: var(--control-h); }
     .weight { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-weight: 500; }
     .weight select { width: 120px; margin: 0; }
     .note-field { margin-top: 14px; }
