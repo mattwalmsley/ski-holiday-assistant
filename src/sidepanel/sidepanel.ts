@@ -1,5 +1,7 @@
 import type { PanelRequest, PanelResponse, ProgressMessage } from "../messages";
 import { CATEGORIES, DEFAULT_WEIGHTS, overallRating, ratingsFor, type Weights } from "../compare/ratings";
+import { LeafletMapView, type MapView } from "../map/mapView";
+import { cardId, dealId, dealKey, pinsFromDeals, pinsFromReport, type MapPin } from "../map/pins";
 import { DealsStore, dealsFromReport, topDeals } from "../deals/deals";
 import { createChromeSettings, sessionArea } from "../settings/chrome";
 import { applyTheme, nextTheme, themeButtonLabel } from "../theme";
@@ -106,6 +108,7 @@ function render(report: AnalysisReport): void {
   for (const { listing, index, ratings, overall } of rows) {
     const verdict = report.verdicts.find((v) => v.index === index);
     const card = el("section", "card");
+    card.id = cardId(index);
     const head = el("div", "card-head");
     head.append(el("h3", undefined, listing.name));
     if (overall !== null) {
@@ -135,6 +138,8 @@ function render(report: AnalysisReport): void {
     }
     resultsEl.append(card);
   }
+  pagePins = pinsFromReport(report, rows.map((r) => r.index));
+  updateMap();
 }
 
 function bucket(score: number): "low" | "mid" | "high" {
@@ -244,6 +249,8 @@ function safeHttpUrl(url: string): string | null {
 
 async function renderDeals(): Promise<void> {
   const top = topDeals(await deals.all());
+  dealPins = pinsFromDeals(top);
+  updateMap();
   dealsList.replaceChildren();
   if (top.length === 0) {
     dealsList.append(el("li", "note", "Nothing yet – analyse a results page."));
@@ -251,6 +258,7 @@ async function renderDeals(): Promise<void> {
   }
   for (const d of top) {
     const li = el("li");
+    li.id = dealId(dealKey(d));
     const left = el("div");
     const href = safeHttpUrl(d.pageUrl);
     if (href) {
@@ -284,3 +292,38 @@ chrome.storage.onChanged.addListener((changes, area) => {
     });
   }
 });
+
+// --- Map: pins for this page's resorts and the session's top deals; clicking a pin focuses its card.
+let pagePins: MapPin[] = [];
+let dealPins: MapPin[] = [];
+let mapView: MapView | null = null;
+const mapSection = $<HTMLDetailsElement>("map-section");
+const mapEl = $<HTMLDivElement>("map");
+const mapHint = $<HTMLParagraphElement>("map-hint");
+
+function focusTarget(pin: MapPin): void {
+  const target = document.getElementById(pin.targetId);
+  if (!target) return;
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  target.scrollIntoView({ block: "center", behavior: reduce ? "auto" : "smooth" });
+  target.classList.add("pulse");
+  window.setTimeout(() => target.classList.remove("pulse"), 1600);
+}
+
+function updateMap(): void {
+  const pins = [...pagePins, ...dealPins];
+  mapHint.hidden = pins.length > 0;
+  if (pins.length === 0 && mapView === null) return;
+  if (mapView === null) {
+    void preferences.load().then((p) => {
+      if (mapView !== null) return;
+      mapView = new LeafletMapView(mapEl, p.tileUrl);
+      mapView.onSelect(focusTarget);
+      mapView.setPins([...pagePins, ...dealPins]);
+    });
+    return;
+  }
+  mapView.setPins(pins);
+}
+
+mapSection.addEventListener("toggle", () => mapView?.refresh());

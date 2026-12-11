@@ -25,6 +25,7 @@ const baseUrlRow = $<HTMLDivElement>("baseUrlRow");
 const theme = $<HTMLSelectElement>("theme");
 const backup = $<HTMLInputElement>("backup");
 const weightsEl = $<HTMLDivElement>("weights");
+const tileUrl = $<HTMLInputElement>("tileUrl");
 const status = $<HTMLSpanElement>("status");
 
 const DEFAULT_CHOICE = "";
@@ -109,6 +110,7 @@ async function init(): Promise<void> {
   const prefs = await preferences.load();
   theme.value = prefs.theme;
   backup.checked = prefs.backupToAccount;
+  tileUrl.value = prefs.tileUrl;
   applyTheme(document.documentElement, prefs.theme);
   buildWeights(prefs.weights);
   const saved = await repo.load();
@@ -150,7 +152,7 @@ $("save").addEventListener("click", () => {
       }
     }
     // Preferences first: saving settings reads the backup opt-in.
-    await preferences.save({ theme: theme.value as ThemePreference, backupToAccount: backup.checked, weights: readWeights() });
+    await preferences.save({ theme: theme.value as ThemePreference, backupToAccount: backup.checked, weights: readWeights(), tileUrl: tileUrl.value.trim() });
     await repo.save({
       provider: id,
       apiKey: apiKey.value.trim(),
