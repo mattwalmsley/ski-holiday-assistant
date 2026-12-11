@@ -14,6 +14,8 @@ so the extension ID (ijoejmaaiijapjbjmdplijgpjkahonlf) and chrome.storage settin
 - `content/content.ts` injected on demand; runs CardFinder, DomReducer, SchemaExtractor against the page DOM.
 - `schema/` validator (syntax only, DOM-free) · extractor (real selector validity + per-field diagnostics) · discovery (LLM loop with feedback) · cache.
 - `llm/` provider adapters behind `LlmProvider` (OpenAI/custom, Gemini, Anthropic, DeepSeek) with retry/backoff.
+- `shared/resortFacts.ts` stable ResortFacts/ResortFactsProvider contract (consumed by scoring). `resorts/` curated resorts.json
+  (ski-area range from skiresort.info, village altitude + coords) and the tolerant-matching CuratedResortFactsProvider; unknown -> undefined.
 - `debug.ts` run log persisted to chrome.storage.local ("debug:lastRun").
 - Conventions: strict TS, no `any`, classes + small interfaces, dependencies injected so tests use fakes.
 
