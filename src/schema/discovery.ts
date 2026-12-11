@@ -26,7 +26,7 @@ export function assessExtraction(result: ExtractionResult, expectedCards: number
       const hits = Object.entries(d.fieldHits).map(([k, n]) => `${k}: ${n}/${d.cardsMatched}`).join(", ");
       return `The card selector matched ${d.cardsMatched} elements, but none produced a "name". Field hits per card: ${hits}. Fix the field selectors (they are relative to the card).`;
     }
-    return "The card selector matched no usable cards on the page.";
+    return "The page returned no hit counts for the card selector. Reload the tab (an old copy of the page script may still be running) and try again.";
   }
   if (expectedCards > 1 && listings.length < Math.ceil(expectedCards * 0.6)) {
     return `Only ${listings.length} of about ${expectedCards} cards extracted; the card selector is too narrow.`;
@@ -74,10 +74,13 @@ export class SchemaDiscovery {
   private buildPrompt(sample: PageSample, feedback: string | null, previous: string | null): string {
     const parts = [
       `Page: ${sample.url}`,
-      `There are about ${sample.cardCount} listing cards on this page. Here is the HTML of the first one or two (reduced):`,
+      `There are about ${sample.cardCount} listing cards on this page. Here is the HTML of the first few (reduced):`,
       "<<<HTML",
       sample.sampleHtml,
       "HTML>>>",
+      ...(sample.cardHint
+        ? [`The selector ${sample.cardHint} matches all ${sample.cardCount} cards on the live page; prefer it for "card".`]
+        : []),
       "",
       "Return JSON of exactly this shape:",
       `{"card": "<selector matching EVERY listing card on the page>",`,
@@ -92,6 +95,7 @@ export class SchemaDiscovery {
       "- You may add up to 5 extra fields with lowercase_snake_case keys (e.g. rating, included, distance_to_lift).",
       "- The card selector must be generic: no :nth-child, no ids that belong to a single card.",
       "- Prefer stable class names; avoid long auto-generated hashes where an alternative exists.",
+      "- Attribute values in the sample are complete; overly long ones were removed, never shortened.",
     ];
     if (feedback) {
       parts.push("", "Your previous attempt failed.", `Previous reply: ${previous ?? ""}`, `Problem: ${feedback}`, "Fix it.");

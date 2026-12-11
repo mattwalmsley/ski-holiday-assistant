@@ -47,6 +47,8 @@ export interface PageSample {
   readonly pathKey: string;
   readonly cardCount: number;
   readonly sampleHtml: string;
+  /** A selector that matched every card the sampler found, offered to the LLM as a starting point. */
+  readonly cardHint?: string;
 }
 
 export type ProviderId = "openai" | "gemini" | "anthropic" | "deepseek" | "custom";
