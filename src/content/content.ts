@@ -1,13 +1,17 @@
 import { CardFinder } from "../dom/cardFinder";
 import { PageSampler } from "../dom/pageSampler";
 import { DomReducer } from "../dom/reducer";
-import type { ContentRequest, ContentResponse } from "../messages";
+import { CardWatcher } from "../dom/cardWatcher";
+import type { CardsChangedMessage, ContentRequest, ContentResponse } from "../messages";
 import { SchemaExtractor } from "../schema/extractor";
 
 type Listener = (message: ContentRequest, sender: chrome.runtime.MessageSender, sendResponse: (response: ContentResponse) => void) => boolean;
 
 interface GuardedWindow extends Window {
   __skiAssistantListener?: Listener;
+  /** One id per document load; survives re-injection, changes on reload. */
+  __skiAssistantLoadId?: string;
+  __skiAssistantWatcher?: CardWatcher;
 }
 
 /**
@@ -26,17 +30,38 @@ function main(): void {
     }
   }
 
+  // randomUUID needs a secure context; plain-http pages get a random string instead.
+  guarded.__skiAssistantLoadId ??= typeof crypto.randomUUID === "function" && isSecureContext
+    ? crypto.randomUUID()
+    : `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
+  const loadId = guarded.__skiAssistantLoadId;
   const sampler = new PageSampler(new CardFinder(), new DomReducer());
   const extractor = new SchemaExtractor();
 
   const listener: Listener = (message, _sender, sendResponse) => {
     switch (message.type) {
       case "SAMPLE":
-        sendResponse({ type: "SAMPLE", sample: sampler.sample(document, new URL(location.href)) });
+        sendResponse({ type: "SAMPLE", sample: sampler.sample(document, new URL(location.href), loadId) });
         break;
       case "EXTRACT":
         sendResponse({ type: "EXTRACT", result: extractor.extract(document, message.schema) });
         break;
+      case "WATCH": {
+        guarded.__skiAssistantWatcher?.stop();
+        const url = location.href;
+        const watcher = new CardWatcher(document.body, message.schema.card, message.known, (count) => {
+          const note: CardsChangedMessage = { type: "CARDS_CHANGED", count, known: message.known, url };
+          try {
+            chrome.runtime.sendMessage(note).catch(() => undefined); // side panel may be closed
+          } catch {
+            watcher.stop(); // extension reloaded: this copy of the script is orphaned
+          }
+        });
+        watcher.start();
+        guarded.__skiAssistantWatcher = watcher;
+        sendResponse({ type: "WATCH" });
+        break;
+      }
     }
     return false;
   };

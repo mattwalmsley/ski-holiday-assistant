@@ -8,7 +8,8 @@ import { translatorFromPreferences } from "../i18n/chromeLoader";
 import { LocaleFormat } from "../i18n/format";
 import { localizeDocument } from "../i18n/localize";
 import type { Translator } from "../i18n/translator";
-import type { PanelRequest, PanelResponse, ProgressMessage } from "../messages";
+import type { CardsChangedMessage, PanelRequest, PanelResponse, ProgressMessage } from "../messages";
+import { ReliabilityPanel, waitForTabLoad } from "./reliabilityPanel";
 import { enabledInterests, INTEREST_CATEGORIES } from "../compare/interests";
 import { ALL_CATEGORIES, DEFAULT_WEIGHTS, guessedCategories, overallRating, ratingsFor, type Weights } from "../compare/ratings";
 import { ProfileEditor, type ProfileState } from "../ui/profileEditor";
@@ -63,6 +64,23 @@ const noticesView = new NoticesView(document, () => tr, board, {
 
 const tracker = new RunTracker();
 const sourceEl = $<HTMLParagraphElement>("source");
+const reliability = new ReliabilityPanel(
+  {
+    usage: $("usage"), usageText: $("usage-text"), usageReset: $<HTMLButtonElement>("usage-reset"),
+    nextPage: $<HTMLButtonElement>("next-page"), moreCards: $("more-cards"), moreCardsText: $("more-cards-text"),
+    moreCardsButton: $<HTMLButtonElement>("more-cards-analyse"), troubleshooting: $<HTMLDetailsElement>("troubleshooting"),
+    downloadReport: $<HTMLButtonElement>("download-debug"),
+  },
+  {
+    t,
+    send: async (request) => (await chrome.runtime.sendMessage(request)) as PanelResponse,
+    analyse: async (tabId, url) => void (await execute(tabId, url, "ANALYSE", "manual")),
+    autoAnalyseOn: () => autoBox.checked,
+    navigate: async (tabId, url) => void (await chrome.tabs.update(tabId, { url })),
+    waitForLoad: waitForTabLoad,
+    format: (n) => format.number(n, 0),
+  },
+);
 const AUTO_LIMIT = 10;
 
 /** One analysis of one tab. Results are shown only if this is still the latest run and the tab is still on the same page. */
@@ -99,10 +117,12 @@ async function execute(tabId: number, url: string, type: "ANALYSE" | "RELEARN", 
       await deals.record(dealsFromReport(response.report, token.url));
       await renderDeals();
       if (mode === "manual") await auto.anchorTo(tabId, token.url); // auto runs are re-anchored by the controller itself
+      reliability.shownResults(tabId, token.url);
       return "done";
     }
     if (response.kind === "error") {
       setStatus(response.error, true);
+      reliability.failed(response.code);
       return response.code === "no-listings" ? "no-listings" : "error";
     }
     return "error";
@@ -369,9 +389,11 @@ $("download-debug").addEventListener("click", () => {
   })().catch((err: unknown) => setStatus(err instanceof Error ? err.message : String(err), true));
 });
 
-chrome.runtime.onMessage.addListener((message: ProgressMessage | PanelRequest) => {
+chrome.runtime.onMessage.addListener((message: ProgressMessage | PanelRequest | CardsChangedMessage) => {
   if (message.type === "PROGRESS") setStatus(message.text, false);
+  if (message.type === "CARDS_CHANGED") reliability.cardsChanged(message);
 });
+void reliability.refreshUsage();
 
 analyseBtn.addEventListener("click", () => void run("ANALYSE"));
 relearnBtn.addEventListener("click", () => void run("RELEARN"));

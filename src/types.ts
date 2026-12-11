@@ -1,3 +1,6 @@
+import type { SearchContext } from "./context/searchContext";
+import type { PriceTerms } from "./schema/priceTerms";
+
 /** A rule for pulling one field out of a listing card. */
 export interface FieldRule {
   /** CSS selector relative to the card. Empty string means the card itself. */
@@ -26,6 +29,8 @@ export interface Listing {
   readonly extras: Readonly<Record<string, string>>;
   /** Absolute https URL of the listing photo shown on the page, if one was found. Never sent to the AI. */
   readonly imageUrl?: string;
+  /** Typed price semantics (per person or total, party size, flights, board, nights); absent on older data. */
+  readonly terms?: PriceTerms;
 }
 
 /** What a schema actually hit on the live page – the key evidence when learning fails. */
@@ -51,6 +56,12 @@ export interface PageSample {
   readonly sampleHtml: string;
   /** A selector that matched every card the sampler found, offered to the LLM as a starting point. */
   readonly cardHint?: string;
+  /** Random id of this document load, so the background can tell a reload from the same page. */
+  readonly loadId?: string;
+  /** What the user searched for, from the page URL (counts and travel dates only, no birthdates). */
+  readonly search?: SearchContext;
+  /** Set when the page shows password or payment-card fields: it is never analysed. */
+  readonly sensitive?: "password" | "payment";
 }
 
 export type ProviderId = "openai" | "gemini" | "anthropic" | "deepseek" | "custom";
