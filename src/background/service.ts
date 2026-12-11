@@ -4,6 +4,8 @@ import type { SchemaValidator } from "../schema/validator";
 import type { ResortDataSource } from "../climate/openMeteo";
 import { HolidayAnalyser } from "../analysis/analyser";
 import type { LlmProvider } from "../llm/provider";
+import type { AltitudeEstimator } from "../score/elevation";
+import type { ResortFactsProvider } from "../shared/resortFacts";
 import type { DebugSink } from "../debug";
 import type { SettingsRepository } from "../settings/repository";
 import type {
@@ -25,6 +27,10 @@ export interface ServiceDeps {
   readonly createLlm: (settings: Settings) => LlmProvider;
   readonly progress: (text: string) => void;
   readonly debug: DebugSink;
+  /** Curated resort altitudes; omitted = none known. */
+  readonly facts?: ResortFactsProvider;
+  /** Fallback altitude guesses for resorts the facts don't know; omitted = no extra LLM call. */
+  readonly createAltitudeEstimator?: (llm: LlmProvider) => AltitudeEstimator;
 }
 
 export class AnalysisService {
@@ -67,6 +73,11 @@ export class AnalysisService {
     const result = await gateway.extract(tabId, schema);
     debug.record("final-extraction", { listings: result.listings, diagnostics: result.diagnostics });
     progress(`Found ${result.listings.length} listings. Checking snow history and analysing…`);
-    return new HolidayAnalyser(llm, this.deps.climate).analyse(result.listings, month);
+    const report = await new HolidayAnalyser(llm, this.deps.climate, {
+      ...(this.deps.facts ? { facts: this.deps.facts } : {}),
+      ...(this.deps.createAltitudeEstimator ? { altitudes: this.deps.createAltitudeEstimator(llm) } : {}),
+    }).analyse(result.listings, month);
+    debug.record("snow-scores", report.verdicts.map((v) => ({ index: v.index, snow: v.snow ?? null })));
+    return report;
   }
 }

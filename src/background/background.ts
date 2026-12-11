@@ -5,6 +5,7 @@ import type { PanelRequest, PanelResponse, ProgressMessage } from "../messages";
 import { SchemaCache } from "../schema/cache";
 import { ChromeKeyValueStore } from "../schema/chromeStore";
 import { SchemaValidator } from "../schema/validator";
+import { EmptyResortFactsProvider, LlmAltitudeEstimator } from "../score/elevation";
 import { createChromeSettings } from "../settings/chrome";
 import { AnalysisService } from "./service";
 import { ChromeTabGateway } from "./tabGateway";
@@ -18,6 +19,9 @@ const service = new AnalysisService({
   cache: new SchemaCache(new ChromeKeyValueStore(), validator),
   gateway: new ChromeTabGateway(),
   climate: new OpenMeteoClient(fetcher),
+  // TODO(resort-facts): swap in the curated dataset's provider once phase2/resort-facts merges.
+  facts: new EmptyResortFactsProvider(),
+  createAltitudeEstimator: (llm) => new LlmAltitudeEstimator(llm),
   validator,
   debug,
   createLlm: (settings) => createProvider(settings, fetcher),

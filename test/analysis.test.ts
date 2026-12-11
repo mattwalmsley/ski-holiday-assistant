@@ -1,6 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { HolidayAnalyser } from "../src/analysis/analyser";
-import { OpenMeteoClient, type ResortDataSource } from "../src/climate/openMeteo";
+import { OpenMeteoClient, type ClimateHint, type ResortDataSource } from "../src/climate/openMeteo";
+import { LlmAltitudeEstimator, type AltitudeEstimator } from "../src/score/elevation";
+import type { ResortFacts, ResortFactsProvider } from "../src/shared/resortFacts";
 import { AnalysisService, type PageGateway } from "../src/background/service";
 import { NullDebugSink } from "../src/debug";
 import { CardFinder } from "../src/dom/cardFinder";
@@ -14,33 +16,67 @@ import type { Fetcher } from "../src/util";
 import { GOOD_SCHEMA, ScriptedLlm, loadFixture } from "./helpers";
 
 describe("OpenMeteoClient", () => {
-  it("geocodes the first segment and aggregates the requested month per year", async () => {
+  /** One archive response per year, for March: two days, one hourly snow-depth reading per day. */
+  const archive = (url: string): Response => {
+    const year = /start_date=(\d{4})/.exec(url)?.[1] ?? "0";
+    const deep = year === "2025" ? [0.5, 0.1] : [0.2, 0.4];
+    return new Response(JSON.stringify({
+      daily: {
+        time: [`${year}-03-01`, `${year}-03-02`],
+        snowfall_sum: year === "2025" ? [10, 5.5] : [20, 0],
+        temperature_2m_mean: year === "2025" ? [-3, 1] : [-1, -1],
+      },
+      hourly: { time: [`${year}-03-01T06:00`, `${year}-03-02T06:00`], snow_depth: deep },
+    }));
+  };
+
+  it("geocodes the first segment and fetches the travel month for each of the last years", async () => {
     const urls: string[] = [];
     const fetcher: Fetcher = async (url) => {
       urls.push(url);
       if (url.includes("geocoding-api")) {
         return new Response(JSON.stringify({ results: [{ name: "Valfréjus", latitude: 45.2, longitude: 6.6, elevation: 1550 }] }));
       }
-      return new Response(
-        JSON.stringify({
-          daily: {
-            time: ["2025-03-01", "2025-03-02", "2025-04-01", "2024-03-05"],
-            snowfall_sum: [10, 5.5, 99, 20],
-            temperature_2m_mean: [-3, 1, 5, -1],
-          },
-        }),
-      );
+      return archive(url);
     };
-    const client = new OpenMeteoClient(fetcher, () => new Date("2026-12-11T00:00:00Z"));
+    const client = new OpenMeteoClient(fetcher, () => new Date("2026-12-11T00:00:00Z"), 2);
     const climate = await client.lookup("Valfréjus, Valfréjus, France", 3);
     expect(urls[0]).toContain("name=Valfr%C3%A9jus");
-    expect(urls[1]).toContain("start_date=2021-01-01");
-    expect(urls[1]).toContain("end_date=2025-12-31");
-    expect(urls[1]).toContain("elevation=1550");
+    const archives = urls.filter((u) => u.includes("archive-api"));
+    expect(archives).toHaveLength(2);
+    expect(archives[0]).toContain("start_date=2024-03-01");
+    expect(archives[0]).toContain("end_date=2024-03-31");
+    expect(archives[1]).toContain("end_date=2025-03-31");
+    expect(archives[0]).toContain("hourly=snow_depth");
+    expect(archives[0]).toContain("elevation=1550");
     expect(climate?.elevationM).toBe(1550);
     expect(climate?.years).toEqual([
-      { year: 2024, snowfallCm: 20, meanTempC: -1, daysBelowFreezing: 1 },
-      { year: 2025, snowfallCm: 15.5, meanTempC: -1, daysBelowFreezing: 1 },
+      { year: 2024, snowfallCm: 20, meanTempC: -1, daysBelowFreezing: 2, days: 2, daysWithSnowDepth: 1, meanFreezingLevelM: 1396 },
+      { year: 2025, snowfallCm: 15.5, meanTempC: -1, daysBelowFreezing: 1, days: 2, daysWithSnowDepth: 1, meanFreezingLevelM: 1396 },
+    ]);
+  });
+
+  it("uses known coordinates and the top-station elevation instead of geocoding", async () => {
+    const urls: string[] = [];
+    const fetcher: Fetcher = async (url) => { urls.push(url); return archive(url); };
+    const client = new OpenMeteoClient(fetcher, () => new Date("2026-12-11T00:00:00Z"), 1);
+    const climate = await client.lookup("Val Thorens, France", 3, { latitude: 45.3, longitude: 6.58, elevationM: 3230 });
+    expect(urls.some((u) => u.includes("geocoding-api"))).toBe(false);
+    expect(urls[0]).toContain("elevation=3230");
+    expect(climate?.elevationM).toBe(3230);
+    // 3230 m + (-1 C / 0.0065 C per m) = 3076 m
+    expect(climate?.years[0]?.meanFreezingLevelM).toBe(3076);
+  });
+
+  it("keeps the years that loaded when one year fails, and reports no snow depth when it is missing", async () => {
+    const fetcher: Fetcher = async (url) => {
+      if (url.includes("geocoding-api")) return new Response(JSON.stringify({ results: [{ name: "X", latitude: 1, longitude: 2, elevation: null }] }));
+      if (url.includes("start_date=2024")) return new Response("down", { status: 500 });
+      return new Response(JSON.stringify({ daily: { time: ["2025-03-01"], snowfall_sum: [1], temperature_2m_mean: [2] } }));
+    };
+    const climate = await new OpenMeteoClient(fetcher, () => new Date("2026-01-01T00:00:00Z"), 2).lookup("X", 3);
+    expect(climate?.years).toEqual([
+      { year: 2025, snowfallCm: 1, meanTempC: 2, daysBelowFreezing: 0, days: 1, daysWithSnowDepth: null, meanFreezingLevelM: null },
     ]);
   });
 
@@ -52,7 +88,7 @@ describe("OpenMeteoClient", () => {
 
 const climateFor = (resort: string, month: number): ResortClimate => ({
   resort, latitude: 45, longitude: 6, elevationM: 1500, month,
-  years: [{ year: 2025, snowfallCm: 40, meanTempC: -2, daysBelowFreezing: 20 }],
+  years: [{ year: 2025, snowfallCm: 40, meanTempC: -2, daysBelowFreezing: 20, days: 31, daysWithSnowDepth: 25, meanFreezingLevelM: 1190 }],
 });
 
 class FakeClimate implements ResortDataSource {
@@ -62,6 +98,12 @@ class FakeClimate implements ResortDataSource {
     return q.includes("Unknown") ? null : climateFor(q, month);
   }
 }
+
+const VAL_THORENS: ResortFacts = {
+  id: "val-thorens", name: "Val Thorens", country: "FR", skiArea: "Les 3 Vallées", latitude: 45.298, longitude: 6.58,
+  villageAltitudeM: 2300, baseAltitudeM: 1800, topAltitudeM: 3230, verticalDropM: 1430, glacier: false,
+  snowmakingPercent: 40, source: "test fixture",
+};
 
 const listing = (name: string, location: string | null, dates: string | null): Listing => ({
   name, location, dates, board: null, priceText: "£1", price: 1, currency: "GBP", extras: {},
@@ -89,10 +131,76 @@ describe("HolidayAnalyser", () => {
     expect(report.climate).toHaveLength(1);
     expect(report.notes.some((n) => n.includes("Unknown, X"))).toBe(true);
     expect(report.verdicts.map((v) => v.index)).toEqual([0, 1]);
-    expect(report.verdicts[0]).toMatchObject({ snowScore: 10, confidence: "medium", redFlags: ["low altitude"] });
+    // Resort has data, so the AI's absolute 11 is ignored: deterministic base, no adjustment given.
+    expect(report.verdicts[0]).toMatchObject({ snowScore: 5.3, confidence: "medium", redFlags: ["low altitude"] });
+    expect(report.verdicts[0]?.snow).toMatchObject({ method: "deterministic+llm", baseScore: 5.3, adjustment: 0, finalScore: 5.3 });
     expect(report.verdicts[1]?.confidence).toBe("low");
     expect(llm.requests[0]?.user).toContain('"snowfallCm":40');
     expect(llm.requests[0]?.system).toContain("untrusted");
+  });
+
+  it("lets the AI adjust the deterministic score only within the bounded range", async () => {
+    const llm = new ScriptedLlm([JSON.stringify({
+      summary: "s",
+      verdicts: [
+        { index: 0, snowAdjustment: 4, adjustmentReason: "north-facing glacier", snowScore: 2, confidence: "high", reasoning: "", valueNotes: "", redFlags: [] },
+        { index: 1, snowAdjustment: -0.5, adjustmentReason: "sunny slopes", confidence: "high", reasoning: "", valueNotes: "", redFlags: [] },
+      ],
+    })]);
+    const report = await new HolidayAnalyser(llm, new FakeClimate()).analyse(
+      [listing("A", "Valfréjus, France", "1 Mar"), listing("B", "Valfréjus, France", "1 Mar")], 3,
+    );
+    expect(report.verdicts[0]?.snow).toMatchObject({ baseScore: 5.3, adjustment: 1.5, maxAdjustment: 1.5, finalScore: 6.8, adjustmentReason: "north-facing glacier" });
+    expect(report.verdicts[0]?.snowScore).toBe(6.8);
+    expect(report.verdicts[1]?.snowScore).toBe(4.8);
+    expect(report.verdicts[0]?.snow?.breakdown?.components.map((c) => c.id)).toEqual(["altitude", "coldDays", "snowfall", "snowCover", "freezingLevel"]);
+    expect(llm.requests[0]?.user).toContain('"baseSnowScore":5.3');
+  });
+
+  it("falls back to the AI's own score, flagged llm-only, when a resort has no weather data", async () => {
+    const llm = new ScriptedLlm([JSON.stringify({
+      summary: "s", verdicts: [{ index: 0, snowScore: 7, snowAdjustment: 1, confidence: "low", reasoning: "", valueNotes: "", redFlags: [] }],
+    })]);
+    const report = await new HolidayAnalyser(llm, new FakeClimate()).analyse([listing("A", "Unknown, X", "1 Mar")], 3);
+    expect(report.verdicts[0]?.snow).toMatchObject({ method: "llm-only", baseScore: null, finalScore: 7, breakdown: null });
+  });
+
+  it("uses curated resort facts first and AI altitude estimates (flagged unverified) for the rest", async () => {
+    const hints: Array<[string, ClimateHint | undefined]> = [];
+    const climate: ResortDataSource = {
+      lookup: async (q, month, hint) => {
+        hints.push([q, hint]);
+        return { ...climateFor(q, month), elevationM: hint?.elevationM ?? 1500 };
+      },
+    };
+    const facts: ResortFactsProvider = {
+      find: (text) => (text.startsWith("Val Thorens") ? VAL_THORENS : undefined),
+    };
+    const llm = new ScriptedLlm([
+      JSON.stringify({ resorts: [{ location: "Obscureville, AT", topM: 2100, baseM: 1100 }, { location: "Injected", topM: 9000 }] }),
+      JSON.stringify({ summary: "s", verdicts: [] }),
+    ]);
+    const report = await new HolidayAnalyser(llm, climate, { facts, altitudes: new LlmAltitudeEstimator(llm) }).analyse(
+      [listing("A", "Val Thorens, France", "1 Mar"), listing("B", "Obscureville, AT", "1 Mar")], 3,
+    );
+    expect(llm.requests[0]?.user).toContain('["Obscureville, AT"]'); // only the unknown resort is estimated
+    expect(hints).toEqual([
+      ["Val Thorens, France", { latitude: 45.298, longitude: 6.58, elevationM: 3230 }],
+      ["Obscureville, AT", { elevationM: 2100 }],
+    ]);
+    const [vt, ob] = report.climate;
+    expect(vt?.elevation).toEqual({ referenceM: 3230, referenceSource: "resort-facts", baseM: 1800, baseSource: "resort-facts", verified: true });
+    expect(ob?.elevation).toEqual({ referenceM: 2100, referenceSource: "llm-estimate", baseM: 1100, baseSource: "llm-estimate", verified: false });
+    expect(report.notes.join(" ")).toContain('"Obscureville, AT" is an AI estimate (unverified)');
+    expect(llm.requests[1]?.user).toContain('"glacier":false');
+  });
+
+  it("carries on without altitudes when the estimate call fails", async () => {
+    const llm = new ScriptedLlm([JSON.stringify({ summary: "s", verdicts: [] })]);
+    const failing: AltitudeEstimator = { estimate: async () => { throw new Error("quota"); } };
+    const report = await new HolidayAnalyser(llm, new FakeClimate(), { altitudes: failing }).analyse([listing("A", "P", "1 Mar")], 3);
+    expect(report.notes.join(" ")).toContain("Could not estimate resort altitudes (quota)");
+    expect(report.climate[0]?.elevation?.referenceSource).toBe("geocoder");
   });
 
   it("skips weather when the month is unknown, and says so", async () => {
