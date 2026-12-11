@@ -937,5 +937,99 @@
         "content": "$1"
       }
     }
+  },
+  "noteAltitudeSnowSure": {
+    "message": "L'altitudine di «$ARG1$» viene da SnowSure (non è nell'elenco verificato delle località).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteSnowSureUnknown": {
+    "message": "SnowSure non elenca «$ARG1$», quindi è stato usato solo Open-Meteo.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteSnowSureDown": {
+    "message": "SnowSure non era raggiungibile, quindi è stato usato solo Open-Meteo per: $ARG1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "sectionSnowData": {
+    "message": "Dati sulla neve"
+  },
+  "snowDataHint": {
+    "message": "Lo storico della neve viene sempre da Open-Meteo (rianalisi meteo ERA5 gratuita)."
+  },
+  "labelSnowSure": {
+    "message": "Usa anche SnowSure (snowsure.ai) per medie di nevicate, altitudini e bollettino neve di oggi"
+  },
+  "snowSureHint": {
+    "message": "Disattivato per impostazione predefinita. Se attivo, l'estensione chiede a SnowSure il suo elenco di località e poi ogni località della pagina analizzata, tramite l'identificativo di SnowSure. Non viene inviato altro: niente offerte, prezzi, contenuti della pagina o chiavi API. Come per ogni richiesta web, SnowSure vede il tuo indirizzo IP. Chrome chiede il permesso di accedere a www.snowsure.ai. I termini di SnowSure consentono un uso personale e non commerciale citando la fonte, che il pannello mostra."
+  },
+  "snowSurePermDenied": {
+    "message": "SnowSure resta disattivato: l'accesso a www.snowsure.ai non è stato consentito."
+  },
+  "snowBreakdown": {
+    "message": "Dati e fonti del punteggio neve"
+  },
+  "snowBaseLine": {
+    "message": "Punteggio base $ARG1$/10, correzione dell'IA $ARG2$, finale $ARG3$/10 ($ARG4$).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      },
+      "arg4": {
+        "content": "$4"
+      }
+    }
+  },
+  "srcOpenMeteo": {
+    "message": "Open-Meteo"
+  },
+  "srcSnowSure": {
+    "message": "SnowSure"
+  },
+  "srcResortFacts": {
+    "message": "elenco verificato delle località"
+  },
+  "srcLlmEstimate": {
+    "message": "stima dell'IA"
+  },
+  "srcGeocoder": {
+    "message": "ricerca del luogo"
+  },
+  "srcNone": {
+    "message": "nessun dato"
+  },
+  "snowSureCredit": {
+    "message": "Data by SnowSure.com"
+  },
+  "snowSureNow": {
+    "message": "SnowSure oggi: base $ARG1$, ultimi 7 giorni $ARG2$, prossimi 14 giorni $ARG3$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      }
+    }
   }
 }

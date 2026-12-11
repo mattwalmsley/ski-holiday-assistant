@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "__MSG_extName__",
-  "version": "0.4.0",
+  "version": "0.4.1",
   "default_locale": "en_GB",
   "description": "__MSG_extDescription__",
   "minimum_chrome_version": "116",
@@ -21,6 +21,7 @@
     "https://api.deepseek.com/*"
   ],
   "optional_host_permissions": [
+    "https://www.snowsure.ai/*",
     "https://*/*",
     "http://localhost/*"
   ],

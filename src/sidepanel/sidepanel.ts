@@ -15,6 +15,7 @@ import { ProfileEditor, type ProfileState } from "../ui/profileEditor";
 import { explainRanking, failedFilter, NO_FILTERS, type Filters } from "../compare/profile";
 import { NoticeBoard, NoticesView } from "../ui/notices";
 import { mergeRetry } from "../analysis/retry";
+import { snowBreakdownView } from "../snow/breakdownView";
 import { LeafletMapView, type MapView } from "../map/mapView";
 import { ExtensionOutlines } from "../map/outlines";
 import { ExtensionPlaces } from "../map/places";
@@ -286,6 +287,8 @@ function render(report: AnalysisReport): void {
       const more = el("details", "more");
       more.append(el("summary", undefined, t("whyRatings")), ...verdictBlocks(verdict));
       const climate = report.climate.find((c) => c.resort === listing.location);
+      const breakdown = snowBreakdownView(document, tr, format, verdict.snow, climate);
+      if (breakdown) more.append(breakdown);
       if (climate) more.append(climateTable(climate));
       card.append(more);
     }

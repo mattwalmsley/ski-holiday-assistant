@@ -10,6 +10,8 @@ import { translatorFromPreferences } from "../i18n/chromeLoader";
 import { bundledResortFacts } from "../resorts/bundled";
 import { LlmAltitudeEstimator } from "../score/elevation";
 import { createChromeSettings } from "../settings/chrome";
+import { CompositeSnowSource } from "../snow/composite";
+import { createSnowSureSource } from "../snow/chrome";
 import { AnalysisService, NoListingsError } from "./service";
 import { ChromeTabGateway } from "./tabGateway";
 
@@ -31,7 +33,8 @@ const service = new AnalysisService({
   translate,
   cache: new SchemaCache(new ChromeKeyValueStore(), validator),
   gateway: new ChromeTabGateway(translate),
-  climate: new OpenMeteoClient(fetcher),
+  // Open-Meteo always; SnowSure added only when the user switched it on (Settings > Snow data).
+  climate: new CompositeSnowSource(new OpenMeteoClient(fetcher), createSnowSureSource(fetcher, debug)),
   facts: bundledResortFacts(),
   createAltitudeEstimator: (llm) => new LlmAltitudeEstimator(llm),
   validator,

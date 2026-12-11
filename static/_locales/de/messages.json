@@ -937,5 +937,99 @@
         "content": "$1"
       }
     }
+  },
+  "noteAltitudeSnowSure": {
+    "message": "Die Höhe für „$ARG1$“ stammt von SnowSure (nicht in der geprüften Skigebietsliste).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteSnowSureUnknown": {
+    "message": "SnowSure führt „$ARG1$“ nicht, daher wurde dafür nur Open-Meteo genutzt.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteSnowSureDown": {
+    "message": "SnowSure war nicht erreichbar, daher wurde nur Open-Meteo genutzt für: $ARG1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "sectionSnowData": {
+    "message": "Schneedaten"
+  },
+  "snowDataHint": {
+    "message": "Die Schneehistorie stammt immer von Open-Meteo (freie ERA5-Wetterreanalyse)."
+  },
+  "labelSnowSure": {
+    "message": "Zusätzlich SnowSure (snowsure.ai) für Schneefall-Mittelwerte, Höhen und den aktuellen Schneebericht nutzen"
+  },
+  "snowSureHint": {
+    "message": "Standardmäßig aus. Wenn aktiv, fragt die Erweiterung SnowSure nach seiner Skigebietsliste und dann nach jedem Skigebiet der analysierten Seite, über SnowSures eigene Kennung. Sonst wird nichts gesendet: keine Angebote, Preise, Seiteninhalte oder API-Schlüssel. Wie bei jeder Webanfrage sieht SnowSure deine IP-Adresse. Chrome fragt nach der Erlaubnis für www.snowsure.ai. SnowSures Bedingungen erlauben private, nicht-kommerzielle Nutzung mit Quellenangabe, die das Panel anzeigt."
+  },
+  "snowSurePermDenied": {
+    "message": "SnowSure bleibt aus: Der Zugriff auf www.snowsure.ai wurde nicht erlaubt."
+  },
+  "snowBreakdown": {
+    "message": "Eingaben und Quellen der Schneewertung"
+  },
+  "snowBaseLine": {
+    "message": "Basiswert $ARG1$/10, KI-Korrektur $ARG2$, Ergebnis $ARG3$/10 ($ARG4$).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      },
+      "arg4": {
+        "content": "$4"
+      }
+    }
+  },
+  "srcOpenMeteo": {
+    "message": "Open-Meteo"
+  },
+  "srcSnowSure": {
+    "message": "SnowSure"
+  },
+  "srcResortFacts": {
+    "message": "geprüfte Skigebietsliste"
+  },
+  "srcLlmEstimate": {
+    "message": "KI-Schätzung"
+  },
+  "srcGeocoder": {
+    "message": "Ortssuche"
+  },
+  "srcNone": {
+    "message": "keine Daten"
+  },
+  "snowSureCredit": {
+    "message": "Data by SnowSure.com"
+  },
+  "snowSureNow": {
+    "message": "SnowSure heute: Schneehöhe $ARG1$, letzte 7 Tage $ARG2$, nächste 14 Tage $ARG3$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      }
+    }
   }
 }
