@@ -9,7 +9,11 @@ import { LocaleFormat } from "../i18n/format";
 import { localizeDocument } from "../i18n/localize";
 import type { Translator } from "../i18n/translator";
 import type { PanelRequest, PanelResponse, ProgressMessage } from "../messages";
-import { CATEGORIES, DEFAULT_WEIGHTS, overallRating, ratingsFor, type Weights } from "../compare/ratings";
+import { enabledInterests, INTEREST_CATEGORIES } from "../compare/interests";
+import { ALL_CATEGORIES, DEFAULT_WEIGHTS, guessedCategories, overallRating, ratingsFor, type Weights } from "../compare/ratings";
+import { PrioritiesEditor } from "../ui/priorities";
+import { NoticeBoard, NoticesView } from "../ui/notices";
+import { mergeRetry } from "../analysis/retry";
 import { LeafletMapView, type MapView } from "../map/mapView";
 import { ExtensionOutlines } from "../map/outlines";
 import { ExtensionPlaces } from "../map/places";
@@ -17,7 +21,7 @@ import { cardId, dealId, dealKey, pinsFromDeals, pinsFromReport, type MapPin } f
 import { DealsStore, dealsFromReport, topDeals } from "../deals/deals";
 import { createChromeSettings, sessionArea } from "../settings/chrome";
 import { applyTheme, nextTheme, themeButtonLabel } from "../theme";
-import type { AnalysisReport, ListingVerdict, ResortClimate } from "../types";
+import type { AnalysisReport, ListingVerdict, ReportNotice, ResortClimate } from "../types";
 
 const $ = <T extends HTMLElement>(id: string): T => {
   const el = document.getElementById(id);
@@ -45,6 +49,16 @@ let format = new LocaleFormat(tr);
 let mountains = new MountainRating(document, tr);
 const t = (key: string, ...subs: ReadonlyArray<string | number>): string => tr.t(key, ...subs);
 
+const board = new NoticeBoard();
+const noticesView = new NoticesView(document, () => tr, board, {
+  box: $<HTMLDetailsElement>("notices"),
+  count: $("notices-count"),
+  list: $("notices-list"),
+  clearButton: $<HTMLButtonElement>("notices-clear"),
+  retryButton: $<HTMLButtonElement>("notices-retry"),
+  live: $("notices-live"),
+});
+
 const tracker = new RunTracker();
 const sourceEl = $<HTMLParagraphElement>("source");
 const AUTO_LIMIT = 10;
@@ -56,6 +70,8 @@ async function execute(tabId: number, url: string, type: "ANALYSE" | "RELEARN", 
     return "no-access";
   }
   const token = tracker.begin(tabId, url);
+  lastRun = { tabId, url, type };
+  board.clear(); // notices belong to one analysis
   const month = monthSelect.value === "auto" ? null : Number.parseInt(monthSelect.value, 10);
   const request: PanelRequest = type === "ANALYSE" ? { type, tabId, month } : { type, tabId };
   setBusy(true, type === "RELEARN" ? relearnBtn : analyseBtn);
@@ -73,6 +89,7 @@ async function execute(tabId: number, url: string, type: "ANALYSE" | "RELEARN", 
     if (response.kind === "report") {
       setStatus("", false);
       resultsEl.replaceChildren();
+      board.set(noticesOf(response.report));
       render(response.report);
       sourceEl.textContent = t("resultsFor", displayUrl(token.url));
       sourceEl.hidden = false;
@@ -145,7 +162,7 @@ function setBusy(on: boolean, pressed?: HTMLButtonElement): void {
   for (const b of [analyseBtn, relearnBtn]) {
     b.classList.toggle("busy", on && b === pressed);
     b.querySelector(".spinner")?.remove();
-    if (on && b === pressed) b.append(spinner());
+    if (on && b === pressed) b.prepend(spinner());
     if (b === analyseBtn || b === relearnBtn) b.setAttribute("aria-busy", on && b === pressed ? "true" : "false");
   }
 }
@@ -156,16 +173,41 @@ function spinner(): HTMLElement {
   return s;
 }
 
+/** Where "Try again" on an error banner goes; set by each manual or automatic run. */
+let lastRun: { tabId: number; url: string; type: "ANALYSE" | "RELEARN" } | null = null;
+
 function setStatus(text: string, isError: boolean): void {
   statusEl.className = isError ? "status error" : "status";
+  statusEl.setAttribute("role", isError ? "alert" : "status"); // errors are announced at once
   statusEl.replaceChildren(...(busy && !isError && text !== "" ? [spinner()] : []), document.createTextNode(text));
+  if (isError && text !== "") {
+    const actions = el("span", "status-actions");
+    const run = lastRun;
+    if (run) {
+      const again = el("button", undefined, t("errorRetry"));
+      again.type = "button";
+      again.addEventListener("click", () => void execute(run.tabId, run.url, run.type, "manual"));
+      actions.append(again);
+    }
+    const dismiss = el("button", undefined, t("noticeDismiss"));
+    dismiss.type = "button";
+    dismiss.addEventListener("click", () => setStatus("", false));
+    actions.append(dismiss);
+    statusEl.append(actions);
+  }
 }
 
 let weights: Weights = DEFAULT_WEIGHTS;
 
+let lastReport: AnalysisReport | null = null;
+
+/** The report's notices; older reports only had plain-text notes. */
+const noticesOf = (report: AnalysisReport): readonly ReportNotice[] =>
+  report.notices ?? report.notes.map((text, i) => ({ id: `note:${i}`, severity: "warning" as const, text }));
+
 function render(report: AnalysisReport): void {
+  lastReport = report;
   if (report.summary) resultsEl.append(el("p", "summary", report.summary));
-  for (const note of report.notes) resultsEl.append(el("p", "note", note));
 
   const rows = report.listings.map((listing, index) => {
     const ratings = ratingsFor(report, index);
@@ -194,12 +236,19 @@ function render(report: AnalysisReport): void {
     main.append(text);
     card.append(main);
 
+    const guesses = guessedCategories(report, index);
     const grid = el("dl", "ratings");
-    for (const category of CATEGORIES) {
+    for (const category of ALL_CATEGORIES) {
       const stars = ratings[category.id];
       if (stars === undefined || weights[category.id] <= 0) continue;
       const value = el("dd");
-      value.append(mountains.render(stars, t(category.labelKey)), el("span", "stars-num", `${format.number(stars)}/5`));
+      const guessed = guesses.has(category.id);
+      value.append(mountains.render(stars, t(category.labelKey), guessed), el("span", "stars-num", `${format.number(stars)}/5`));
+      if (guessed) {
+        const marker = el("span", "guess", t("guessMarker"));
+        marker.title = t("guessTitle");
+        value.append(marker);
+      }
       grid.append(el("dt", undefined, t(category.labelKey)), value);
     }
     card.append(grid);
@@ -312,15 +361,73 @@ async function initLanguage(): Promise<void> {
   format = new LocaleFormat(tr);
   mountains = new MountainRating(document, tr);
   localizeDocument(document, tr);
+  noticesView.render();
   const autoOption = monthSelect.options[0];
   monthSelect.replaceChildren(...(autoOption ? [autoOption] : []));
   for (const m of [12, 1, 2, 3, 4]) monthSelect.add(new Option(format.month(m), String(m)));
+}
+
+/** Rates only the listings that failed before, and merges them into the report on screen. */
+$("notices-retry").addEventListener("click", () => {
+  const report = lastReport;
+  const indexes = board.retryIndexes;
+  if (!report || indexes.length === 0 || busy) return;
+  const button = $<HTMLButtonElement>("notices-retry");
+  button.disabled = true;
+  setStatus(t("statusRetrying"), false);
+  void (async () => {
+    try {
+      const response = (await chrome.runtime.sendMessage({ type: "RETRY", report, indexes } satisfies PanelRequest)) as PanelResponse;
+      if (response.kind === "retry" && lastReport === report) {
+        const merged = mergeRetry(report, response.result);
+        setStatus("", false);
+        resultsEl.replaceChildren();
+        board.set(noticesOf(merged));
+        render(merged);
+        const current = lastRun?.url;
+        if (current) {
+          await deals.record(dealsFromReport(merged, current));
+          await renderDeals();
+        }
+      } else if (response.kind === "error") {
+        setStatus(response.error, true);
+      }
+    } catch (err) {
+      setStatus(err instanceof Error ? err.message : String(err), true);
+    } finally {
+      button.disabled = false;
+    }
+  })();
+});
+
+const prioritiesEditor = (): PrioritiesEditor => new PrioritiesEditor(document, tr, ALL_CATEGORIES.filter((c) => INTEREST_CATEGORIES.some((i) => i.id === c.id)), { showSource: false, withNote: true });
+let editor: PrioritiesEditor | null = null;
+
+/** Quick access to the personal priorities without opening Settings; saved as soon as something changes. */
+async function mountPriorities(current: Weights, note: string): Promise<void> {
+  editor = prioritiesEditor();
+  editor.mount($("priorities-body"), current, note);
+  editor.onChange(() => {
+    void (async () => {
+      const prefs = await preferences.load();
+      weights = { ...prefs.weights, ...editor?.readWeights() };
+      await preferences.save({ ...prefs, weights, note: editor?.readNote() ?? "" });
+      if (lastReport) {
+        resultsEl.replaceChildren();
+        render(lastReport);
+        // Priorities switched on after the analysis have no ratings yet.
+        const rated = new Set(lastReport.verdicts.flatMap((v) => Object.keys(v.interests ?? {})));
+        if (enabledInterests(weights).some((c) => !rated.has(c.id))) setStatus(t("rerunHint"), false);
+      }
+    })();
+  });
 }
 
 async function initTheme(): Promise<void> {
   await initLanguage();
   const loaded = await preferences.load();
   weights = loaded.weights;
+  await mountPriorities(loaded.weights, loaded.note);
   let current = loaded.theme;
   const paint = (): void => {
     applyTheme(document.documentElement, current);
@@ -401,6 +508,7 @@ chrome.storage.onChanged.addListener((changes, area) => {
     }
     void preferences.load().then((p) => {
       weights = p.weights;
+      if (lastReport) { resultsEl.replaceChildren(); render(lastReport); }
       applyTheme(document.documentElement, p.theme);
     });
   }

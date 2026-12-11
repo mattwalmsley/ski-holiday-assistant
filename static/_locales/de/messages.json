@@ -37,9 +37,6 @@
   "analysePage": {
     "message": "Diese Seite analysieren"
   },
-  "relearnLabel": {
-    "message": "Aufbau dieser Seite neu lernen"
-  },
   "relearnTitle": {
     "message": "Aufbau dieser Seite neu lernen: verwerfen und die KI erneut fragen"
   },
@@ -574,5 +571,151 @@
   },
   "modelOther": {
     "message": "Andere (Namen eingeben)…"
+  },
+  "btnAnalyse": {
+    "message": "Seite analysieren"
+  },
+  "btnRelearn": {
+    "message": "Seite neu lernen"
+  },
+  "panelPriorities": {
+    "message": "Deine Prioritäten"
+  },
+  "sectionPriorities": {
+    "message": "Deine Prioritäten"
+  },
+  "prioritiesHint": {
+    "message": "Wähle, was dir wichtig ist. Die KI bewertet jedes Angebot nach jeder aktivierten Priorität – anhand des Angebotstextes und ihres Wissens über das Skigebiet – und kennzeichnet Bewertungen, die sie nur aus wenigen Anhaltspunkten schätzt. „Aus“ lässt eine Priorität weg. Pro Analyse werden höchstens 6 verwendet."
+  },
+  "labelNote": {
+    "message": "Was mir wichtig ist (optional)"
+  },
+  "notePlaceholder": {
+    "message": "z. B. zwei Teenager, Snowboarden, lebhafte Abende, aber ruhige Nächte"
+  },
+  "noteHint": {
+    "message": "Wird zusammen mit den Angeboten an deinen KI-Anbieter gesendet (höchstens $ARG1$ Zeichen).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "guessMarker": {
+    "message": "Schätzung"
+  },
+  "guessTitle": {
+    "message": "Die KI hatte für diese Bewertung nur wenige Anhaltspunkte und schätzt."
+  },
+  "rerunHint": {
+    "message": "Analysiere erneut, um deine neuen Prioritäten zu bewerten."
+  },
+  "srcInterest": {
+    "message": "KI-Einschätzung aus dem Angebot und Wissen über das Skigebiet"
+  },
+  "ratingLabelEstimate": {
+    "message": "$ARG1$: $ARG2$ von 5 (Schätzung)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "catApres": {
+    "message": "Après-Ski & Nachtleben"
+  },
+  "catFamily": {
+    "message": "Familienfreundlich"
+  },
+  "catFood": {
+    "message": "Essen & Restaurants"
+  },
+  "catBars": {
+    "message": "Bars"
+  },
+  "catLuxury": {
+    "message": "Luxus & Komfort"
+  },
+  "catBeginners": {
+    "message": "Gut für Anfänger"
+  },
+  "catAdvanced": {
+    "message": "Fortgeschrittene & Variantenfahren"
+  },
+  "catSnowboard": {
+    "message": "Snowboard & Funparks"
+  },
+  "catWellness": {
+    "message": "Spa & Wellness"
+  },
+  "catQuiet": {
+    "message": "Ruhig & entspannt"
+  },
+  "catCrossCountry": {
+    "message": "Langlauf"
+  },
+  "catOffSlope": {
+    "message": "Aktivitäten abseits der Piste"
+  },
+  "reasonBusy": {
+    "message": "$ARG1$ ist gerade ausgelastet (es bat, es später erneut zu versuchen)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonAuth": {
+    "message": "$ARG1$ hat deinen API-Schlüssel abgelehnt",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonNetwork": {
+    "message": "$ARG1$ war nicht erreichbar",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteUnverifiedLocation": {
+    "message": "Der Standort von „$ARG1$“ konnte nicht bestätigt werden, daher wurden Schneehistorie und Höhe weggelassen.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noticesTitle": {
+    "message": "Hinweise"
+  },
+  "noticesClear": {
+    "message": "Alle löschen"
+  },
+  "noticeDismiss": {
+    "message": "Ausblenden"
+  },
+  "retryFailed": {
+    "message": "Fehlgeschlagene Angebote erneut versuchen"
+  },
+  "statusRetrying": {
+    "message": "Fehlende Angebote werden bewertet…"
+  },
+  "errorRetry": {
+    "message": "Erneut versuchen"
+  },
+  "noticesCountLabel": {
+    "message": "$ARG1$ Hinweise",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
   }
 }

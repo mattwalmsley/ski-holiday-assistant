@@ -1,16 +1,11 @@
 import type { ClimateYear, ResortClimate } from "../types";
+import { bundledResortFacts } from "../resorts/bundled";
 import { asNumber, asRecord, asString, type Fetcher } from "../util";
+import { CuratedFirstLocator, OpenMeteoGeocoder, type ResortLocation, type ResortLocator } from "./locator";
 
 /** Anything that can supply historical conditions for a resort and month. */
 export interface ResortDataSource {
   lookup(resortQuery: string, month: number): Promise<ResortClimate | null>;
-}
-
-interface GeoPoint {
-  readonly name: string;
-  readonly latitude: number;
-  readonly longitude: number;
-  readonly elevation: number | null;
 }
 
 /** Keyless, free historical-weather data from open-meteo.com (ERA5 reanalysis). */
@@ -19,36 +14,27 @@ export class OpenMeteoClient implements ResortDataSource {
     private readonly fetcher: Fetcher,
     private readonly now: () => Date = () => new Date(),
     private readonly yearsBack: number = 5,
+    private readonly locator: ResortLocator = new CuratedFirstLocator(bundledResortFacts(), new OpenMeteoGeocoder(fetcher)),
   ) {}
 
   async lookup(resortQuery: string, month: number): Promise<ResortClimate | null> {
-    const geo = await this.geocode(resortQuery);
+    const geo = await this.locator.locate(resortQuery);
     if (!geo) return null;
-    const years = await this.history(geo, month);
+    // A place we can't confirm is pinned (flagged) but gets no weather or altitude: a namesake elsewhere would mislead.
+    const unverified = geo.confidence === "unverified";
+    const years = unverified ? [] : await this.history(geo, month);
     return {
       resort: geo.name,
       latitude: geo.latitude,
       longitude: geo.longitude,
-      elevationM: geo.elevation,
+      elevationM: unverified ? null : geo.elevationM,
       month,
       years,
+      locationConfidence: geo.confidence,
     };
   }
 
-  private async geocode(query: string): Promise<GeoPoint | null> {
-    // "Valfréjus, Valfréjus, France" -> search for the first segment only.
-    const name = query.split(",")[0]?.trim() ?? query;
-    const url = `https://geocoding-api.open-meteo.com/v1/search?name=${encodeURIComponent(name)}&count=1&language=en`;
-    const data = asRecord(await this.getJson(url));
-    const results = data?.["results"];
-    const first = Array.isArray(results) ? asRecord(results[0] as unknown) : null;
-    const latitude = asNumber(first?.["latitude"]);
-    const longitude = asNumber(first?.["longitude"]);
-    if (!first || latitude === null || longitude === null) return null;
-    return { name: asString(first["name"]) ?? name, latitude, longitude, elevation: asNumber(first["elevation"]) };
-  }
-
-  private async history(geo: GeoPoint, month: number): Promise<ClimateYear[]> {
+  private async history(geo: ResortLocation, month: number): Promise<ClimateYear[]> {
     const lastYear = this.now().getUTCFullYear() - 1;
     const firstYear = lastYear - this.yearsBack + 1;
     const params = new URLSearchParams({
@@ -59,7 +45,7 @@ export class OpenMeteoClient implements ResortDataSource {
       daily: "snowfall_sum,temperature_2m_mean",
       timezone: "UTC",
     });
-    if (geo.elevation !== null) params.set("elevation", String(geo.elevation));
+    if (geo.elevationM !== null) params.set("elevation", String(geo.elevationM));
     const data = asRecord(await this.getJson(`https://archive-api.open-meteo.com/v1/archive?${params.toString()}`));
     const daily = asRecord(data?.["daily"]);
     const times = daily?.["time"];

@@ -14,6 +14,8 @@ export interface MapPin {
   readonly detail: string;
   /** DOM id of the card / list item this pin points to. */
   readonly targetId: string;
+  /** The place could not be confirmed (a namesake elsewhere is possible); drawn hollow with a warning. */
+  readonly uncertain?: boolean;
 }
 
 export const cardId = (index: number): string => `card-${index}`;
@@ -42,6 +44,7 @@ export function pinsFromReport(report: AnalysisReport, order: readonly number[])
       label: climate.resort.split(",")[0]?.trim() || climate.resort,
       detail: `${count} listing${count === 1 ? "" : "s"}${climate.elevationM !== null ? ` · village ~${Math.round(climate.elevationM)} m` : ""}`,
       targetId: cardId(first),
+      ...(climate.locationConfidence === "unverified" ? { uncertain: true } : {}),
     });
   }
   return pins;
@@ -62,6 +65,7 @@ export function pinsFromDeals(deals: readonly Deal[]): MapPin[] {
       label: d.name,
       detail: [d.priceText, `❄ ${d.snowScore}/10`].filter(Boolean).join(" · "),
       targetId: dealId(dealKey(d)),
+      ...(d.locationUnverified ? { uncertain: true } : {}),
     });
   }
   return pins;

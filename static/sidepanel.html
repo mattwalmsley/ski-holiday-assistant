@@ -9,32 +9,62 @@
   <link rel="stylesheet" href="leaflet.css" />
   <style>
     .app { padding: 14px; }
-    header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 12px; }
-    h1 { font-size: 16px; margin: 0; letter-spacing: -.01em; display: flex; align-items: center; gap: 8px; }
-    .brand-mark { border-radius: 6px; }
-    .header-actions { display: flex; gap: 6px; }
-    .controls { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; box-shadow: var(--shadow); }
-    .actions { display: flex; gap: 8px; }
-    .iconbtn { width: 44px; height: 40px; padding: 0; display: inline-flex; align-items: center; justify-content: center; border-radius: 10px; }
-    .month { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 10px; color: var(--muted); }
-    .month select { flex: 1; max-width: 60%; }
-    .auto { display: flex; align-items: center; gap: 8px; margin-top: 10px; cursor: pointer; }
-    .auto input { width: 16px; height: 16px; padding: 0; }
-    .auto-status { margin: 8px 0 0; padding: 6px 10px; border-radius: 8px; background: var(--surface-2); font-size: 12.5px; color: var(--muted); }
+    header { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 10px; }
+    h1.lockup { margin: 0; line-height: 0; min-width: 0; }
+    h1.lockup img { height: 28px; width: auto; max-width: 100%; }
+    .lockup-dark { display: none; }
+    :root[data-theme="dark"] .lockup-light { display: none; }
+    :root[data-theme="dark"] .lockup-dark { display: inline; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .lockup-light { display: none; }
+      :root:not([data-theme="light"]) .lockup-dark { display: inline; }
+    }
+    .header-actions { display: flex; gap: 6px; flex: none; }
+    .controls { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 10px; box-shadow: var(--shadow); }
+    /* Two equal-width buttons that never outgrow the panel, whatever the label length. */
+    .actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .btn { min-width: 0; min-height: 36px; padding: 5px 8px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; border-radius: 10px; font-size: 13px; line-height: 1.15; text-align: center; }
+    .btn .btn-label { min-width: 0; overflow-wrap: anywhere; }
+    .btn [data-icon], .btn .ico { flex: none; }
+    .btn.busy [data-icon] { display: none; }
+    .btn .spinner { margin: 0; flex: none; }
+    .options-row { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; margin-top: 8px; }
+    .month { display: inline-flex; align-items: center; gap: 6px; color: var(--muted); font-size: 12.5px; min-width: 0; }
+    .month select { width: 9.5rem; max-width: 100%; min-height: 30px; padding: 3px 6px; font-size: 13px; }
+    .auto { display: inline-flex; align-items: center; gap: 6px; cursor: pointer; font-size: 12.5px; min-width: 0; flex: 1 1 10rem; }
+    .auto input { width: 15px; height: 15px; padding: 0; flex: none; }
+    .auto-status { margin: 8px 0 0; padding: 5px 9px; border-radius: 8px; background: var(--surface-2); font-size: 12px; color: var(--muted); }
     .auto-status.paused { background: var(--mid-bg); color: var(--mid-fg); }
-    .secondary { display: flex; gap: 6px; margin-top: 8px; }
-    .secondary button { flex: 1; font-size: 13px; }
+    .disclosures { display: flex; flex-wrap: wrap; gap: 2px 16px; margin-top: 6px; }
+    details.diag { flex: 1 1 100%; }
+    details.diag summary { cursor: pointer; color: var(--muted); font-size: 12px; padding: 2px 0; }
+    details.diag[open] { flex-basis: 100%; }
+    .secondary { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+    .secondary button { flex: 1 1 8rem; font-size: 12.5px; }
+    .priorities-body { margin-top: 6px; }
+    .priorities-body .weight { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin: 4px 0; font-size: 12.5px; }
+    .priorities-body .weight select { width: 7.5rem; min-height: 28px; padding: 2px 6px; font-size: 12.5px; flex: none; }
+    .priorities-body .note-field { margin-top: 8px; font-size: 12.5px; }
+    .priorities-body .note-field textarea { width: 100%; margin-top: 3px; resize: vertical; font: inherit; font-size: 12.5px; }
     .source { color: var(--muted); font-size: 12px; margin: 4px 2px; word-break: break-all; }
     .spinner { display: inline-block; width: 14px; height: 14px; margin-right: 8px; vertical-align: -2px; border: 2px solid var(--border); border-top-color: var(--accent); border-radius: 50%; animation: spin .8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
     @media (prefers-reduced-motion: reduce) { .spinner { animation: none; border-top-color: var(--border); border-right-color: var(--accent); } }
-    button.busy .ico, .iconbtn.busy [data-icon] { visibility: hidden; }
-    .iconbtn { position: relative; }
-    .iconbtn.busy .spinner { position: absolute; margin: 0; top: 50%; left: 50%; margin-top: -9px; margin-left: -9px; width: 16px; height: 16px; }
+    .primary .spinner { border-color: color-mix(in srgb, var(--accent-text) 35%, transparent); border-top-color: var(--accent-text); }
     .ico { display: inline-flex; }
-    details.diag { margin-top: 8px; }
-    details.diag summary { cursor: pointer; color: var(--muted); font-size: 12px; }
-    details.diag .secondary { margin-top: 6px; }
+    .guess { font-size: 11px; color: var(--muted); border: 1px dashed var(--border-strong); border-radius: 999px; padding: 0 6px; margin-left: 4px; white-space: nowrap; }
+    .sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0; }
+    .status .status-actions { display: inline-flex; gap: 6px; margin-left: 8px; vertical-align: middle; }
+    .status .status-actions button { font-size: 12px; padding: 2px 8px; min-height: 26px; }
+    .notices { margin: 8px 0; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 6px 10px; }
+    .notices > summary { cursor: pointer; font-size: 12.5px; font-weight: 600; }
+    .notices .count { display: inline-block; min-width: 18px; padding: 0 6px; border-radius: 999px; background: var(--mid-bg); color: var(--mid-fg); font-size: 11.5px; text-align: center; margin-left: 4px; }
+    .notices-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0 4px; }
+    .notices-actions button { font-size: 12.5px; min-height: 28px; padding: 3px 10px; }
+    .notices-list { list-style: none; margin: 4px 0 2px; padding: 0; }
+    .notice { display: flex; align-items: flex-start; justify-content: space-between; gap: 8px; padding: 5px 0; border-top: 1px solid var(--border); font-size: 12.5px; color: var(--muted); }
+    .notice-text { min-width: 0; overflow-wrap: anywhere; }
+    .notice-dismiss { flex: none; padding: 0 7px; min-height: 22px; line-height: 1; }
     .status { color: var(--muted); min-height: 1.4em; margin: 10px 2px; }
     .status.error { color: var(--danger); font-weight: 500; }
     .summary { background: var(--surface-2); padding: 10px 12px; border-radius: 10px; margin: 0 0 8px; }
@@ -100,34 +130,51 @@
 <body>
   <div class="app">
     <header>
-      <h1><img class="brand-mark" src="icons/mark.svg" width="22" height="22" alt="" /> <span data-i18n="extName">Ski Holiday Assistant</span></h1>
+      <h1 class="lockup"><img class="lockup-light" src="icons/lockup.svg" data-i18n-attr="alt:extName" alt="Ski Holiday Assistant" /><img class="lockup-dark" src="icons/lockup-on-dark.svg" alt="" /></h1>
       <div class="header-actions">
-        <button id="theme-toggle" class="icon" type="button" ></button>
+        <button id="theme-toggle" class="icon" type="button"></button>
         <button id="open-options" class="icon" type="button" data-i18n-attr="aria-label:settings;title:settings" aria-label="Settings" title="Settings"><span data-icon="settings"></span></button>
       </div>
     </header>
     <section class="controls" data-i18n-attr="aria-label:analysePage" aria-label="Analyse this page">
       <div class="actions">
-        <button id="analyse" class="primary iconbtn" type="button" data-i18n-attr="aria-label:analysePage;title:analysePage" aria-label="Analyse this page" title="Analyse this page"><span data-icon="analyse" data-size="24"></span></button>
-        <button id="relearn" class="iconbtn" type="button" data-i18n-attr="aria-label:relearnLabel;title:relearnTitle" aria-label="Re-learn this site's layout" title="Re-learn this site's layout: forget it and ask the AI again"><span data-icon="relearn" data-size="24"></span></button>
+        <button id="analyse" class="primary btn" type="button" data-i18n-attr="title:analysePage" title="Analyse this page"><span data-icon="analyse" data-size="18"></span><span class="btn-label" data-i18n="btnAnalyse">Analyse page</span></button>
+        <button id="relearn" class="btn" type="button" data-i18n-attr="title:relearnTitle" title="Re-learn this site's layout: forget it and ask the AI again"><span data-icon="relearn" data-size="18"></span><span class="btn-label" data-i18n="btnRelearn">Re-learn site</span></button>
       </div>
-      <label class="month"><span data-i18n="travelMonth">Travel month</span>
-        <select id="month">
-          <option value="auto" data-i18n="monthAuto">Auto-detect</option>
-          <!-- Month names are filled in from Intl in the user's language -->
-        </select>
-      </label>
-      <label class="auto"><input id="auto" type="checkbox" /> <span data-i18n="autoAnalyse">Auto-analyse when I go to the next page</span></label>
+      <div class="options-row">
+        <label class="month"><span data-i18n="travelMonth">Travel month</span>
+          <select id="month">
+            <option value="auto" data-i18n="monthAuto">Auto-detect</option>
+            <!-- Month names are filled in from Intl in the user's language -->
+          </select>
+        </label>
+        <label class="auto"><input id="auto" type="checkbox" /> <span data-i18n="autoAnalyse">Auto-analyse when I go to the next page</span></label>
+      </div>
       <p id="auto-status" class="auto-status" role="status" aria-live="polite" hidden></p>
-      <details class="diag">
-        <summary data-i18n="troubleshooting">Troubleshooting</summary>
-        <div class="secondary">
-          <button id="download-debug" type="button" data-i18n-attr="title:downloadReportTitle" title="Save a JSON report of the last run for debugging" data-i18n="downloadReport">Download report</button>
-          <button id="copy-debug" type="button" data-i18n-attr="title:copyReportTitle" title="Copy the same report to the clipboard" data-i18n="copyReport">Copy report</button>
-        </div>
-      </details>
+      <div class="disclosures">
+        <details id="priorities-box" class="diag">
+          <summary data-i18n="panelPriorities">Your priorities</summary>
+          <div id="priorities-body" class="priorities-body"></div>
+        </details>
+        <details class="diag">
+          <summary data-i18n="troubleshooting">Troubleshooting</summary>
+          <div class="secondary">
+            <button id="download-debug" type="button" data-i18n-attr="title:downloadReportTitle" title="Save a JSON report of the last run for debugging" data-i18n="downloadReport">Download report</button>
+            <button id="copy-debug" type="button" data-i18n-attr="title:copyReportTitle" title="Copy the same report to the clipboard" data-i18n="copyReport">Copy report</button>
+          </div>
+        </details>
+      </div>
     </section>
     <div id="status" class="status" role="status" aria-live="polite"></div>
+    <details id="notices" class="notices" hidden>
+      <summary><span data-i18n="noticesTitle">Notices</span> <span id="notices-count" class="count"></span></summary>
+      <div class="notices-actions">
+        <button id="notices-retry" type="button" class="primary" data-i18n="retryFailed" hidden>Retry failed listings</button>
+        <button id="notices-clear" type="button" data-i18n="noticesClear">Clear all</button>
+      </div>
+      <ul id="notices-list" class="notices-list"></ul>
+    </details>
+    <span id="notices-live" class="sr-only" role="status" aria-live="polite"></span>
     <details id="map-section" class="map-section" hidden>
       <summary data-i18n="mapTitle">Map</summary>
       <div id="map" class="map" role="region" data-i18n-attr="aria-label:mapLabel" aria-label="Map of the resorts"></div>

@@ -23,11 +23,11 @@ export function fillShares(stars: number): number[] {
 export class MountainRating {
   constructor(private readonly doc: Document, private readonly translator: Translator) {}
 
-  render(stars: number, categoryLabel: string): HTMLElement {
+  render(stars: number, categoryLabel: string, estimate = false): HTMLElement {
     const wrap = this.doc.createElement("span");
     wrap.className = `mtns lvl-${levelFor(stars)}`;
     wrap.setAttribute("role", "img");
-    wrap.setAttribute("aria-label", this.translator.t("ratingLabel", categoryLabel, stars));
+    wrap.setAttribute("aria-label", this.translator.t(estimate ? "ratingLabelEstimate" : "ratingLabel", categoryLabel, stars));
     for (const share of fillShares(stars)) {
       const cell = this.doc.createElement("span");
       cell.className = "mtn";

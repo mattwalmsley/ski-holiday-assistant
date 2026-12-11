@@ -1,7 +1,9 @@
 import type { AnalysisReport } from "../types";
+import { INTEREST_CATEGORIES } from "./interests";
 import { typicalPrice, valueFactor } from "./value";
 
-export type CategoryId = "snow" | "value" | "altitude" | "convenience" | "inclusions";
+/** Built-in ids are "snow" | "value" | "altitude" | "convenience" | "inclusions"; priorities add more (see interests.ts). */
+export type CategoryId = string;
 
 export interface CategoryDef {
   readonly id: CategoryId;
@@ -18,15 +20,31 @@ export const CATEGORIES: readonly CategoryDef[] = [
   { id: "inclusions", labelKey: "catInclusions", sourceKey: "srcInclusions" },
 ];
 
+/** Every category a listing can be rated on: the built-in ones, then the personal priorities. */
+export const ALL_CATEGORIES: readonly CategoryDef[] = [
+  ...CATEGORIES,
+  ...INTEREST_CATEGORIES.map((c) => ({ id: c.id, labelKey: c.labelKey, sourceKey: "srcInterest" })),
+];
+
 /** 0 = hide the category and leave it out of the overall rating. */
 export type Weights = Readonly<Record<CategoryId, number>>;
 
-export const DEFAULT_WEIGHTS: Weights = { snow: 3, value: 2, altitude: 1, convenience: 1, inclusions: 1 };
+/** Priorities start Off, so a new user sees the five core ratings until they opt in. */
+export const DEFAULT_WEIGHTS: Weights = {
+  snow: 3, value: 2, altitude: 1, convenience: 1, inclusions: 1,
+  ...Object.fromEntries(INTEREST_CATEGORIES.map((c) => [c.id, 0])),
+};
 export const WEIGHT_LEVELS: ReadonlyArray<{ value: number; labelKey: string }> = [
   { value: 0, labelKey: "weightOff" }, { value: 1, labelKey: "weightLow" }, { value: 2, labelKey: "weightNormal" }, { value: 3, labelKey: "weightHigh" },
 ];
 
 export type Ratings = Partial<Record<CategoryId, number>>;
+
+/** Categories where the AI said it was guessing from little evidence. */
+export function guessedCategories(report: AnalysisReport, index: number): ReadonlySet<CategoryId> {
+  const interests = report.verdicts.find((v) => v.index === index)?.interests ?? {};
+  return new Set(Object.entries(interests).filter(([, r]) => r.evidence === "guess").map(([id]) => id));
+}
 
 const clampStars = (n: number): number => Math.min(5, Math.max(1, Math.round(n)));
 
@@ -45,6 +63,7 @@ export function ratingsFor(report: AnalysisReport, index: number): Ratings {
     out.snow = clampStars(verdict.snowScore / 2);
     if (verdict.convenience !== undefined) out.convenience = clampStars(verdict.convenience);
     if (verdict.inclusions !== undefined) out.inclusions = clampStars(verdict.inclusions);
+    for (const [id, rated] of Object.entries(verdict.interests ?? {})) out[id] = clampStars(rated.stars);
   }
   const typical = typicalPrice(report.listings.map((l) => l.price));
   if (listing.price !== null && typical !== null) out.value = clampStars(1 + (valueFactor(listing.price, typical) - 0.5) * 4);
@@ -57,7 +76,7 @@ export function ratingsFor(report: AnalysisReport, index: number): Ratings {
 export function overallRating(ratings: Ratings, weights: Weights): number | null {
   let total = 0;
   let weightSum = 0;
-  for (const { id } of CATEGORIES) {
+  for (const { id } of ALL_CATEGORIES) {
     const stars = ratings[id];
     const weight = weights[id];
     if (stars === undefined || weight <= 0) continue;

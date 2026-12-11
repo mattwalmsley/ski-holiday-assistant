@@ -79,6 +79,12 @@
   "srcInclusions": {
     "message": "AI judgment (lift ticket, equipment rental, flights)"
   },
+  "btnAnalyse": {
+    "message": "Analyze page"
+  },
+  "srcInterest": {
+    "message": "AI judgment from the listing and resort knowledge"
+  },
   "progLooking": {
     "message": "Looking for vacation listings on this page…"
   },

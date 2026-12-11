@@ -37,9 +37,6 @@
   "analysePage": {
     "message": "Analyse this page"
   },
-  "relearnLabel": {
-    "message": "Re-learn this site's layout"
-  },
   "relearnTitle": {
     "message": "Re-learn this site's layout: forget it and ask the AI again"
   },
@@ -574,5 +571,151 @@
   },
   "modelOther": {
     "message": "Other (type a name)…"
+  },
+  "btnAnalyse": {
+    "message": "Analyse page"
+  },
+  "btnRelearn": {
+    "message": "Re-learn site"
+  },
+  "panelPriorities": {
+    "message": "Your priorities"
+  },
+  "sectionPriorities": {
+    "message": "Your priorities"
+  },
+  "prioritiesHint": {
+    "message": "Choose what matters to you. The AI rates each listing on every priority you switch on, using the listing text and what it knows of the resort, and marks any rating it is guessing from little evidence. \"Off\" leaves a priority out. Up to 6 are used per analysis."
+  },
+  "labelNote": {
+    "message": "What matters to me (optional)"
+  },
+  "notePlaceholder": {
+    "message": "e.g. two teenagers, snowboarding, lively evenings but quiet nights"
+  },
+  "noteHint": {
+    "message": "Sent to your AI provider with the listings (max $ARG1$ characters).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "guessMarker": {
+    "message": "estimate"
+  },
+  "guessTitle": {
+    "message": "The AI had little evidence for this rating and is guessing."
+  },
+  "rerunHint": {
+    "message": "Analyse again to rate your new priorities."
+  },
+  "srcInterest": {
+    "message": "AI judgement from the listing and resort knowledge"
+  },
+  "ratingLabelEstimate": {
+    "message": "$ARG1$: $ARG2$ out of 5 (estimate)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "catApres": {
+    "message": "Après-ski & nightlife"
+  },
+  "catFamily": {
+    "message": "Family-friendly"
+  },
+  "catFood": {
+    "message": "Food & restaurants"
+  },
+  "catBars": {
+    "message": "Bars"
+  },
+  "catLuxury": {
+    "message": "Luxury & comfort"
+  },
+  "catBeginners": {
+    "message": "Good for beginners"
+  },
+  "catAdvanced": {
+    "message": "Advanced & off-piste"
+  },
+  "catSnowboard": {
+    "message": "Snowboarding & parks"
+  },
+  "catWellness": {
+    "message": "Spa & wellness"
+  },
+  "catQuiet": {
+    "message": "Quiet & relaxed"
+  },
+  "catCrossCountry": {
+    "message": "Cross-country"
+  },
+  "catOffSlope": {
+    "message": "Things to do off the slopes"
+  },
+  "reasonBusy": {
+    "message": "$ARG1$ is busy right now (it asked for a retry later)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonAuth": {
+    "message": "$ARG1$ rejected your API key",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonNetwork": {
+    "message": "$ARG1$ could not be reached",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteUnverifiedLocation": {
+    "message": "Couldn't confirm where \"$ARG1$\" is, so its snow history and altitude were left out.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noticesTitle": {
+    "message": "Notices"
+  },
+  "noticesClear": {
+    "message": "Clear all"
+  },
+  "noticeDismiss": {
+    "message": "Dismiss"
+  },
+  "retryFailed": {
+    "message": "Retry failed listings"
+  },
+  "statusRetrying": {
+    "message": "Rating the missing listings…"
+  },
+  "errorRetry": {
+    "message": "Try again"
+  },
+  "noticesCountLabel": {
+    "message": "$ARG1$ notices",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
   }
 }

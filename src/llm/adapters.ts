@@ -11,11 +11,17 @@ export interface RetryPolicy {
   readonly maxAttempts: number;
   readonly baseDelayMs: number;
   readonly sleep: (ms: number) => Promise<void>;
+  /** Random spread added to each wait, as a fraction (0.25 = up to +25%), so retries don't land together. Default none. */
+  readonly jitter?: number;
+  readonly random?: () => number;
+  /** No single wait exceeds this (also caps Retry-After). Default 30 s. */
+  readonly maxDelayMs?: number;
 }
 
 const DEFAULT_RETRY: RetryPolicy = {
   maxAttempts: 4,
-  baseDelayMs: 1500,
+  baseDelayMs: 3000, // 3 s, 6 s, 12 s: busy models (503 "high demand") usually clear within a few seconds
+  jitter: 0.25,
   sleep: (ms) => new Promise((resolve) => setTimeout(resolve, ms)),
 };
 
@@ -29,6 +35,15 @@ function hostOf(url: string): string {
 }
 
 const TRANSIENT_STATUSES: ReadonlySet<number> = new Set([429, 500, 502, 503, 504]);
+
+/** Seconds or an HTTP date, as milliseconds; null when absent or unusable. */
+export function parseRetryAfter(value: string | null, now: number = Date.now()): number | null {
+  if (value === null) return null;
+  const seconds = Number(value);
+  if (Number.isFinite(seconds) && seconds >= 0) return seconds * 1000;
+  const date = Date.parse(value);
+  return Number.isNaN(date) ? null : Math.max(0, date - now);
+}
 
 abstract class HttpAdapter implements LlmProvider {
   abstract readonly id: string;
@@ -55,12 +70,14 @@ abstract class HttpAdapter implements LlmProvider {
         // fetch() rejects (TypeError "Failed to fetch") when no response arrived at all: dropped
         // connection, DNS/VPN hiccup, blocker, or the worker being cut off. Usually transient.
         if (attempt < this.retry.maxAttempts) {
-          await this.retry.sleep(this.retry.baseDelayMs * 2 ** (attempt - 1));
+          await this.retry.sleep(this.delay(attempt, null));
           continue;
         }
         const reason = err instanceof Error ? err.message : String(err);
         throw new LlmError(
           `${this.id}: couldn't reach ${hostOf(url)} after ${attempt} attempts (${reason}). Check your connection, VPN, and any ad/privacy blocker, then try again.`,
+          undefined,
+          "network",
         );
       }
       if (response.ok) return (await response.json()) as unknown;
@@ -71,8 +88,15 @@ abstract class HttpAdapter implements LlmProvider {
         const tries = attempt > 1 ? ` after ${attempt} attempts` : "";
         throw new LlmError(`${this.id} request failed (${response.status})${tries}: ${detail}`, response.status);
       }
-      await this.retry.sleep(this.retry.baseDelayMs * 2 ** (attempt - 1)); // 1.5s, 3s, 6s
+      await this.retry.sleep(this.delay(attempt, parseRetryAfter(response.headers.get("retry-after"))));
     }
+  }
+
+  /** Exponential backoff with jitter; a provider's Retry-After wins if it asks for longer. Never above the cap. */
+  private delay(attempt: number, retryAfterMs: number | null): number {
+    const { baseDelayMs, jitter = 0, random = Math.random, maxDelayMs = 30_000 } = this.retry;
+    const backoff = baseDelayMs * 2 ** (attempt - 1) * (1 + jitter * random());
+    return Math.round(Math.min(maxDelayMs, Math.max(backoff, retryAfterMs ?? 0)));
   }
 
   protected requireText(value: string | null, where: string): string {

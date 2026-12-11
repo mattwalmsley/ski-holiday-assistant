@@ -37,9 +37,6 @@
   "analysePage": {
     "message": "Analitza aquesta pàgina"
   },
-  "relearnLabel": {
-    "message": "Torna a aprendre l'estructura d'aquest lloc"
-  },
   "relearnTitle": {
     "message": "Torna a aprendre l'estructura d'aquest lloc: oblida-la i pregunta de nou a la IA"
   },
@@ -574,5 +571,151 @@
   },
   "modelOther": {
     "message": "Altres (escriu un nom)…"
+  },
+  "btnAnalyse": {
+    "message": "Analitza la pàgina"
+  },
+  "btnRelearn": {
+    "message": "Reaprèn el lloc"
+  },
+  "panelPriorities": {
+    "message": "Les teves prioritats"
+  },
+  "sectionPriorities": {
+    "message": "Les teves prioritats"
+  },
+  "prioritiesHint": {
+    "message": "Tria el que t'importa. La IA valora cada oferta en cada prioritat que activis, a partir del text de l'oferta i del que sap de l'estació, i marca les valoracions que calcula amb poques proves. «Desactivat» deixa fora una prioritat. S'utilitzen fins a 6 per anàlisi."
+  },
+  "labelNote": {
+    "message": "Què m'importa (opcional)"
+  },
+  "notePlaceholder": {
+    "message": "p. ex. dos adolescents, snowboard, vespres animats però nits tranquil·les"
+  },
+  "noteHint": {
+    "message": "S'envia al teu proveïdor d'IA amb les ofertes (màxim $ARG1$ caràcters).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "guessMarker": {
+    "message": "estimació"
+  },
+  "guessTitle": {
+    "message": "La IA tenia poques proves per a aquesta valoració i l'està estimant."
+  },
+  "rerunHint": {
+    "message": "Torna a analitzar per valorar les teves noves prioritats."
+  },
+  "srcInterest": {
+    "message": "Criteri de la IA a partir de l'oferta i del seu coneixement de l'estació"
+  },
+  "ratingLabelEstimate": {
+    "message": "$ARG1$: $ARG2$ de 5 (estimació)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "catApres": {
+    "message": "Après-ski i vida nocturna"
+  },
+  "catFamily": {
+    "message": "Ideal per a famílies"
+  },
+  "catFood": {
+    "message": "Gastronomia i restaurants"
+  },
+  "catBars": {
+    "message": "Bars"
+  },
+  "catLuxury": {
+    "message": "Luxe i confort"
+  },
+  "catBeginners": {
+    "message": "Bo per a principiants"
+  },
+  "catAdvanced": {
+    "message": "Avançat i fora de pista"
+  },
+  "catSnowboard": {
+    "message": "Snowboard i snowparks"
+  },
+  "catWellness": {
+    "message": "Spa i benestar"
+  },
+  "catQuiet": {
+    "message": "Tranquil i relaxat"
+  },
+  "catCrossCountry": {
+    "message": "Esquí de fons"
+  },
+  "catOffSlope": {
+    "message": "Activitats fora de les pistes"
+  },
+  "reasonBusy": {
+    "message": "$ARG1$ està ocupat ara mateix (ha demanat tornar-ho a provar més tard)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonAuth": {
+    "message": "$ARG1$ ha rebutjat la teva clau d'API",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonNetwork": {
+    "message": "No s'ha pogut contactar amb $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteUnverifiedLocation": {
+    "message": "No s'ha pogut confirmar on és «$ARG1$», així que s'han ometut el seu historial de neu i la seva altitud.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noticesTitle": {
+    "message": "Avisos"
+  },
+  "noticesClear": {
+    "message": "Esborra-ho tot"
+  },
+  "noticeDismiss": {
+    "message": "Descarta"
+  },
+  "retryFailed": {
+    "message": "Torna a provar les ofertes fallides"
+  },
+  "statusRetrying": {
+    "message": "S'estan valorant les ofertes que falten…"
+  },
+  "errorRetry": {
+    "message": "Torna-ho a provar"
+  },
+  "noticesCountLabel": {
+    "message": "$ARG1$ avisos",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
   }
 }

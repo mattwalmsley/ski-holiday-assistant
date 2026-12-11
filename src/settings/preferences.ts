@@ -1,5 +1,6 @@
 import type { StorageAreaLike } from "./repository";
-import { CATEGORIES, DEFAULT_WEIGHTS, type Weights } from "../compare/ratings";
+import { cleanNote } from "../compare/interests";
+import { ALL_CATEGORIES, DEFAULT_WEIGHTS, type Weights } from "../compare/ratings";
 import { asNumber, asRecord, asString } from "../util";
 import { isSupportedLocale, type LanguagePreference } from "../i18n/locales";
 
@@ -15,9 +16,11 @@ export interface Preferences {
   readonly tileUrl: string;
   /** "auto" follows the browser language; otherwise a supported locale code such as "de_CH". */
   readonly language: LanguagePreference;
+  /** Optional free text: what matters to this traveller. Sent to the AI with the listings. */
+  readonly note: string;
 }
 
-export const DEFAULT_PREFERENCES: Preferences = { theme: "system", backupToAccount: false, weights: DEFAULT_WEIGHTS, tileUrl: "", language: "auto" };
+export const DEFAULT_PREFERENCES: Preferences = { theme: "system", backupToAccount: false, weights: DEFAULT_WEIGHTS, tileUrl: "", language: "auto", note: "" };
 const KEY = "preferences";
 
 /** Non-secret UI preferences; never contains the API key. */
@@ -33,6 +36,7 @@ export class PreferencesRepository {
       weights: parseWeights(raw?.["weights"]),
       tileUrl: asString(raw?.["tileUrl"]) ?? "",
       language: parseLanguage(raw?.["language"]),
+      note: cleanNote(asString(raw?.["note"]) ?? ""),
     };
   }
 
@@ -49,7 +53,7 @@ function parseLanguage(raw: unknown): LanguagePreference {
 function parseWeights(raw: unknown): Weights {
   const r = asRecord(raw);
   const out = { ...DEFAULT_WEIGHTS };
-  for (const { id } of CATEGORIES) {
+  for (const { id } of ALL_CATEGORIES) {
     const n = asNumber(r?.[id]);
     if (n !== null) out[id] = Math.min(3, Math.max(0, Math.round(n)));
   }

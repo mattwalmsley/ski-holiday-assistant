@@ -27,6 +27,9 @@
     .row button { margin-top: 4px; }
     .weight { display: flex; justify-content: space-between; align-items: center; gap: 10px; margin-top: 10px; font-weight: 500; }
     .weight select { width: 120px; margin: 0; }
+    .note-field { margin-top: 14px; }
+    .note-field label { display: block; font-weight: 600; }
+    .note-field textarea { width: 100%; margin-top: 4px; resize: vertical; font: inherit; }
     .actions { margin-top: 18px; display: flex; gap: 10px; align-items: center; }
   </style>
 </head>
@@ -62,6 +65,11 @@
       <h2 id="rate" data-i18n="sectionRatings">Comparison ratings</h2>
       <p class="hint" data-i18n="ratingsHint">Each listing gets 1–5 mountains per category, plus an overall rating weighted by what matters to you. "Off" hides a category.</p>
       <div id="weights"></div>
+    </section>
+    <section class="panel" aria-labelledby="prio">
+      <h2 id="prio" data-i18n="sectionPriorities">Your priorities</h2>
+      <p class="hint" data-i18n="prioritiesHint">Choose what matters to you. The AI rates each listing on every priority you switch on, using the listing text and what it knows of the resort, and marks any rating it is guessing from little evidence. "Off" leaves a priority out. Up to 6 are used per analysis.</p>
+      <div id="priorities"></div>
     </section>
     <section class="panel" aria-labelledby="look">
       <h2 id="look" data-i18n="sectionAppearance">Appearance, language and backup</h2>

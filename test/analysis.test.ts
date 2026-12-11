@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { HolidayAnalyser } from "../src/analysis/analyser";
+import { OpenMeteoGeocoder } from "../src/climate/locator";
 import { OpenMeteoClient, type ResortDataSource } from "../src/climate/openMeteo";
 import type { LlmProvider } from "../src/llm/provider";
 import { AnalysisService, type PageGateway } from "../src/background/service";
@@ -32,7 +33,7 @@ describe("OpenMeteoClient", () => {
         }),
       );
     };
-    const client = new OpenMeteoClient(fetcher, () => new Date("2026-12-11T00:00:00Z"));
+    const client = new OpenMeteoClient(fetcher, () => new Date("2026-12-11T00:00:00Z"), 5, new OpenMeteoGeocoder(fetcher));
     const climate = await client.lookup("Valfréjus, Valfréjus, France", 3);
     expect(urls[0]).toContain("name=Valfr%C3%A9jus");
     expect(urls[1]).toContain("start_date=2021-01-01");
@@ -47,7 +48,7 @@ describe("OpenMeteoClient", () => {
 
   it("returns null when the place is unknown", async () => {
     const fetcher: Fetcher = async () => new Response(JSON.stringify({}));
-    expect(await new OpenMeteoClient(fetcher).lookup("Nowhere", 3)).toBeNull();
+    expect(await new OpenMeteoClient(fetcher, undefined, 5, new OpenMeteoGeocoder(fetcher)).lookup("Nowhere", 3)).toBeNull();
   });
 });
 

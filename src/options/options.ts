@@ -1,4 +1,5 @@
-import { CATEGORIES, WEIGHT_LEVELS, type CategoryId, type Weights } from "../compare/ratings";
+import { ALL_CATEGORIES, CATEGORIES } from "../compare/ratings";
+import { PrioritiesEditor } from "../ui/priorities";
 import { DEFAULT_MODELS } from "../llm/factory";
 import { FALLBACK_MODELS, ModelCatalog } from "../llm/models/catalog";
 import { createModelLister } from "../llm/models/listers";
@@ -30,6 +31,7 @@ const baseUrlRow = $<HTMLDivElement>("baseUrlRow");
 const theme = $<HTMLSelectElement>("theme");
 const backup = $<HTMLInputElement>("backup");
 const weightsEl = $<HTMLDivElement>("weights");
+const prioritiesEl = $<HTMLDivElement>("priorities");
 const tileUrl = $<HTMLInputElement>("tileUrl");
 const status = $<HTMLSpanElement>("status");
 const language = $<HTMLSelectElement>("language");
@@ -39,32 +41,8 @@ const t = (key: string, ...subs: ReadonlyArray<string | number>): string => tr.t
 
 const DEFAULT_CHOICE = "";
 const OTHER_CHOICE = "__other__";
-const weightSelects = new Map<CategoryId, HTMLSelectElement>();
-
-function buildWeights(current: Weights): void {
-  for (const category of CATEGORIES) {
-    const row = document.createElement("label");
-    row.className = "weight";
-    const text = document.createElement("span");
-    text.textContent = t(category.labelKey);
-    const hint = document.createElement("span");
-    hint.className = "hint";
-    hint.textContent = ` ${t(category.sourceKey)}`;
-    text.append(document.createElement("br"), hint);
-    const select = document.createElement("select");
-    for (const level of WEIGHT_LEVELS) select.add(new Option(t(level.labelKey), String(level.value)));
-    select.value = String(current[category.id]);
-    weightSelects.set(category.id, select);
-    row.append(text, select);
-    weightsEl.append(row);
-  }
-}
-
-function readWeights(): Weights {
-  const out: Record<string, number> = {};
-  for (const [id, select] of weightSelects) out[id] = Number.parseInt(select.value, 10);
-  return out as Weights;
-}
+let coreEditor: PrioritiesEditor;
+let interestEditor: PrioritiesEditor;
 
 /** Fills the dropdown; `selected` is the saved model id ("" = provider default). */
 function showModels(ids: ReadonlyArray<{ id: string; label: string }>, selected: string): void {
@@ -127,7 +105,10 @@ async function init(): Promise<void> {
   backup.checked = prefs.backupToAccount;
   tileUrl.value = prefs.tileUrl;
   applyTheme(document.documentElement, prefs.theme);
-  buildWeights(prefs.weights);
+  coreEditor = new PrioritiesEditor(document, tr, CATEGORIES, { showSource: true, withNote: false });
+  interestEditor = new PrioritiesEditor(document, tr, ALL_CATEGORIES.slice(CATEGORIES.length), { showSource: false, withNote: true });
+  coreEditor.mount(weightsEl, prefs.weights, "");
+  interestEditor.mount(prioritiesEl, prefs.weights, prefs.note);
   const saved = await repo.load();
   if (saved) {
     provider.value = saved.provider;
@@ -167,7 +148,7 @@ $("save").addEventListener("click", () => {
       }
     }
     // Preferences first: saving settings reads the backup opt-in.
-    await preferences.save({ theme: theme.value as ThemePreference, backupToAccount: backup.checked, weights: readWeights(), tileUrl: tileUrl.value.trim(), language: language.value });
+    await preferences.save({ theme: theme.value as ThemePreference, backupToAccount: backup.checked, weights: { ...coreEditor.readWeights(), ...interestEditor.readWeights() }, note: interestEditor.readNote(), tileUrl: tileUrl.value.trim(), language: language.value });
     await repo.save({
       provider: id,
       apiKey: apiKey.value.trim(),

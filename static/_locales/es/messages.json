@@ -37,9 +37,6 @@
   "analysePage": {
     "message": "Analizar esta página"
   },
-  "relearnLabel": {
-    "message": "Volver a aprender la estructura de este sitio"
-  },
   "relearnTitle": {
     "message": "Volver a aprender la estructura de este sitio: olvidarla y preguntar de nuevo a la IA"
   },
@@ -574,5 +571,151 @@
   },
   "modelOther": {
     "message": "Otro (escribe un nombre)…"
+  },
+  "btnAnalyse": {
+    "message": "Analizar página"
+  },
+  "btnRelearn": {
+    "message": "Reaprender sitio"
+  },
+  "panelPriorities": {
+    "message": "Tus prioridades"
+  },
+  "sectionPriorities": {
+    "message": "Tus prioridades"
+  },
+  "prioritiesHint": {
+    "message": "Elige lo que te importa. La IA valora cada oferta en cada prioridad que actives, a partir del texto de la oferta y lo que sabe de la estación, y marca las valoraciones que estima con pocas pruebas. «Desactivado» deja fuera una prioridad. Se usan hasta 6 por análisis."
+  },
+  "labelNote": {
+    "message": "Lo que me importa (opcional)"
+  },
+  "notePlaceholder": {
+    "message": "p. ej. dos adolescentes, snowboard, noches animadas pero tranquilas"
+  },
+  "noteHint": {
+    "message": "Se envía a tu proveedor de IA junto con las ofertas (máximo $ARG1$ caracteres).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "guessMarker": {
+    "message": "estimación"
+  },
+  "guessTitle": {
+    "message": "La IA tenía pocas pruebas para esta valoración y la está estimando."
+  },
+  "rerunHint": {
+    "message": "Vuelve a analizar para valorar tus nuevas prioridades."
+  },
+  "srcInterest": {
+    "message": "Criterio de la IA a partir de la oferta y su conocimiento de la estación"
+  },
+  "ratingLabelEstimate": {
+    "message": "$ARG1$: $ARG2$ de 5 (estimación)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "catApres": {
+    "message": "Après-ski y vida nocturna"
+  },
+  "catFamily": {
+    "message": "Apto para familias"
+  },
+  "catFood": {
+    "message": "Gastronomía y restaurantes"
+  },
+  "catBars": {
+    "message": "Bares"
+  },
+  "catLuxury": {
+    "message": "Lujo y confort"
+  },
+  "catBeginners": {
+    "message": "Bueno para principiantes"
+  },
+  "catAdvanced": {
+    "message": "Avanzado y fuera de pista"
+  },
+  "catSnowboard": {
+    "message": "Snowboard y snowparks"
+  },
+  "catWellness": {
+    "message": "Spa y bienestar"
+  },
+  "catQuiet": {
+    "message": "Tranquilo y relajado"
+  },
+  "catCrossCountry": {
+    "message": "Esquí de fondo"
+  },
+  "catOffSlope": {
+    "message": "Actividades fuera de las pistas"
+  },
+  "reasonBusy": {
+    "message": "$ARG1$ está ocupado ahora mismo (pidió reintentar más tarde)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonAuth": {
+    "message": "$ARG1$ rechazó tu clave de API",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonNetwork": {
+    "message": "No se pudo conectar con $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteUnverifiedLocation": {
+    "message": "No se pudo confirmar dónde está «$ARG1$», así que se omitieron su historial de nieve y su altitud.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noticesTitle": {
+    "message": "Avisos"
+  },
+  "noticesClear": {
+    "message": "Borrar todo"
+  },
+  "noticeDismiss": {
+    "message": "Descartar"
+  },
+  "retryFailed": {
+    "message": "Reintentar ofertas fallidas"
+  },
+  "statusRetrying": {
+    "message": "Valorando las ofertas que faltan…"
+  },
+  "errorRetry": {
+    "message": "Reintentar"
+  },
+  "noticesCountLabel": {
+    "message": "$ARG1$ avisos",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
   }
 }

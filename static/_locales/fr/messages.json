@@ -37,9 +37,6 @@
   "analysePage": {
     "message": "Analyser cette page"
   },
-  "relearnLabel": {
-    "message": "Réapprendre la structure de ce site"
-  },
   "relearnTitle": {
     "message": "Réapprendre la structure de ce site : l'oublier et redemander à l'IA"
   },
@@ -574,5 +571,151 @@
   },
   "modelOther": {
     "message": "Autre (saisir un nom)…"
+  },
+  "btnAnalyse": {
+    "message": "Analyser la page"
+  },
+  "btnRelearn": {
+    "message": "Réapprendre le site"
+  },
+  "panelPriorities": {
+    "message": "Vos priorités"
+  },
+  "sectionPriorities": {
+    "message": "Vos priorités"
+  },
+  "prioritiesHint": {
+    "message": "Choisissez ce qui compte pour vous. L'IA note chaque offre selon chaque priorité activée, d'après le texte de l'offre et ce qu'elle sait de la station, et signale toute note qu'elle devine avec peu d'éléments. « Désactivé » écarte une priorité. 6 priorités au maximum sont utilisées par analyse."
+  },
+  "labelNote": {
+    "message": "Ce qui compte pour moi (facultatif)"
+  },
+  "notePlaceholder": {
+    "message": "p. ex. deux ados, snowboard, soirées animées mais nuits calmes"
+  },
+  "noteHint": {
+    "message": "Envoyé à votre fournisseur d'IA avec les offres ($ARG1$ caractères maximum).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "guessMarker": {
+    "message": "estimation"
+  },
+  "guessTitle": {
+    "message": "L'IA disposait de peu d'éléments pour cette note et la devine."
+  },
+  "rerunHint": {
+    "message": "Relancez l'analyse pour noter vos nouvelles priorités."
+  },
+  "srcInterest": {
+    "message": "Avis de l'IA d'après l'offre et sa connaissance de la station"
+  },
+  "ratingLabelEstimate": {
+    "message": "$ARG1$ : $ARG2$ sur 5 (estimation)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "catApres": {
+    "message": "Après-ski et vie nocturne"
+  },
+  "catFamily": {
+    "message": "Adapté aux familles"
+  },
+  "catFood": {
+    "message": "Gastronomie et restaurants"
+  },
+  "catBars": {
+    "message": "Bars"
+  },
+  "catLuxury": {
+    "message": "Luxe et confort"
+  },
+  "catBeginners": {
+    "message": "Idéal pour les débutants"
+  },
+  "catAdvanced": {
+    "message": "Confirmés et hors-piste"
+  },
+  "catSnowboard": {
+    "message": "Snowboard et snowparks"
+  },
+  "catWellness": {
+    "message": "Spa et bien-être"
+  },
+  "catQuiet": {
+    "message": "Calme et détente"
+  },
+  "catCrossCountry": {
+    "message": "Ski de fond"
+  },
+  "catOffSlope": {
+    "message": "Activités hors des pistes"
+  },
+  "reasonBusy": {
+    "message": "$ARG1$ est occupé en ce moment (il demande de réessayer plus tard)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonAuth": {
+    "message": "$ARG1$ a refusé votre clé API",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonNetwork": {
+    "message": "$ARG1$ est injoignable",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteUnverifiedLocation": {
+    "message": "Impossible de confirmer l'emplacement de « $ARG1$ » : son historique d'enneigement et son altitude ont été écartés.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noticesTitle": {
+    "message": "Notifications"
+  },
+  "noticesClear": {
+    "message": "Tout effacer"
+  },
+  "noticeDismiss": {
+    "message": "Ignorer"
+  },
+  "retryFailed": {
+    "message": "Réessayer les offres échouées"
+  },
+  "statusRetrying": {
+    "message": "Notation des offres manquantes…"
+  },
+  "errorRetry": {
+    "message": "Réessayer"
+  },
+  "noticesCountLabel": {
+    "message": "$ARG1$ notifications",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
   }
 }

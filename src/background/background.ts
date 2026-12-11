@@ -1,3 +1,4 @@
+import { enabledInterests, type TravellerProfile } from "../compare/interests";
 import { createProvider } from "../llm/factory";
 import { OpenMeteoClient } from "../climate/openMeteo";
 import { PersistentDebugSink } from "../debug";
@@ -17,7 +18,13 @@ const debug = new PersistentDebugSink(new ChromeKeyValueStore());
 const { settings, preferences } = createChromeSettings();
 const translate = (): ReturnType<typeof translatorFromPreferences> => translatorFromPreferences(preferences);
 
+const profile = async (): Promise<TravellerProfile> => {
+  const prefs = await preferences.load();
+  return { interests: enabledInterests(prefs.weights), note: prefs.note };
+};
+
 const service = new AnalysisService({
+  profile,
   settings,
   translate,
   cache: new SchemaCache(new ChromeKeyValueStore(), validator),
@@ -40,6 +47,17 @@ chrome.runtime.onMessage.addListener(
     if (message.type === "GET_DEBUG") {
       const meta = { extensionVersion: chrome.runtime.getManifest().version, generatedAt: new Date().toISOString() };
       void debug.buildReport(meta).then((text) => sendResponse({ kind: "debug", text }));
+      return true;
+    }
+    if (message.type === "RETRY") {
+      service
+        .retry(message.report, message.indexes)
+        .then((result) => sendResponse({ kind: "retry", result }))
+        .catch((err: unknown) => {
+          const error = err instanceof Error ? err.message : String(err);
+          debug.record("error", { error, stack: err instanceof Error ? err.stack : undefined });
+          sendResponse({ kind: "error", error });
+        });
       return true;
     }
     if (message.type !== "ANALYSE" && message.type !== "RELEARN") return false;

@@ -1,3 +1,4 @@
+import type { RetryResult } from "./analysis/analyser";
 import type { ExtractionResult, ExtractionSchema, PageSample, AnalysisReport } from "./types";
 
 /** background -> content script */
@@ -13,10 +14,12 @@ export type ContentResponse =
 export type PanelRequest =
   | { readonly type: "ANALYSE"; readonly tabId: number; readonly month: number | null }
   | { readonly type: "RELEARN"; readonly tabId: number }
+  | { readonly type: "RETRY"; readonly report: AnalysisReport; readonly indexes: readonly number[] }
   | { readonly type: "GET_DEBUG" };
 
 export type PanelResponse =
   | { readonly kind: "report"; readonly report: AnalysisReport }
+  | { readonly kind: "retry"; readonly result: RetryResult }
   | { readonly kind: "debug"; readonly text: string }
   | { readonly kind: "error"; readonly error: string; /** Machine-readable cause, so the UI needn't match translated text. */ readonly code?: "no-listings" };
 

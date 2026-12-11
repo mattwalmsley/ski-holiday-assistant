@@ -119,7 +119,8 @@ export class LeafletMapView implements MapView {
         color: "#ffffff",
         weight: 2,
         fillColor: COLOURS[pin.kind],
-        fillOpacity: 0.95,
+        fillOpacity: pin.uncertain ? 0.15 : 0.95,
+        ...(pin.uncertain ? { dashArray: "3 3", color: COLOURS[pin.kind] } : {}),
       });
       // Text only: labels come from page data, so never as HTML.
       const tip = document.createElement("div");

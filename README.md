@@ -14,6 +14,9 @@ locally. Snow reliability is grounded in years of historical weather (Open-Meteo
 
 ## What it does
 - **Your language:** English (UK, US, Canada), French (France, Canada), Spanish, German (Germany, Switzerland, Austria), Italian and Catalan. Defaults to the browser language; change it in Settings. The AI is asked to answer in the chosen language, and numbers, units and month names follow it. Translations are machine-drafted and await native-speaker review.
+- **Your priorities:** switch on extra ratings (après-ski, family, food, bars, luxury, beginners, off-piste, snowboard, spa, quiet, cross-country, off-slope) and add a note about what matters to you; the AI rates only those, and marks ratings it is guessing. Quick access in the side panel, full control in Settings.
+- **Notices:** minor problems (no weather for a resort, an unconfirmed location, a batch the AI provider was too busy to rate) sit in one collapsed, dismissable section, with a one-click retry for just the missing listings.
+- **Resort facts:** locations and altitudes come from a curated dataset of 190 resorts first (from the resort-facts PR), and only then from a geocoder that is filtered by country, mountain region and altitude; places it cannot confirm are shown hollow and get no weather data.
 - **Compare at a glance:** colour-coded 1–5 mountain ratings per category (filled in halves, with the number beside them so colour is never the only signal) with a weighted overall rating (you choose the weights in Settings); the AI's explanation sits behind a toggle.
 - **Top 5 deals this session:** the best snow-and-price combinations you've analysed across sites, kept in memory only.
 - **Map:** the resorts on the page, on an offline map with cities and airports. No tile server needed; optional detailed tiles from your own provider.
