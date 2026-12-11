@@ -938,6 +938,75 @@
       }
     }
   },
+  "errSensitivePage": {
+    "message": "This looks like a booking, payment or account page, so nothing from it is sent to the AI. Go back to the search results and try there."
+  },
+  "errLearnFailed": {
+    "message": "$ARG1$ Open Troubleshooting and download the report to see what was tried.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errRelearnOnce": {
+    "message": "The layout was already learned once on this page load, so no more AI requests are spent on it automatically. $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errLearnAgainHint": {
+    "message": "Reload the page and try again, or press Re-learn site."
+  },
+  "errUsageLimit": {
+    "message": "This browser session has used its $ARG1$ AI requests, so nothing more is sent. Press Reset next to the usage line to carry on.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteMonthFromSearch": {
+    "message": "Travel month taken from your search (departing $ARG1$).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "usageMeter": {
+    "message": "AI requests this session: $ARG1$ of $ARG2$ (about $ARG3$ tokens)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      }
+    }
+  },
+  "usageReset": {
+    "message": "Reset"
+  },
+  "cardsAppeared": {
+    "message": "$ARG1$ more listings have loaded on the page since the analysis.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnAnalyseLoaded": {
+    "message": "Analyse again"
+  },
+  "btnNextPage": {
+    "message": "Analyse next page"
+  },
   "noteAltitudeSnowSure": {
     "message": "Altitude for \"$ARG1$\" comes from SnowSure (not in the checked resort list).",
     "placeholders": {

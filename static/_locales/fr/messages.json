@@ -938,6 +938,75 @@
       }
     }
   },
+  "errSensitivePage": {
+    "message": "Cette page ressemble à une page de réservation, de paiement ou de compte : rien n'en est envoyé à l'IA. Revenez aux résultats de recherche et réessayez."
+  },
+  "errLearnFailed": {
+    "message": "$ARG1$ Ouvrez Dépannage et téléchargez le rapport pour voir ce qui a été essayé.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errRelearnOnce": {
+    "message": "La mise en page a déjà été apprise une fois pendant ce chargement de page ; aucune autre requête IA ne sera faite automatiquement. $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errLearnAgainHint": {
+    "message": "Rechargez la page et réessayez, ou appuyez sur Réapprendre le site."
+  },
+  "errUsageLimit": {
+    "message": "Cette session du navigateur a utilisé ses $ARG1$ requêtes IA ; plus rien n'est envoyé. Appuyez sur Réinitialiser à côté de la ligne d'utilisation pour continuer.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteMonthFromSearch": {
+    "message": "Mois de voyage tiré de votre recherche (départ le $ARG1$).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "usageMeter": {
+    "message": "Requêtes IA cette session : $ARG1$ sur $ARG2$ (environ $ARG3$ jetons)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      }
+    }
+  },
+  "usageReset": {
+    "message": "Réinitialiser"
+  },
+  "cardsAppeared": {
+    "message": "$ARG1$ annonces de plus se sont chargées sur la page depuis l'analyse.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnAnalyseLoaded": {
+    "message": "Analyser à nouveau"
+  },
+  "btnNextPage": {
+    "message": "Analyser la page suivante"
+  },
   "noteAltitudeSnowSure": {
     "message": "L'altitude de « $ARG1$ » vient de SnowSure (absente de la liste vérifiée des stations).",
     "placeholders": {

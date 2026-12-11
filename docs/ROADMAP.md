@@ -23,7 +23,7 @@ Legend: ✅ done · 🟡 partly · ⬜ not started. This replaces the earlier sc
 - ✅ Debug report (Download/Copy) with no API keys.
 
 **Known gaps (feed the phases below)**
-- Phase 0: real Sunweb HTML fixture and CardFinder→sample→extract regression tests are **not yet saved** (only hand-made `sunweb-like.html`). Sunweb is blocked from the cloud environment, so Matt must provide the HTML.
+- Phase 0 (0.4.1): real card HTML from Matt's Sunweb (0.2.1) and Igluski (0.2.5) debug reports saved as `sunweb-real.html` / `igluski-real.html`, with CardFinder→sample→extract tests for those and Crystal Ski. These are the *reduced* cards the extension sent to the AI (2 Sunweb cards, 3 Igluski), not full pages; a full saved results page would still be a stronger fixture.
 - The snow score is still AI-judged (PR #1 "deterministic snow score" is unmerged); resort facts are used for location but not yet shown with provenance badges.
 - Rating scales: cards use 1–5, Top 5 used x/10 (fixed in Phase 1 work: one 1–5 scale).
 - Not verified in a real browser: most UI work since 0.2.9 was checked only in headless Chromium with a stubbed extension API.
@@ -31,7 +31,7 @@ Legend: ✅ done · 🟡 partly · ⬜ not started. This replaces the earlier sc
 ## Phase 0 – Lock in the Sunweb win
 - Confirm it, then save real Sunweb results HTML to `test/fixtures/sunweb-real.html` and add regression tests (CardFinder → sample → extract).
 - Keep the debug-report button; confirm it contains no API keys. ✅ (button exists)
-- **Done when:** real-HTML fixture tests pass in `npm run check`. 🟡 (needs the real HTML)
+- **Done when:** real-HTML fixture tests pass in `npm run check`. ✅ 0.4.1 (`test/realPages.test.ts`; debug reports redact key-shaped strings, tested)
 
 ## Phase 1 – Personal fit (skill, discipline, presets) ✅ built in 0.4.0 (needs real-browser check)
 - Discipline (ski / snowboard / both) and ability (beginner / intermediate / advanced) as first-class inputs, stored locally, passed to the analyser and used in slope-access scoring.
@@ -56,7 +56,7 @@ Legend: ✅ done · 🟡 partly · ⬜ not started. This replaces the earlier sc
 - Price semantics: per person vs total, currency, flights-included flag, board type, duration as typed fields.
 - Auto-analyse safety: cap per-session LLM calls, visible usage meter, never run on logged-in or checkout URLs.
 - Learning failures show the reason and the debug-report buttons. Re-learn at most once per page load.
-- **Done when:** three different Sunweb searches (different resorts/months) work without manual re-learning.
+- **Done when:** three different Sunweb searches (different resorts/months) work without manual re-learning. 🟡 Built in 0.4.1 and shown with fixtures only (`test/reliability.test.ts`: three search URLs, one learning call, month from each URL); needs checking on live Sunweb.
 
 ## Phase 4 – Evidence-based resort data
 - Curated dataset (~150 European resorts to start, then extend): altitudes, vertical, piste km by colour, lift counts and types (drag lifts matter for snowboarders), glacier, snowmaking, village-to-lift distance, ski-in/ski-out. Sources: OpenStreetMap (ODbL, attribution), Wikidata (CC0), hand-curation. 🟡 (190 resorts with altitudes, glacier, snowmaking in PR #2)

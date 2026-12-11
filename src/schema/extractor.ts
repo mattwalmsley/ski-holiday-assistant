@@ -1,11 +1,17 @@
 import type { ExtractionDiagnostics, ExtractionResult, ExtractionSchema, FieldRule, Listing } from "../types";
+import { PriceTermsClassifier } from "./priceTerms";
 
 const CURRENCIES: Readonly<Record<string, string>> = { "£": "GBP", "€": "EUR", "$": "USD", CHF: "CHF" };
 const PRICE = /(£|€|\$|CHF)\s?(\d[\d.,]*)/;
 const CURRENCY_SYMBOL = /£|€|\$|CHF/;
 
 /** Applies a validated schema to a document. Pure DOM work, no LLM, no network. */
+const MAX_CARD_TEXT = 1500;
+const MAX_PRICE_CONTEXT = 240;
+
 export class SchemaExtractor {
+  constructor(private readonly terms: PriceTermsClassifier = new PriceTermsClassifier()) {}
+
   extract(root: ParentNode, schema: ExtractionSchema): ExtractionResult {
     const bad = this.findInvalidSelector(root, schema);
     if (bad) return { listings: [], error: `Invalid CSS selector for "${bad.where}": ${bad.selector}` };
@@ -16,7 +22,7 @@ export class SchemaExtractor {
       const values = this.readFields(card, schema);
       for (const key of Object.keys(values)) fieldHits[key] = (fieldHits[key] ?? 0) + 1;
       const listing = this.toListing(values, findImageUrl(card));
-      if (listing) listings.push(listing);
+      if (listing) listings.push(this.withTerms(listing, card, schema));
     }
     const diagnostics: ExtractionDiagnostics = { cardsMatched: cards.length, fieldHits };
     return { listings, diagnostics };
@@ -65,6 +71,27 @@ export class SchemaExtractor {
     return value;
   }
 
+  /** Reads what the price means (per person, party size, flights, board, nights) from the card's own text. */
+  private withTerms(listing: Listing, card: Element, schema: ExtractionSchema): Listing {
+    const rule = schema.fields["price"];
+    const priceEl = rule && rule.selector !== "" ? card.querySelector(rule.selector) : null;
+    let context = "";
+    for (let el = priceEl?.parentElement ?? null, hops = 0; el && hops < 2 && card.contains(el); el = el.parentElement, hops++) {
+      context = spacedText(el);
+    }
+    const terms = this.terms.classify({
+      price: listing.price,
+      currency: listing.currency,
+      priceText: listing.priceText,
+      priceContext: context.slice(0, MAX_PRICE_CONTEXT),
+      cardText: spacedText(card).slice(0, MAX_CARD_TEXT),
+      board: listing.board,
+      dates: listing.dates,
+      extras: listing.extras,
+    });
+    return { ...listing, terms };
+  }
+
   private toListing(values: Record<string, string>, imageUrl: string | null): Listing | null {
     const name = values["name"];
     if (!name) return null;
@@ -105,6 +132,19 @@ export class SchemaExtractor {
     const amount = Number.parseFloat(digits);
     return Number.isFinite(amount) ? { amount, currency: CURRENCIES[symbol] ?? symbol } : null;
   }
+}
+
+const SKIP_TEXT: ReadonlySet<string> = new Set(["SCRIPT", "STYLE", "NOSCRIPT", "TEMPLATE"]);
+
+/** Text with a space between elements, so "£642pp" and "Based on 2 people" don't run together as textContent would. */
+export function spacedText(root: Element): string {
+  const parts: string[] = [];
+  const walk = (node: Node): void => {
+    if (node.nodeType === 3) parts.push(node.nodeValue ?? "");
+    else if (node.nodeType === 1 && !SKIP_TEXT.has((node as Element).tagName.toUpperCase())) node.childNodes.forEach(walk);
+  };
+  walk(root);
+  return parts.join(" ").replace(/\s+/g, " ").trim();
 }
 
 const PLAIN_SRC_ATTRS: readonly string[] = ["data-src", "data-lazy-src", "data-original", "src"];
