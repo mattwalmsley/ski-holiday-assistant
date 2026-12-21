@@ -1644,5 +1644,27 @@
   },
   "cmpGuestScore": {
     "message": "Guest score (site)"
+  },
+  "reviewsScoreProvider": {
+    "message": "$ARG1$ $ARG2$/$ARG3$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      }
+    }
+  },
+  "reviewsFromProvider": {
+    "message": "$ARG1$ score as the booking site shows it; $ARG1$ itself is never contacted",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
   }
 }

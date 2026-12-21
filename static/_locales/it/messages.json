@@ -1644,5 +1644,27 @@
   },
   "cmpGuestScore": {
     "message": "Punteggio ospiti (sito)"
+  },
+  "reviewsScoreProvider": {
+    "message": "$ARG1$ $ARG2$/$ARG3$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      }
+    }
+  },
+  "reviewsFromProvider": {
+    "message": "Punteggio $ARG1$ come mostrato dal sito di prenotazione; $ARG1$ non viene mai contattato",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
   }
 }

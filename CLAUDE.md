@@ -113,7 +113,7 @@ It is a public key and safe to commit. Never commit a `.pem` private key. Chrome
   page" follows the URL's paging, one page per click. Nothing crawls by itself.
 - Debug reports redact key-shaped strings (`clipLongStrings` in `src/debug.ts`).
 
-## LLM calls (0.10.0)
+## LLM calls (0.12.0)
 - Thinking models count hidden thinking against the output limit (Gemini `maxOutputTokens`, Claude `max_tokens`, OpenAI
   `max_completion_tokens`). Adapters ask for low thinking and add `THINKING_HEADROOM`; a field a model refuses (400) is
   dropped once and remembered. Every reply is recorded as `llm-reply` in the debug report (finish reason, usage, text).

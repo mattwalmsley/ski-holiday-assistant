@@ -1,6 +1,6 @@
 # Guest reviews
 
-How the extension reads guest reviews and how they reach the ranking (0.9.0).
+How the extension reads guest reviews and how they reach the ranking (0.9.0; review-service scores 0.11.0).
 
 ## What is read, and where
 
@@ -19,6 +19,25 @@ Per site, from the fixtures we have:
 - Deal-page review markup for all three is **not yet verified** against real pages: the test fixtures
   `dealpage-reviews-like.html` / `dealpage-allreviews-like.html` are hand-made. Sites that build their reviews with
   scripts after load show nothing to a plain fetch, unless the reviews are also in JSON-LD.
+
+## TripAdvisor and other review services
+
+Crystal Ski and Igluski show no reviews of their own, only their own star category and a TripAdvisor score. The
+extension uses **the TripAdvisor (or Trustpilot / Feefo) score and review count exactly as the booking site displays
+it**, on the results card or the deal page (`findProviderRating` in `src/reviews/cardRating.ts`: a `data-rating`,
+"4.5 of 5 bubbles" alt / aria text, or a bubble image such as `ta_4.0-….svg` / `bubble_45.png`), labelled with the
+service's name ("TripAdvisor 4/5 · 184 reviews"). The site's own guest score, when it has one, wins.
+
+TripAdvisor itself is **not** contacted, and its review text is not read or summarised:
+
+- Its website terms forbid automated extraction, and reading tripadvisor.com would need a new host permission.
+- The official Content API (5,000 free calls a month, up to 5 recent reviews per hotel) needs a key that its
+  [Master Terms](https://docs.terra.tripadvisor.com/docs/api-master-terms) don't allow end users to share or a
+  product to hand out, licenses no AI use beyond internal testing, forbids modifying reviews or combining ratings
+  with other sources, and its [display rules](https://tripadvisor-content-api.readme.io/reference/display-requirements)
+  require TripAdvisor's own bubble graphics and logo. An AI summary feeding our ranking breaks several of these.
+
+A TripAdvisor widget loaded in an iframe or by script after the page loads can't be seen by a plain fetch.
 
 ## Privacy and prompt safety
 

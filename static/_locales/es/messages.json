@@ -1644,5 +1644,27 @@
   },
   "cmpGuestScore": {
     "message": "Puntuación de clientes (sitio)"
+  },
+  "reviewsScoreProvider": {
+    "message": "$ARG1$ $ARG2$/$ARG3$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      }
+    }
+  },
+  "reviewsFromProvider": {
+    "message": "Puntuación de $ARG1$ tal como la muestra el sitio de reservas; nunca se contacta con $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
   }
 }
