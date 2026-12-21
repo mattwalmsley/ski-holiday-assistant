@@ -1262,5 +1262,65 @@
   },
   "exportCaveatShort": {
     "message": "Preu desat – pot haver canviat"
+  },
+  "passIncluded": {
+    "message": "Forfet inclòs"
+  },
+  "passNotIncluded": {
+    "message": "Forfet no inclòs"
+  },
+  "passUnknown": {
+    "message": "Forfet no indicat"
+  },
+  "passSrcPage": {
+    "message": "segons l'anunci"
+  },
+  "passSrcSite": {
+    "message": "paquet estàndard del lloc"
+  },
+  "passSrcAi": {
+    "message": "criteri de la IA, comprova-ho al lloc"
+  },
+  "passEstimate": {
+    "message": "Estimació IA: forfet ≈ $ARG1$ p.p., $ARG2$ dies",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "passEstimateTitle": {
+    "message": "Estimació de la teva IA del preu públic del forfet de l'estació. No prové del lloc de reserves: comprova-ho abans de reservar."
+  },
+  "passWithPass": {
+    "message": "≈ $ARG1$ p.p. amb forfet",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "passWithPassTotal": {
+    "message": "≈ $ARG1$ p.p. amb forfet ($ARG2$ en total)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "passAiTag": {
+    "message": "estimació IA"
+  },
+  "cmpSkiPass": {
+    "message": "Forfet"
+  },
+  "cmpWithPass": {
+    "message": "Preu p.p. amb forfet"
   }
 }

@@ -18,6 +18,8 @@ export interface PriceTerms {
   readonly total: number | null;
   readonly flightsIncluded: boolean | null;
   readonly liftPassIncluded: boolean | null;
+  /** Where liftPassIncluded came from when it isn't the listing text: "site" = the site's standard package terms. */
+  readonly liftPassSource?: "page" | "site";
   readonly board: BoardType | null;
   readonly nights: number | null;
 }
@@ -40,8 +42,18 @@ const TOTAL = /\btotal\b|\bin total\b|\bfor (?:\d+|all|the group) (?:people|pers
 
 const FLIGHTS_YES = /\bflights? (?:from|ex)\b|\bflights? (?:are )?incl(?:\.|uded)?\b|\bincl(?:\.|uding|udes)? (?:return )?flights?\b|\breturn flights?\b|\bflight \+|\+ ?flights?\b|\bwith flights? from\b/i;
 const FLIGHTS_NO = /\bno flights?\b|\bwithout flights?\b|\baccommodation only\b|\bself[- ]drive\b|\bflights? not included\b|\bexcl(?:\.|uding|udes)? flights?\b|\bown travel\b/i;
-const LIFT_YES = /\blift ?pass(?:es)? (?:is |are )?incl|\bincl(?:\.|uding|udes)? (?:a |the )?(?:\w+ )?lift ?pass|\+ ?lift ?pass\b|\bski ?pass (?:is )?incl|\bforfait (?:inclus|compris)/i;
-const LIFT_NO = /\blift ?pass(?:es)? (?:is |are )?not incl|\bexcl(?:\.|uding|udes)? lift ?pass|\bwithout (?:a )?lift ?pass/i;
+const PASS = String.raw`(?:lift|ski) ?pass(?:es)?`;
+const LIFT_YES = new RegExp([
+  String.raw`\b${PASS} (?:is |are )?incl`, String.raw`\bincl(?:\.|uding|udes)? (?:a |the |your )?(?:[\w-]+ )?${PASS}`,
+  String.raw`\+ ?${PASS}\b`, String.raw`\bforfait (?:de ski )?(?:inclus|compris)`,
+  String.raw`\b(?:inkl\.?|inklusive) skipass`, String.raw`\bskipass inklusive`, String.raw`\bskipass incluido|\bforfait incluido|\bskipass incluso`,
+].join("|"), "i");
+const LIFT_NO = new RegExp([
+  String.raw`\b${PASS} (?:is |are )?not incl`, String.raw`\bexcl(?:\.|uding|udes)? (?:a |the )?${PASS}`,
+  String.raw`\bwithout (?:a |the )?${PASS}`, String.raw`\b${PASS} (?:is |are )?(?:extra|sold separately|not part)`,
+  String.raw`\b(?:add|book) (?:a |your |the )?${PASS}`, String.raw`\b${PASS} (?:can be |may be )?(?:added|booked separately)`,
+  String.raw`\bforfait (?:de ski )?non (?:inclus|compris)`, String.raw`\bohne skipass`, String.raw`\bskipass (?:nicht|exkl)`,
+].join("|"), "i");
 
 const BOARDS: ReadonlyArray<[RegExp, BoardType]> = [
   [/\ball[- ]inclusive\b/i, "all-inclusive"],
