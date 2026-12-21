@@ -46,20 +46,31 @@
     .pinned > summary { cursor: pointer; font-size: var(--fs-md); font-weight: 600; }
     .pinned .count { display: inline-block; min-width: 18px; padding: 0 6px; border-radius: var(--r-badge); background: var(--good-bg); color: var(--good-fg); font-size: var(--fs-xs); text-align: center; margin-left: 4px; }
     .pinned-actions { margin-top: 6px; }
-    .pinned-list .pin-pick { margin-top: 3px; flex: none; }
+    .pinned-list .pin-pick { margin: 3px 0 0; }
+    /* Comparison: a label column plus equal deal columns (--deals is set by the panel); every cell is an optional
+       rating line over one value line, with the Best badge inline, so values line up across a row. */
     .compare-view { overflow-x: auto; margin-top: 8px; }
-    .compare-view table { border-collapse: collapse; width: 100%; font-size: var(--fs-sm); }
+    .compare-view table { border-collapse: collapse; width: 100%; table-layout: fixed; min-width: calc(7rem + var(--deals, 2) * 6.5rem); font-size: var(--fs-sm); }
     .compare-view th, .compare-view td { text-align: left; vertical-align: top; padding: 5px 6px; border-top: 1px solid var(--border); }
-    .compare-view thead th { border-top: 0; font-weight: 600; overflow-wrap: anywhere; min-width: 5.5rem; }
-    .compare-view tbody th { color: var(--muted); font-weight: 400; white-space: nowrap; }
+    .compare-view thead th { border-top: 0; font-weight: 600; overflow-wrap: anywhere; }
+    .compare-view thead th:first-child { width: min(9rem, 32%); }
+    .compare-view tbody th { color: var(--muted); font-weight: 400; overflow-wrap: anywhere; line-height: 1.35; }
+    .compare-view td { font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
     .compare-view tr.diff { background: var(--surface-2); }
     .compare-view td.best { color: var(--good-fg); font-weight: 600; }
-    .compare-view .best-mark { display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: var(--r-badge); background: var(--good-bg); color: var(--good-fg); font-size: var(--fs-xs); }
-    .compare-view .cell-stars { display: flex; flex-direction: column; gap: 2px; }
+    .compare-view .cell-stars { display: flex; height: 15px; align-items: center; margin-bottom: 2px; }
+    .compare-view .cell-line { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 6px; min-height: 18px; line-height: 18px; }
+    .compare-view .cell-stars + .cell-line .cell-value { color: var(--muted); }
+    .compare-view td.best .cell-stars + .cell-line .cell-value { color: inherit; }
+    .compare-view .best-mark, .compare-view .guess { display: inline-flex; align-items: center; height: 16px; line-height: 1; }
+    .compare-view .best-mark { padding: 0 5px; border-radius: var(--r-badge); background: var(--good-bg); color: var(--good-fg); font-size: var(--fs-xs); font-weight: 600; }
     .pinned-full { color: var(--mid-fg); }
     .pinned-list { list-style: none; margin: 4px 0; padding: 0; }
-    .pinned-list li { display: flex; gap: 8px; justify-content: space-between; align-items: flex-start; padding: 7px 0; border-top: 1px solid var(--border); }
-    .pinned-list .pin-main { display: flex; gap: 8px; min-width: 0; }
+    /* Fixed columns: tick, thumbnail slot, text, pin. The slot is always there (placeholder without a photo). */
+    .pinned-list li { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; column-gap: 8px; align-items: start; padding: 7px 0; border-top: 1px solid var(--border); }
+    .pinned-list li.note { display: block; }
+    .pinned-list .pin-main { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 8px; min-width: 0; }
+    .pinned-list .pin-info { min-width: 0; }
     .pinned-list a { color: var(--link); text-decoration: none; font-weight: 600; overflow-wrap: anywhere; }
     .pinned-list .site { color: var(--muted); font-size: var(--fs-sm); overflow-wrap: anywhere; }
     .pinned-list .badge { display: inline-block; width: fit-content; margin: 3px 0; }
@@ -149,8 +160,12 @@
     .card-main { display: flex; gap: 10px; }
     .card-text { flex: 1; min-width: 0; }
     .thumb { width: 80px; height: 80px; object-fit: cover; border-radius: var(--r-thumb); flex: none; background: var(--surface-2); }
-    .deals .thumb, .pinned-list .thumb { width: 40px; height: 40px; border-radius: var(--r-thumb-sm); }
-    .deals .deal-main { display: flex; gap: 8px; min-width: 0; }
+    /* Thumbnail slot for compact lists (Top 5, pinned): same size with or without a photo. */
+    .thumb-slot { display: grid; place-items: center; flex: none; width: 40px; height: 40px; overflow: hidden; border-radius: var(--r-thumb-sm); background: var(--surface-2); color: var(--muted); }
+    .thumb-slot > * { grid-area: 1 / 1; }
+    .thumb-slot:not(.empty) > svg { visibility: hidden; }
+    .thumb-slot .thumb { width: 100%; height: 100%; border-radius: var(--r-thumb-sm); }
+    .deals .deal-main { display: grid; grid-template-columns: 40px minmax(0, 1fr); gap: 8px; flex: 1 1 auto; min-width: 0; }
     .overall { display: flex; align-items: center; gap: 6px; white-space: nowrap; }
     .overall-num { font-weight: 700; font-variant-numeric: tabular-nums; }
     .mtns { display: inline-flex; gap: 1px; }
