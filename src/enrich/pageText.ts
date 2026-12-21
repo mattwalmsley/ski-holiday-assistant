@@ -16,6 +16,8 @@ const KEYWORDS = /includ|inclus|inklusiv|incluid|lift ?pass|ski ?pass|forfait|sk
 const EMAIL = /[\w.+-]+@[\w-]+\.[\w.-]+/g;
 /** International (+44 ...) or national (0161 ...) phone numbers; dates such as 2027-03-13 are left alone. */
 const PHONE = /(?:\+\d{1,3}[ ()-]*|\b0)\d[\d ()-]{7,}\d/g;
+/** North American numbers: (212) 555-1234, 212-555-1234, 212.555.1234, 8005550100. */
+const PHONE_NA = /(?:\(\d{3}\)\s?|\b\d{3}[ .-])\d{3}[ .-]\d{4}\b|\b\d{10}\b/g;
 
 /**
  * The readable text of a deal page, trimmed for the AI: menus, headers, footers, forms and dialogs are dropped,
@@ -26,7 +28,7 @@ export function readableText(doc: Document, max: number = MAX_PAGE_TEXT): string
   const root = (doc.querySelector("main, [role='main'], article") ?? doc.body)?.cloneNode(true) as Element | undefined;
   if (!root) return "";
   for (const el of Array.from(root.querySelectorAll(NOISE))) el.remove();
-  const text = spacedText(root).replace(EMAIL, "[email]").replace(PHONE, "[phone]");
+  const text = spacedText(root).replace(EMAIL, "[email]").replace(PHONE, "[phone]").replace(PHONE_NA, "[phone]");
   if (text.length <= max) return text;
   const head = text.slice(0, Math.floor(max * 0.4));
   const passages: string[] = [];
@@ -115,7 +117,7 @@ export class SameOriginPageReader {
   }
 }
 
-const PAYMENT_FIELDS = 'input[autocomplete^="cc-"], input[name*="cardnumber" i], input[name*="card_number" i], input[name*="cvv" i], input[name*="cvc" i]';
+const PAYMENT_FIELDS = 'input[autocomplete^="cc-"], input[name*="cardnumber" i], input[id*="cardnumber" i], input[name*="card_number" i], input[name*="cvv" i], input[name*="cvc" i]';
 
 /**
  * A fetched page has no layout, so hidden sign-in pop-ups can't be told apart by size as on the live page:

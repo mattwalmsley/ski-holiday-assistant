@@ -5,7 +5,7 @@ const MAX_URL = 2000;
 /** Anchor text that means "open this deal" on the sites we know (en, de, fr, nl, es, it). */
 const OPEN_WORDS = /^(view|details?|more info|see (deal|details|hotel|offer)|show|book|continue|select|choose|bekijk|ansehen|details ansehen|zum angebot|voir|choisir|ver|vedi|scopri)\b/i;
 /** Hrefs that lead somewhere other than the deal page itself. */
-const NOT_A_DEAL = /(^|[/#?])(reviews?|photos?|gallery|map|flights?|login|sign-?in|account|basket|checkout|wishlist|favou?rites?|compare|share|print)([/#?=&.]|$)/i;
+const NOT_A_DEAL = /(^|[/#?=])(reviews?|photos?|gallery|map|flights?|login|sign-?in|account|basket|checkout|wishlist|favou?rites?|compare|share|print)([/#?=&.]|$)/i;
 
 /**
  * Absolute http(s) URL for a link found on a results page, or null. Relative links resolve against the page,
@@ -60,7 +60,9 @@ export function findDealUrl(card: Element, name: string | null, learned?: FieldR
   Array.from(card.querySelectorAll("a[href], [data-href], [data-url]")).forEach((el, order) => {
     const raw = el.getAttribute("href") ?? el.getAttribute("data-href") ?? el.getAttribute("data-url");
     const url = normaliseDealUrl(raw, base);
-    if (!url || NOT_A_DEAL.test(new URL(url).pathname + new URL(url).hash)) return;
+    if (!url) return;
+    const parsed = new URL(url);
+    if (NOT_A_DEAL.test(parsed.pathname + parsed.search + parsed.hash)) return;
     const text = squash(el.textContent ?? "");
     const label = squash(el.getAttribute("aria-label") ?? el.getAttribute("title") ?? "");
     let score = 1;

@@ -19,8 +19,8 @@ Nothing is sent until you use the extension on a page. Then:
     (for example ability level, priorities and the short note you typed);
   - your API key, as that provider's credential.
 
-  It does not send cookies, form contents, or anything outside the listing area. The links to each deal's own page
-  are kept on your device and are never sent to the AI. The provider's own privacy policy and terms apply to what it
+  It does not send cookies, form contents, or anything outside the listing area. The full links to each deal's own
+  page are kept on your device: while learning a layout the AI sees at most a link's path, never its query string. The provider's own privacy policy and terms apply to what it
   receives.
 - **The booking site itself, and then your AI provider, only if you switch on "Read deal pages"** in Settings (off by
   default). When you press **Analyse** (never on auto-analyse), the extension opens up to 5 of the deal pages linked

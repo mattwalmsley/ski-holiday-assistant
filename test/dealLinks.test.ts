@@ -104,6 +104,11 @@ describe("findDealUrl", () => {
     expect(findDealUrl(c, "Chalet Neige")).toBe("https://www.example-ski.com/deal/5");
   });
 
+  it("skips reviews, maps and checkout reached through the query string", () => {
+    const c = card(`<div class="card"><h3>Chalet Neige</h3><a href="/hotel/9?tab=reviews">Reviews</a><a href="/go?step=checkout">Book</a><a href="/hotel/9?d=2027-03-13">More info</a></div>`);
+    expect(findDealUrl(c, "Chalet Neige")).toBe("https://www.example-ski.com/hotel/9?d=2027-03-13");
+  });
+
   it("returns null when the card has no usable link", () => {
     expect(findDealUrl(card(`<div class="card"><a href="javascript:go()">Chalet</a><a href="#x">More</a></div>`), "Chalet")).toBeNull();
   });
@@ -147,10 +152,15 @@ describe("the learned link field", () => {
   });
 
   it("the reducer keeps long hrefs as empty attributes, so the AI still sees which element is the link", () => {
-    const doc = new DOMParser().parseFromString(`<div><a class="go" href="/deal/${"x".repeat(200)}">View</a><a href="/short">S</a></div>`, "text/html");
+    const doc = new DOMParser().parseFromString(
+      `<div><a class="go" href="/deal/${"x".repeat(200)}">View</a><a href="/short?Participants[0][]=1990-01-01#x">S</a><a href="javascript:void(0)">G</a></div>`,
+      "text/html",
+    );
     const out = new DomReducer().reduce(doc.body.firstElementChild as Element);
     expect(out).toContain('<a class="go" href="">View</a>');
-    expect(out).toContain('href="/short"');
+    expect(out).toContain('href="/short"'); // the path only: search details in the query never reach the AI
+    expect(out).not.toContain("1990");
+    expect(out).toContain('href="javascript:void(0)"');
   });
 });
 

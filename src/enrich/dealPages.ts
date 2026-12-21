@@ -102,7 +102,8 @@ export class DealPageEnricher {
         const names = new Map(listings.filter((l) => l.detailUrl).map((l) => [l.detailUrl as string, l.name]));
         const found = await this.extract(readable, names, debug);
         for (const page of readable) {
-          const got = found.get(page.url) ?? {};
+          const got = found.get(page.url);
+          if (!got) continue; // the AI skipped this page: not cached, so the next analysis tries it again
           details.set(page.url, got);
           await this.deps.cache.set(CACHE_PREFIX + page.url, got);
         }

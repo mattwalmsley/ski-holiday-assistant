@@ -43,6 +43,14 @@ describe("readableText", () => {
     expect(text).toContain("[email]");
   });
 
+  it("masks North American phone numbers too, but not dates or prices", () => {
+    const doc = parse(`<main><p>Call (212) 555-1234, 212-555-1234, 212.555.1234 or 8005550100. Departs 2027-03-13, £1,080 pp.</p></main>`);
+    const text = readableText(doc);
+    expect(text).not.toMatch(/555|8005550100/);
+    expect(text).toContain("2027-03-13");
+    expect(text).toContain("£1,080");
+  });
+
   it("on a long page keeps the opening plus the passages about inclusions, pass and distances", () => {
     const filler = Array.from({ length: 200 }, (_, i) => `Filler sentence number ${i} about the town.`).join(" ");
     const doc = parse(`<main><p>Chalet Neige intro.</p><p>${filler}</p><p>The lift pass is included. The chalet is 80 m from the piste.</p></main>`);
@@ -82,17 +90,18 @@ describe("SameOriginPageReader", () => {
       [`${ORIGIN}/deal/4`]: { body: "<main><div id=app></div></main>" },
       [`${ORIGIN}/deal/5`]: { body: `<main>${"Lovely chalet. ".repeat(30)}<label>Card number <input name="cardnumber"></label></main>` },
       [`${ORIGIN}/deal/6`]: { type: "application/pdf" },
+      [`${ORIGIN}/deal/7`]: { body: `<main>${"Lovely chalet. ".repeat(30)}<input id="cardNumber"></main>` },
     });
     const reader = new SameOriginPageReader(fetcher, ORIGIN, parse, { ...noWait, sleep: async (ms) => void gaps.push(ms) });
     const pages = await reader.read([
       `${ORIGIN}/deal/1`, "https://other-site.com/deal/1", `${ORIGIN}/checkout/deal/1`, `${ORIGIN}/deal/2`,
-      `${ORIGIN}/deal/3`, `${ORIGIN}/deal/4`, `${ORIGIN}/deal/5`, `${ORIGIN}/deal/6`, `${ORIGIN}/deal/missing`,
+      `${ORIGIN}/deal/3`, `${ORIGIN}/deal/4`, `${ORIGIN}/deal/5`, `${ORIGIN}/deal/6`, `${ORIGIN}/deal/missing`, `${ORIGIN}/deal/7`,
     ]);
-    expect(pages.map((p) => p.reason ?? "ok")).toEqual(["ok", "other-site", "blocked", "blocked", "http", "too-little-text", "sensitive", "not-html", "error"]);
+    expect(pages.map((p) => p.reason ?? "ok")).toEqual(["ok", "other-site", "blocked", "blocked", "http", "too-little-text", "sensitive", "not-html", "error", "sensitive"]);
     expect(pages[0]?.text).toContain("6-day lift pass");
     expect(calls).not.toContain("https://other-site.com/deal/1");
     expect(calls).not.toContain(`${ORIGIN}/checkout/deal/1`);
-    expect(gaps).toEqual(Array(8).fill(600)); // a pause between every two pages
+    expect(gaps).toEqual(Array(9).fill(600)); // a pause between every two pages
   });
 
   it("gives up on a page that takes too long", async () => {
@@ -148,6 +157,15 @@ describe("DealPageEnricher", () => {
       .enrich(listings, `${ORIGIN}/results?page=1`);
     expect(again.enriched).toBe(5);
     expect(again.fetched).toBe(0);
+  });
+
+  it("does not cache a page the AI skipped, so the next analysis tries it again", async () => {
+    const cache = memory();
+    const read = async (urls: readonly string[]): Promise<ReadPage[]> => urls.map((url) => ({ url, text: "Lift pass included." }));
+    const listings = [listing("A", `${ORIGIN}/deal/1`), listing("B", `${ORIGIN}/deal/2`)];
+    const result = await new DealPageEnricher({ llm: new ScriptedLlm([DETAILS_REPLY([0])]), read, cache }).enrich(listings, `${ORIGIN}/results`);
+    expect(result.enriched).toBe(1);
+    expect([...cache.data.keys()]).toEqual([`dealPage:${ORIGIN}/deal/1`]);
   });
 
   it("makes no AI request when no page could be read", async () => {

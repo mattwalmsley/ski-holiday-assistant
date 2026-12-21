@@ -84,9 +84,11 @@ export class DomReducer {
         const classes = this.wholeTokens(attr.value);
         if (classes === "") el.removeAttribute("class");
         else el.setAttribute("class", classes);
-      } else if (attr.name === "href" && attr.value.length > this.options.maxAttrChars) {
-        // Keep that it is a link (the AI may pick it as the deal link) without spending tokens on the URL.
-        el.setAttribute("href", "");
+      } else if (attr.name === "href") {
+        // Links can carry search details in their query (Sunweb: travellers' birthdates): the AI sees at most the
+        // path, and an over-long one as href="", so it still knows which element is the link.
+        const path = linkPath(attr.value);
+        el.setAttribute("href", path.length > this.options.maxAttrChars ? "" : path);
       } else if (attr.value.length > this.options.maxAttrChars && !TEST_ID_ATTRS.has(attr.name)) {
         el.removeAttribute(attr.name);
       }
@@ -105,4 +107,9 @@ export class DomReducer {
     }
     return kept.join(" ");
   }
+}
+
+/** The path of a link without its query string or fragment ("javascript:" and the like are kept as they are). */
+function linkPath(href: string): string {
+  return /^[a-z][a-z0-9+.-]*:(?!\/\/)/i.test(href) ? href : href.split(/[?#]/)[0] ?? "";
 }
