@@ -1,11 +1,11 @@
 // @vitest-environment node
 import { createVerify, generateKeyPairSync } from "node:crypto";
-import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { unzipSync } from "fflate";
 import { afterEach, describe, expect, it } from "vitest";
-import { classify, collectPackage, makeZip, storeManifest, versionProblems, zipName } from "../scripts/release/lib.mjs";
+import { classify, collectPackage, isChromeVersion, makeZip, storeManifest, versionProblems, zipName } from "../scripts/release/lib.mjs";
 import { ChromeWebStoreClient, parseServiceAccount, serviceAccountAssertion } from "../scripts/release/cws.mjs";
 
 describe("versionProblems", () => {
@@ -27,6 +27,14 @@ describe("versionProblems", () => {
     expect(versionProblems({ ...ok, packageLock: undefined })).toEqual([]);
     const bad = versionProblems({ packageJson: "1.0.0-beta", packageLock: undefined, manifest: "1.0.0-beta", tag: undefined });
     expect(bad.join()).toMatch(/not a valid Chrome version/);
+  });
+
+  it.each(["1", "0.6.2", "1.0.0.65535", "0.0.1", "10.0"])("accepts Chrome version %s", (v) => {
+    expect(isChromeVersion(v)).toBe(true);
+  });
+
+  it.each(["", "01.2.3", "65536.0", "0.0.0", "0", "1.2.3.4.5", "1..2", "1.2-beta", " 1.2"])("rejects Chrome version %j", (v) => {
+    expect(isChromeVersion(v)).toBe(false);
   });
 
   it("agrees with the versions committed in this repo", () => {
@@ -86,6 +94,18 @@ describe("store packaging", () => {
       expect(() => collectPackage(makeDist({ [name]: "secret" }))).toThrow(/must never ship/);
     },
   );
+
+  it("refuses symlinks instead of following them out of dist", () => {
+    const d = makeDist();
+    const outside = mkdtempSync(join(tmpdir(), "sha-outside-"));
+    writeFileSync(join(outside, "secret.txt"), "SECRET");
+    try {
+      symlinkSync(join(outside, "secret.txt"), join(d, "linked.txt"));
+      expect(() => collectPackage(d)).toThrow(/symbolic link/);
+    } finally {
+      rmSync(outside, { recursive: true, force: true });
+    }
+  });
 
   it("classifies paths", () => {
     expect(classify("sidepanel.js")).toBe("include");

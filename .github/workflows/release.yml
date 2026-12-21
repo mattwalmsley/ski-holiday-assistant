@@ -61,7 +61,8 @@ jobs:
           UNPACKED_ZIP: ${{ steps.pkg.outputs.unpacked_zip }}
         run: |
           # A manual run must not attach new files to a tag that points at an older commit.
-          existing=$(git ls-remote --tags origin "refs/tags/$TAG" | cut -f1)
+          # For an annotated tag, ls-remote also lists the peeled commit ("$TAG^{}") last; use that when present.
+          existing=$(git ls-remote --tags origin "refs/tags/$TAG" "refs/tags/$TAG^{}" | tail -n 1 | cut -f1)
           if [ -n "$existing" ] && [ "$existing" != "$GITHUB_SHA" ] && [ "$GITHUB_REF_TYPE" != "tag" ]; then
             echo "::error::Tag $TAG already exists on another commit. Bump the version in static/manifest.json and package.json first."
             exit 1

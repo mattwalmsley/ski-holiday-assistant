@@ -1,6 +1,6 @@
 // Pure helpers for packaging the extension. No side effects at import time, so tests can use them directly.
 // Type-checked through JSDoc (tsconfig includes scripts/release with checkJs).
-import { readdirSync, readFileSync, statSync } from "node:fs";
+import { lstatSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative, sep } from "node:path";
 import { zipSync } from "fflate";
 
@@ -25,8 +25,10 @@ const IGNORED = [/\.map$/i, /(^|\/)\.DS_Store$/, /(^|\/)Thumbs\.db$/i, /(^|\/)de
 export function versionProblems(v) {
   /** @type {string[]} */
   const problems = [];
-  if (!/^\d+(\.\d+){0,3}$/.test(v.manifest)) {
-    problems.push(`static/manifest.json version "${v.manifest}" is not a valid Chrome version (1 to 4 dot-separated numbers).`);
+  if (!isChromeVersion(v.manifest)) {
+    problems.push(
+      `static/manifest.json version "${v.manifest}" is not a valid Chrome version (1 to 4 dot-separated numbers from 0 to 65535, no leading zeros, not all zero).`,
+    );
   }
   if (v.packageJson !== v.manifest) {
     problems.push(`package.json version ${v.packageJson} differs from static/manifest.json version ${v.manifest}.`);
@@ -38,6 +40,17 @@ export function versionProblems(v) {
     problems.push(`Release tag ${v.tag} does not match the manifest version; expected tag v${v.manifest}.`);
   }
   return problems;
+}
+
+/**
+ * Chrome's rules for manifest `version`: 1-4 parts, each 0..65535 without leading zeros, and not all zero.
+ * @param {string} version
+ */
+export function isChromeVersion(version) {
+  const parts = version.split(".");
+  if (parts.length < 1 || parts.length > 4) return false;
+  if (!parts.every((p) => /^(0|[1-9]\d{0,4})$/.test(p) && Number(p) <= 65535)) return false;
+  return parts.some((p) => p !== "0");
 }
 
 /**
@@ -71,7 +84,7 @@ export function classify(path) {
 }
 
 /**
- * Lists every file under dir as sorted forward-slash relative paths.
+ * Lists every file under dir as sorted forward-slash relative paths. Symlinks are rejected, not followed.
  * @param {string} dir
  * @returns {string[]}
  */
@@ -82,7 +95,11 @@ export function listFiles(dir) {
   const walk = (current) => {
     for (const entry of readdirSync(current)) {
       const full = join(current, entry);
-      if (statSync(full).isDirectory()) walk(full);
+      const stat = lstatSync(full);
+      if (stat.isSymbolicLink()) {
+        throw new Error(`Refusing to package: ${relative(dir, full)} is a symbolic link; dist/ must contain real files only.`);
+      }
+      if (stat.isDirectory()) walk(full);
       else out.push(relative(dir, full).split(sep).join("/"));
     }
   };
