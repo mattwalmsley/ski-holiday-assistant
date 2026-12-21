@@ -126,7 +126,8 @@ function effectiveModel(): string {
 async function runModelTest(): Promise<void> {
   const config = keyConfig();
   const modelId = effectiveModel();
-  if (config.apiKey === "" && config.provider !== "custom") return renderModelTest(modelTestStatus, "bad", t("modelTestNoKey"));
+  // Saved settings without a key are ignored by every run (custom servers included), so a keyless test would mislead.
+  if (config.apiKey === "") return renderModelTest(modelTestStatus, "bad", t("modelTestNoKey"));
   if (modelId === "") return renderModelTest(modelTestStatus, "bad", t("modelTestNoModel"));
   const origin = config.provider === "custom" && config.baseUrl ? originOf(config.baseUrl) : null;
   if (origin && !(await chrome.permissions.request({ origins: [origin] }).catch(() => false))) {
