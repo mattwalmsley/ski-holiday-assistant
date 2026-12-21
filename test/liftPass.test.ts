@@ -152,7 +152,8 @@ describe("LiftPassView", () => {
       index: 0, snowScore: 7, confidence: "medium", reasoning: "", valueNotes: "", redFlags: [],
       liftPass: { status: "not-included", source: "site", estimate: { perPerson: 300, currency: "GBP", days: 6 } },
     });
-    expect(node.querySelector(".pass-chip")?.textContent).toBe("✗ Ski pass not included");
+    expect(node.querySelector(".pass-chip")?.textContent).toBe("Ski pass not included");
+    expect(node.querySelector(".pass-chip svg")?.getAttribute("aria-hidden")).toBe("true"); // icon, not a text glyph
     expect(node.textContent).toContain("site's standard package");
     const est = [...node.querySelectorAll(".pass-est")].map((n) => n.textContent);
     expect(est[0]).toBe("AI estimate: pass ≈ £300 pp, 6 days");

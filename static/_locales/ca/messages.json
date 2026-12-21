@@ -1322,5 +1322,28 @@
   },
   "cmpWithPass": {
     "message": "Preu p.p. amb forfet"
+  },
+  "toastPinned": {
+    "message": "Fixat"
+  },
+  "toastUnpinned": {
+    "message": "Tret dels fixats"
+  },
+  "toastCsv": {
+    "message": "CSV baixat"
+  },
+  "emptyTitle": {
+    "message": "Encara no hi ha resultats"
+  },
+  "emptyBody": {
+    "message": "Obre una pàgina de resultats de viatges d'esquí i prem $ARG1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "loadingResults": {
+    "message": "S'estan carregant els resultats"
   }
 }

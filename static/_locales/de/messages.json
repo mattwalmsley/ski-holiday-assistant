@@ -1322,5 +1322,28 @@
   },
   "cmpWithPass": {
     "message": "Preis p. P. mit Skipass"
+  },
+  "toastPinned": {
+    "message": "Angeheftet"
+  },
+  "toastUnpinned": {
+    "message": "Nicht mehr angeheftet"
+  },
+  "toastCsv": {
+    "message": "CSV heruntergeladen"
+  },
+  "emptyTitle": {
+    "message": "Noch keine Ergebnisse"
+  },
+  "emptyBody": {
+    "message": "Öffne eine Seite mit Skireise-Suchergebnissen und tippe dann auf $ARG1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "loadingResults": {
+    "message": "Ergebnisse werden geladen"
   }
 }
