@@ -777,19 +777,46 @@
     "message": "Ausgangspunkt"
   },
   "presetCustom": {
-    "message": "Benutzerdefiniert"
+    "message": "Eigene"
   },
-  "presetIntermediateBoarder": {
-    "message": "Snowboarder mit mittlerem Niveau"
+  "presetCustomHint": {
+    "message": "Eigene Mischung: Prioritäten unten selbst festlegen."
   },
-  "presetFamilyYoungKids": {
-    "message": "Familie mit kleinen Kindern"
+  "presetBeginners": {
+    "message": "Anfänger"
   },
-  "presetApresGroup": {
-    "message": "Après-Ski-Gruppe"
+  "presetBeginnersHint": {
+    "message": "Zum ersten Mal oder noch am Lernen: sanfte Pisten und gute Skischulen."
   },
-  "presetBeginnerCouple": {
-    "message": "Anfängerpaar"
+  "presetCouple": {
+    "message": "Paar"
+  },
+  "presetCoupleHint": {
+    "message": "Zu zweit: gutes Essen, ein ruhiger Ort, Wellness und Komfort."
+  },
+  "presetFamily": {
+    "message": "Familie"
+  },
+  "presetFamilyHint": {
+    "message": "Mit Kindern: Kinderskischule, leichte Pisten, familienfreundlicher Ort."
+  },
+  "presetFriends": {
+    "message": "Freunde"
+  },
+  "presetFriendsHint": {
+    "message": "Gemischte Gruppe: lebhaft, aber vielseitig, mit gutem Essen und Programm."
+  },
+  "presetApres": {
+    "message": "Après-Ski"
+  },
+  "presetApresHint": {
+    "message": "Zum Feiern hier: lebhaftes Après-Ski, Bars und Nachtleben."
+  },
+  "presetKeen": {
+    "message": "Könner"
+  },
+  "presetKeenHint": {
+    "message": "Auf jeder Piste sicher: steile Hänge, großes Gelände und Freeride."
   },
   "labelDiscipline": {
     "message": "Fährt"
