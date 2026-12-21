@@ -18,7 +18,7 @@ locally. Snow reliability is grounded in years of historical weather (Open-Meteo
 - **Notices:** minor problems (no weather for a resort, an unconfirmed location, a batch the AI provider was too busy to rate) sit in one collapsed, dismissable section, with a one-click retry for just the missing listings.
 - **Resort facts:** locations and altitudes come from a curated dataset of 190 resorts first (from the resort-facts PR), and only then from a geocoder that is filtered by country, mountain region and altitude; places it cannot confirm are shown hollow and get no weather data.
 - **Compare at a glance:** colour-coded 1–5 mountain ratings per category (filled in halves, with the number beside them so colour is never the only signal) with a weighted overall rating (you choose the weights in Settings); the AI's explanation sits behind a toggle.
-- **Top 5 deals this session:** the best snow-and-price combinations you've analysed across sites, kept in memory only.
+- **Top 5 deals this session:** the best deals you've analysed across sites, kept in memory only. Top 5, pinned deals, the comparison, the map and the exports all use the results cards' overall score (one decimal, your current priorities) and the same order, so a deal scores and ranks the same everywhere.
 - **Map:** the resorts on the page, on an offline map with cities and airports. No tile server needed; optional detailed tiles from your own provider.
 - **Listing photos, light/dark/system theme, auto-analyse next page** (opt-in; pauses itself when you leave the site, with a per-session cap).
 - **Bring your own AI:** Claude, ChatGPT, Gemini, DeepSeek or any OpenAI-compatible endpoint (e.g. Ollama). Model dropdowns load from each provider.

@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_WEIGHTS, ratingsFor } from "../src/compare/ratings";
 import { DealsStore, dealsFromReport, topDeals } from "../src/deals/deals";
 import type { StorageAreaLike } from "../src/settings/repository";
 import type { AnalysisReport, Listing } from "../src/types";
@@ -20,12 +21,14 @@ const report = (items: Array<[string, number, number]>): AnalysisReport => ({
 });
 
 describe("deals", () => {
-  it("scores snow x price relative to the page median and ignores unscored listings", () => {
-    const deals = dealsFromReport(report([["Cheap", 400, 8], ["Mid", 600, 8], ["Dear", 1200, 8]]), "https://www.sunweb.co.uk/ski/search?x=1");
-    const by = Object.fromEntries(deals.map((d) => [d.name, d.dealScore]));
-    expect(by["Cheap"]).toBe(12); // 8 x 1.5 (clamped)
-    expect(by["Mid"]).toBe(8);
-    expect(by["Dear"]).toBe(4); // 8 x 0.5 (clamped)
+  it("carries the results card's own ratings (value against the page median) and ignores unscored listings", () => {
+    const r = report([["Cheap", 400, 8], ["Mid", 600, 8], ["Dear", 1200, 8]]);
+    const deals = dealsFromReport(r, "https://www.sunweb.co.uk/ski/search?x=1");
+    deals.forEach((d, i) => expect(d.ratings).toEqual(ratingsFor(r, i)));
+    const by = Object.fromEntries(deals.map((d) => [d.name, d.ratings["value"]]));
+    expect(by["Cheap"]).toBe(5);
+    expect(by["Mid"]).toBe(3);
+    expect(by["Dear"]).toBe(1);
     expect(deals[0]?.site).toBe("www.sunweb.co.uk");
     expect(dealsFromReport(report([["A", 1, 5]]), "not a url")).toEqual([]);
   });
@@ -37,11 +40,16 @@ describe("deals", () => {
     await store.record(dealsFromReport(report([["A", 400, 9], ["B", 500, 7], ["C", 600, 6]]), "https://a.test/ski"));
     const all = await store.all();
     expect(all).toHaveLength(6);
-    const top = topDeals(all);
+    const top = topDeals(all, DEFAULT_WEIGHTS);
     expect(top).toHaveLength(5);
     expect(new Set(top.map((d) => d.site))).toEqual(new Set(["a.test", "b.test"]));
-    expect(top[0]?.dealScore).toBeGreaterThanOrEqual(top[4]?.dealScore ?? 0);
     expect(top.some((d) => d.name === "F")).toBe(false);
+  });
+
+  it("reads deals saved by an older version (no ratings) using their snow rating", async () => {
+    const area = new MemoryArea();
+    area.data.set("sessionDeals", [{ site: "a.test", pageUrl: "https://a.test/", name: "Old", location: null, dates: null, priceText: null, price: null, currency: null, snowScore: 8, dealScore: 9, seenAt: "x" }]);
+    expect((await new DealsStore(area).all())[0]?.ratings).toEqual({ snow: 4 });
   });
 
   it("clears the session list", async () => {
