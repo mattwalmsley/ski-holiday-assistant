@@ -777,19 +777,46 @@
     "message": "Punt de partida"
   },
   "presetCustom": {
-    "message": "Personalitzat"
+    "message": "A mida"
   },
-  "presetIntermediateBoarder": {
-    "message": "Surfista de neu de nivell intermedi"
+  "presetCustomHint": {
+    "message": "La teva barreja: ajusta tu mateix les prioritats a sota."
   },
-  "presetFamilyYoungKids": {
-    "message": "Família amb nens petits"
+  "presetBeginners": {
+    "message": "Principiants"
   },
-  "presetApresGroup": {
-    "message": "Grup centrat en l'après-ski"
+  "presetBeginnersHint": {
+    "message": "Primer cop o aprenent: pistes suaus i bones escoles d'esquí."
   },
-  "presetBeginnerCouple": {
-    "message": "Parella de principiants"
+  "presetCouple": {
+    "message": "Parella"
+  },
+  "presetCoupleHint": {
+    "message": "Tots dos: bon menjar, un poble tranquil, spa i comoditat."
+  },
+  "presetFamily": {
+    "message": "Família"
+  },
+  "presetFamilyHint": {
+    "message": "Amb nens: escola d'esquí infantil, pistes fàcils i estació familiar."
+  },
+  "presetFriends": {
+    "message": "Amics"
+  },
+  "presetFriendsHint": {
+    "message": "Grup variat: animat però divers, amb bon menjar i coses per fer."
+  },
+  "presetApres": {
+    "message": "Après-ski"
+  },
+  "presetApresHint": {
+    "message": "Per fer festa: après-ski animat, bars i vida nocturna."
+  },
+  "presetKeen": {
+    "message": "Experts"
+  },
+  "presetKeenHint": {
+    "message": "Segurs a qualsevol pista: pendents forts, gran domini i fora pista."
   },
   "labelDiscipline": {
     "message": "Practica"

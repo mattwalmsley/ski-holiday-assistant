@@ -777,19 +777,46 @@
     "message": "Point de départ"
   },
   "presetCustom": {
-    "message": "Personnalisé"
+    "message": "Sur mesure"
   },
-  "presetIntermediateBoarder": {
-    "message": "Snowboardeur intermédiaire"
+  "presetCustomHint": {
+    "message": "Votre propre mélange : réglez vous-même les priorités ci-dessous."
   },
-  "presetFamilyYoungKids": {
-    "message": "Famille avec jeunes enfants"
+  "presetBeginners": {
+    "message": "Débutants"
   },
-  "presetApresGroup": {
-    "message": "Groupe axé sur l'après-ski"
+  "presetBeginnersHint": {
+    "message": "Première fois ou en apprentissage : pistes douces et bonnes écoles de ski."
   },
-  "presetBeginnerCouple": {
-    "message": "Couple de débutants"
+  "presetCouple": {
+    "message": "Couple"
+  },
+  "presetCoupleHint": {
+    "message": "À deux : bonne table, village paisible, spa et confort."
+  },
+  "presetFamily": {
+    "message": "Famille"
+  },
+  "presetFamilyHint": {
+    "message": "Avec enfants : école de ski pour enfants, pistes faciles, station familiale."
+  },
+  "presetFriends": {
+    "message": "Entre amis"
+  },
+  "presetFriendsHint": {
+    "message": "Groupe varié : animé mais diversifié, bonne cuisine et activités."
+  },
+  "presetApres": {
+    "message": "Après-ski"
+  },
+  "presetApresHint": {
+    "message": "Pour faire la fête : après-ski animé, bars et vie nocturne."
+  },
+  "presetKeen": {
+    "message": "Confirmés"
+  },
+  "presetKeenHint": {
+    "message": "À l'aise partout : pistes raides, grand domaine et hors-piste."
   },
   "labelDiscipline": {
     "message": "Pratique"

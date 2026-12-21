@@ -777,19 +777,46 @@
     "message": "Punto di partenza"
   },
   "presetCustom": {
-    "message": "Personalizzato"
+    "message": "Su misura"
   },
-  "presetIntermediateBoarder": {
-    "message": "Snowboarder di livello intermedio"
+  "presetCustomHint": {
+    "message": "Il tuo mix: imposta tu le priorità qui sotto."
   },
-  "presetFamilyYoungKids": {
-    "message": "Famiglia con bambini piccoli"
+  "presetBeginners": {
+    "message": "Principianti"
   },
-  "presetApresGroup": {
-    "message": "Gruppo orientato all'après-ski"
+  "presetBeginnersHint": {
+    "message": "Prima volta o ancora in apprendimento: piste dolci e buone scuole di sci."
   },
-  "presetBeginnerCouple": {
-    "message": "Coppia di principianti"
+  "presetCouple": {
+    "message": "Coppia"
+  },
+  "presetCoupleHint": {
+    "message": "In due: buona cucina, un paese tranquillo, spa e comfort."
+  },
+  "presetFamily": {
+    "message": "Famiglia"
+  },
+  "presetFamilyHint": {
+    "message": "Con bambini: scuola di sci per bambini, piste facili, località per famiglie."
+  },
+  "presetFriends": {
+    "message": "Amici"
+  },
+  "presetFriendsHint": {
+    "message": "Gruppo misto: vivace ma vario, con buon cibo e cose da fare."
+  },
+  "presetApres": {
+    "message": "Après-ski"
+  },
+  "presetApresHint": {
+    "message": "Per fare festa: après-ski vivace, bar e vita notturna."
+  },
+  "presetKeen": {
+    "message": "Esperti"
+  },
+  "presetKeenHint": {
+    "message": "Sicuri su ogni pista: pendii ripidi, grandi comprensori e fuoripista."
   },
   "labelDiscipline": {
     "message": "Pratica"

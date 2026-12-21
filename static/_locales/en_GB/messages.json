@@ -779,17 +779,44 @@
   "presetCustom": {
     "message": "Custom"
   },
-  "presetIntermediateBoarder": {
-    "message": "Intermediate snowboarder"
+  "presetCustomHint": {
+    "message": "Your own mix: set the priorities yourself below."
   },
-  "presetFamilyYoungKids": {
-    "message": "Family with young kids"
+  "presetBeginners": {
+    "message": "Beginners"
   },
-  "presetApresGroup": {
-    "message": "Après-focused group"
+  "presetBeginnersHint": {
+    "message": "First time or still learning: gentle slopes and good ski schools."
   },
-  "presetBeginnerCouple": {
-    "message": "Beginner couple"
+  "presetCouple": {
+    "message": "Couple"
+  },
+  "presetCoupleHint": {
+    "message": "Two of you: good food, a relaxed village, spa and comfort."
+  },
+  "presetFamily": {
+    "message": "Family"
+  },
+  "presetFamilyHint": {
+    "message": "With children: kids' ski school, easy slopes, a family-friendly resort."
+  },
+  "presetFriends": {
+    "message": "Friends"
+  },
+  "presetFriendsHint": {
+    "message": "A mixed group: lively but varied, with good food and things to do."
+  },
+  "presetApres": {
+    "message": "Après"
+  },
+  "presetApresHint": {
+    "message": "Here for the party: lively après-ski, bars and nightlife."
+  },
+  "presetKeen": {
+    "message": "Experts"
+  },
+  "presetKeenHint": {
+    "message": "Confident on any run: steep pistes, big terrain and off-piste."
   },
   "labelDiscipline": {
     "message": "Rides"
