@@ -103,7 +103,10 @@ export class DealPageEnricher {
         const found = await this.extract(readable, names, debug);
         for (const page of readable) {
           const got = found.get(page.url);
-          if (!got) continue; // the AI skipped this page: not cached, so the next analysis tries it again
+          if (!got) {
+            failed++; // the AI skipped this page: counted as unread and not cached, so the next analysis tries it again
+            continue;
+          }
           details.set(page.url, got);
           await this.deps.cache.set(CACHE_PREFIX + page.url, got);
         }

@@ -164,8 +164,17 @@ describe("DealPageEnricher", () => {
     const read = async (urls: readonly string[]): Promise<ReadPage[]> => urls.map((url) => ({ url, text: "Lift pass included." }));
     const listings = [listing("A", `${ORIGIN}/deal/1`), listing("B", `${ORIGIN}/deal/2`)];
     const result = await new DealPageEnricher({ llm: new ScriptedLlm([DETAILS_REPLY([0])]), read, cache }).enrich(listings, `${ORIGIN}/results`);
-    expect(result.enriched).toBe(1);
+    expect(result).toMatchObject({ enriched: 1, failed: 1 }); // reported in the "couldn't be read" notice
     expect([...cache.data.keys()]).toEqual([`dealPage:${ORIGIN}/deal/1`]);
+  });
+
+  it("an empty AI reply caches nothing and counts every page as unread", async () => {
+    const cache = memory();
+    const read = async (urls: readonly string[]): Promise<ReadPage[]> => urls.map((url) => ({ url, text: "Lift pass included." }));
+    const result = await new DealPageEnricher({ llm: new ScriptedLlm(['{"pages":[]}']), read, cache })
+      .enrich([listing("A", `${ORIGIN}/deal/1`), listing("B", `${ORIGIN}/deal/2`)], `${ORIGIN}/results`);
+    expect(result).toMatchObject({ enriched: 0, failed: 2 });
+    expect(cache.data.size).toBe(0);
   });
 
   it("makes no AI request when no page could be read", async () => {
