@@ -1,7 +1,8 @@
 import type { StorageAreaLike } from "../settings/repository";
 import type { AnalysisReport } from "../types";
-import { typicalPrice, valueFactor } from "../compare/value";
-import { asRecord, asString } from "../util";
+import { ratingsFor, snowStars, type Ratings, type Weights } from "../compare/ratings";
+import { rankOrder } from "../compare/rank";
+import { asNumber, asRecord, asString } from "../util";
 
 /** One analysed listing, kept for the "best deals this session" panel. */
 export interface Deal {
@@ -17,7 +18,11 @@ export interface Deal {
   readonly price: number | null;
   readonly currency: string | null;
   readonly snowScore: number;
-  readonly dealScore: number;
+  /**
+   * 1-5 per category, exactly as the results card rated it. The Top 5 score and order come from these
+   * and the user's current priorities (see compare/rank.ts), so they always match the results list.
+   */
+  readonly ratings: Readonly<Record<string, number>>;
   readonly seenAt: string;
   /** Where the resort is, when the weather lookup found it (for the map). */
   readonly imageUrl?: string;
@@ -30,9 +35,9 @@ export interface Deal {
 const KEY = "sessionDeals";
 const MAX_STORED = 200;
 /**
- * dealScore = snowScore x valueFactor, where valueFactor compares a listing's price with the
- * median price of the same results page (clamped to 0.5-1.5). Normalising within a page keeps
- * scores comparable across sites, packages and currencies without needing exchange rates.
+ * One deal per rated listing, carrying the same per-category ratings as its results card. Value is rated
+ * against the median price of the same results page, which keeps scores comparable across sites,
+ * packages and currencies without needing exchange rates.
  */
 export function dealsFromReport(report: AnalysisReport, pageUrl: string, now: Date = new Date()): Deal[] {
   let site: string;
@@ -41,12 +46,10 @@ export function dealsFromReport(report: AnalysisReport, pageUrl: string, now: Da
   } catch {
     return [];
   }
-  const typical = typicalPrice(report.listings.map((l) => l.price));
   const deals: Deal[] = [];
   report.listings.forEach((listing, index) => {
     const verdict = report.verdicts.find((v) => v.index === index);
     if (!verdict) return;
-    const factor = valueFactor(listing.price, typical);
     const place = report.climate.find((c) => c.resort === listing.location);
     deals.push({
       ...(listing.imageUrl ? { imageUrl: listing.imageUrl } : {}),
@@ -55,7 +58,7 @@ export function dealsFromReport(report: AnalysisReport, pageUrl: string, now: Da
       ...(place?.locationConfidence === "unverified" ? { locationUnverified: true } : {}),
       site, pageUrl, name: listing.name, location: listing.location, dates: listing.dates,
       priceText: listing.priceText, price: listing.price, currency: listing.currency,
-      snowScore: verdict.snowScore, dealScore: Math.round(verdict.snowScore * factor * 10) / 10,
+      snowScore: verdict.snowScore, ratings: numericRatings(ratingsFor(report, index)),
       seenAt: now.toISOString(),
     });
   });
@@ -64,10 +67,12 @@ export function dealsFromReport(report: AnalysisReport, pageUrl: string, now: Da
 
 const identity = (d: Deal): string => [d.site, d.name, d.dates ?? "", d.priceText ?? ""].join("|");
 
-export function topDeals(deals: readonly Deal[], count = 5): Deal[] {
-  return [...deals]
-    .sort((a, b) => b.dealScore - a.dealScore || b.snowScore - a.snowScore || (a.price ?? Infinity) - (b.price ?? Infinity))
-    .slice(0, count);
+const numericRatings = (ratings: Ratings): Record<string, number> =>
+  Object.fromEntries(Object.entries(ratings).filter((e): e is [string, number] => typeof e[1] === "number"));
+
+/** The best `count` deals under the user's current priorities, ranked exactly like the results list. */
+export function topDeals(deals: readonly Deal[], weights: Weights, count = 5): Deal[] {
+  return rankOrder(deals, weights).slice(0, count);
 }
 
 /** Session-scoped store: chrome.storage.session lives in memory and is cleared when the browser closes. */
@@ -81,18 +86,26 @@ export class DealsStore {
     for (const item of raw as unknown[]) {
       const r = asRecord(item);
       const name = asString(r?.["name"]), site = asString(r?.["site"]), pageUrl = asString(r?.["pageUrl"]);
-      if (!r || !name || !site || !pageUrl || typeof r["snowScore"] !== "number" || typeof r["dealScore"] !== "number") continue;
-      out.push(r as unknown as Deal);
+      const snowScore = asNumber(r?.["snowScore"]);
+      if (!r || !name || !site || !pageUrl || snowScore === null) continue;
+      const ratings: Record<string, number> = {};
+      for (const [key, value] of Object.entries(asRecord(r["ratings"]) ?? {})) {
+        const n = asNumber(value);
+        if (n !== null) ratings[key] = n;
+      }
+      // Deals saved by an older version carry no ratings: fall back to the snow rating they did have.
+      if (Object.keys(ratings).length === 0) ratings["snow"] = snowStars(snowScore);
+      out.push({ ...(r as unknown as Deal), snowScore, ratings });
     }
     return out;
   }
 
-  /** Re-analysing a page replaces its earlier entries instead of duplicating them. */
+  /** Re-analysing a page replaces its earlier entries instead of duplicating them. Past the cap, the oldest go. */
   async record(deals: readonly Deal[]): Promise<void> {
     if (deals.length === 0) return;
     const incoming = new Set(deals.map(identity));
     const kept = (await this.all()).filter((d) => !incoming.has(identity(d)));
-    const merged = [...deals, ...kept].sort((a, b) => b.dealScore - a.dealScore).slice(0, MAX_STORED);
+    const merged = [...deals, ...kept].slice(0, MAX_STORED);
     await this.area.set({ [KEY]: merged });
   }
 

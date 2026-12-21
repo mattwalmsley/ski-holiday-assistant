@@ -185,7 +185,7 @@ describe("Top 5, pins and exports carry the deal link", () => {
     expect(withLink?.dealUrl).toBe("https://www.example-ski.com/deal/1");
     expect(withLink?.pageUrl).toBe(page);
     expect(without?.dealUrl).toBeUndefined();
-    expect(pinFromDeal(withLink!).dealUrl).toBe("https://www.example-ski.com/deal/1");
+    expect(pinFromDeal(withLink!, DEFAULT_WEIGHTS).dealUrl).toBe("https://www.example-ski.com/deal/1");
     expect(pinFromListing(r, 0, page, DEFAULT_WEIGHTS)?.dealUrl).toBe("https://www.example-ski.com/deal/1");
   });
 
@@ -205,9 +205,9 @@ describe("Top 5, pins and exports carry the deal link", () => {
   it("the copied summary and CSV link to the deal page when known", () => {
     const pins = [pinFromListing(r, 0, page, DEFAULT_WEIGHTS)!, pinFromListing(r, 1, page, DEFAULT_WEIGHTS)!];
     const tr = englishTranslator();
-    const text = summaryText(pins, tr, (iso) => iso);
+    const text = summaryText(pins, DEFAULT_WEIGHTS, tr, (iso: string) => iso);
     expect(text).toContain("https://www.example-ski.com/deal/1");
     expect(text).toContain(page);
-    expect(pinsCsv(pins, tr)).toContain("https://www.example-ski.com/deal/1");
+    expect(pinsCsv(pins, DEFAULT_WEIGHTS, tr)).toContain("https://www.example-ski.com/deal/1");
   });
 });

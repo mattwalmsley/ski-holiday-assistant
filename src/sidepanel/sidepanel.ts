@@ -3,6 +3,7 @@ import { RunTracker } from "../auto/runTracker";
 import { SessionBudget } from "../auto/sessionBudget";
 import { hydrateIcons, iconSvg } from "../ui/icons";
 import { MountainRating } from "../ui/mountainRating";
+import { Toast } from "../ui/toast";
 import { LiftPassView, liftPassLabel } from "../ui/liftPassView";
 import { englishTranslator } from "../i18n/english";
 import { translatorFromPreferences } from "../i18n/chromeLoader";
@@ -12,7 +13,8 @@ import type { Translator } from "../i18n/translator";
 import type { CardsChangedMessage, PanelRequest, PanelResponse, ProgressMessage } from "../messages";
 import { ReliabilityPanel, waitForTabLoad } from "./reliabilityPanel";
 import { enabledInterests, INTEREST_CATEGORIES } from "../compare/interests";
-import { ALL_CATEGORIES, DEFAULT_WEIGHTS, guessedCategories, overallRating, ratingsFor, type Weights } from "../compare/ratings";
+import { ALL_CATEGORIES, DEFAULT_WEIGHTS, guessedCategories, ratingsFor, type Weights } from "../compare/ratings";
+import { overallScore, rankOrder } from "../compare/rank";
 import { ProfileEditor, type ProfileState } from "../ui/profileEditor";
 import { explainRanking, failedFilter, NO_FILTERS, type Filters } from "../compare/profile";
 import { NoticeBoard, NoticesView } from "../ui/notices";
@@ -28,7 +30,7 @@ import { createChromeSettings, localArea, sessionArea } from "../settings/chrome
 import { buildComparison, MAX_COMPARE, MIN_COMPARE } from "../pinned/compare";
 import { pinsCsv, summaryText } from "../pinned/export";
 import { bundledResortFacts } from "../resorts/bundled";
-import { MAX_PINNED, PinnedStore, pinFromDeal, pinFromListing, type PinnedDeal } from "../pinned/pinned";
+import { MAX_PINNED, PinnedStore, pinFromDeal, pinFromListing, pinnedScore, type PinnedDeal } from "../pinned/pinned";
 import { applyTheme, nextTheme, themeButtonLabel } from "../theme";
 import type { AnalysisReport, ListingVerdict, ReportNotice, ResortClimate } from "../types";
 
@@ -58,6 +60,8 @@ let format = new LocaleFormat(tr);
 let mountains = new MountainRating(document, tr);
 let passView = new LiftPassView(document, tr, format);
 const t = (key: string, ...subs: ReadonlyArray<string | number>): string => tr.t(key, ...subs);
+
+const toast = new Toast(document);
 
 const board = new NoticeBoard();
 const noticesView = new NoticesView(document, () => tr, board, {
@@ -103,7 +107,7 @@ async function execute(tabId: number, url: string, type: "ANALYSE" | "RELEARN", 
   const userStarted = mode === "manual";
   const request: PanelRequest = type === "ANALYSE" ? { type, tabId, month, userStarted } : { type, tabId, userStarted };
   setBusy(true, type === "RELEARN" ? relearnBtn : analyseBtn);
-  if (mode === "manual") resultsEl.replaceChildren();
+  if (mode === "manual") resultsEl.replaceChildren(skeleton());
   resultsEl.setAttribute("aria-busy", "true");
   setStatus(mode === "auto" ? t("statusAnalysingAuto") : type === "RELEARN" ? t("statusRelearning") : t("statusAnalysing"), false);
   try {
@@ -138,6 +142,7 @@ async function execute(tabId: number, url: string, type: "ANALYSE" | "RELEARN", 
     setStatus(err instanceof Error ? err.message : String(err), true);
     return "error";
   } finally {
+    resultsEl.querySelector(".skeleton")?.remove();
     resultsEl.removeAttribute("aria-busy");
     setBusy(false);
   }
@@ -198,6 +203,19 @@ function setBusy(on: boolean, pressed?: HTMLButtonElement): void {
   }
 }
 
+/** Placeholder cards with a shimmer while a manual run is in progress; replaced by the results. */
+function skeleton(): HTMLElement {
+  const wrap = el("div", "skeleton");
+  wrap.setAttribute("role", "img");
+  wrap.setAttribute("aria-label", t("loadingResults"));
+  for (let i = 0; i < 2; i++) {
+    const card = el("div", "skeleton-card");
+    card.append(el("span", "sk sk-thumb"), el("span", "sk sk-title"), el("span", "sk sk-line"), el("span", "sk sk-line short"));
+    wrap.append(card);
+  }
+  return wrap;
+}
+
 function spinner(): HTMLElement {
   const s = el("span", "spinner");
   s.setAttribute("aria-hidden", "true");
@@ -243,12 +261,12 @@ function render(report: AnalysisReport): void {
   lastReport = report;
   if (report.summary) resultsEl.append(el("p", "summary", report.summary));
 
-  const rows = report.listings.map((listing, index) => {
+  // Best overall first, ranked exactly like Top 5 and the pinned list (compare/rank.ts); unrated listings sink.
+  const rows = rankOrder(report.listings.map((listing, index) => {
     const ratings = ratingsFor(report, index);
-    return { listing, index, ratings, overall: overallRating(ratings, weights) };
-  });
-  // Best overall first, so the comparison reads top-down; unrated listings sink.
-  rows.sort((a, b) => (b.overall ?? -1) - (a.overall ?? -1) || a.index - b.index);
+    const snowScore = report.verdicts.find((v) => v.index === index)?.snowScore ?? null;
+    return { listing, index, ratings, snowScore, price: listing.price, overall: overallScore({ ratings }, weights) };
+  }), weights);
 
   const hidden = rows.filter((r) => failedFilter(r.listing, report.verdicts.find((v) => v.index === r.index)?.convenience, filters) !== null);
   if (hidden.length > 0) {
@@ -388,7 +406,7 @@ $("copy-debug").addEventListener("click", () => {
   void (async () => {
     const text = await fetchDebugReport();
     await navigator.clipboard.writeText(text);
-    setStatus(t("debugCopied", Math.round(text.length / 1024)), false);
+    toast.show(t("debugCopied", Math.round(text.length / 1024)));
   })().catch((err: unknown) => setStatus(err instanceof Error ? err.message : String(err), true));
 });
 
@@ -401,7 +419,7 @@ $("download-debug").addEventListener("click", () => {
     link.download = "ski-assistant-debug.json";
     link.click();
     URL.revokeObjectURL(url);
-    setStatus(t("debugDownloaded"), false);
+    toast.show(t("debugDownloaded"));
   })().catch((err: unknown) => setStatus(err instanceof Error ? err.message : String(err), true));
 });
 
@@ -429,6 +447,7 @@ async function initLanguage(): Promise<void> {
   const autoOption = monthSelect.options[0];
   monthSelect.replaceChildren(...(autoOption ? [autoOption] : []));
   for (const m of [12, 1, 2, 3, 4]) monthSelect.add(new Option(format.month(m), String(m)));
+  $("empty-body").textContent = t("emptyBody", t("btnAnalyse"));
 }
 
 /** Rates only the listings that failed before, and merges them into the report on screen. */
@@ -484,6 +503,7 @@ function mountProfile(state: ProfileState): void {
       showFiltered = false;
       await preferences.save({ ...prefs, weights, note: next.note, discipline: next.discipline, ability: next.ability, preset: next.preset, filters: next.filters });
       void renderDeals();
+      void renderPinned();
       if (lastReport) {
         resultsEl.replaceChildren();
         render(lastReport);
@@ -497,17 +517,18 @@ function mountProfile(state: ProfileState): void {
 
 async function initTheme(): Promise<void> {
   await initLanguage();
-  void renderDeals(); // the first render ran before the language was loaded
-  void renderPinned();
   const loaded = await preferences.load();
   weights = loaded.weights;
   filters = loaded.filters;
+  // The first render ran before the language and the user's priorities were loaded.
+  void renderDeals();
+  void renderPinned();
   mountProfile({ preset: loaded.preset, discipline: loaded.discipline, ability: loaded.ability, filters: loaded.filters, weights: loaded.weights, note: loaded.note });
   let current = loaded.theme;
   const paint = (): void => {
     applyTheme(document.documentElement, current);
     const { icon, label } = themeButtonLabel(current, tr);
-    themeBtn.textContent = icon;
+    themeBtn.replaceChildren(iconSvg(icon, 18));
     themeBtn.setAttribute("aria-label", label);
     themeBtn.title = label;
   };
@@ -541,8 +562,8 @@ function dealNameLink(name: string, dealUrl: string | undefined, pageUrl: string
 }
 
 async function renderDeals(): Promise<void> {
-  const top = topDeals((await deals.all()).filter((d) => filters.maxPrice === null || d.price === null || d.price <= filters.maxPrice));
-  dealPins = pinsFromDeals(top);
+  const top = topDeals((await deals.all()).filter((d) => filters.maxPrice === null || d.price === null || d.price <= filters.maxPrice), weights);
+  dealPins = pinsFromDeals(top, weights);
   updateMap();
   dealsList.replaceChildren();
   if (top.length === 0) {
@@ -561,7 +582,9 @@ async function renderDeals(): Promise<void> {
     left.append(info);
     const right = el("div");
     const top = el("div", "deal-top");
-    top.append(mountains.scoreBadge(d.snowScore, t("catSnow")), pinButton(pinFromDeal(d)));
+    const score = overallScore(d, weights);
+    if (score !== null) top.append(mountains.scoreBadge(score, format.rating(score), t("overall")));
+    top.append(pinButton(pinFromDeal(d, weights)));
     right.className = "deal-side";
     right.append(top, el("div", "price", d.priceText ?? ""));
     li.append(left, right);
@@ -571,7 +594,7 @@ async function renderDeals(): Promise<void> {
 
 /** A Pin/Unpin toggle for one deal; every such button is kept in step by `syncPinButtons`. */
 function pinButton(deal: PinnedDeal): HTMLButtonElement {
-  const button = el("button", "icon pin-btn");
+  const button = el("button", "icon ghost pin-btn");
   button.type = "button";
   button.dataset["pinId"] = deal.id;
   button.dataset["pinName"] = deal.name;
@@ -582,8 +605,9 @@ function pinButton(deal: PinnedDeal): HTMLButtonElement {
 
 /** Filled pin when pinned, outline when not; the tooltip and label say what a click will do. */
 function paintPin(button: HTMLButtonElement, pinned: boolean): void {
+  if (button.getAttribute("aria-pressed") === String(pinned)) return; // unchanged: keep the icon (and any animation) in place
   const label = pinned ? t("unpinButton") : t("pinButton");
-  button.replaceChildren(iconSvg(pinned ? "pinFilled" : "pin", 18));
+  button.replaceChildren(iconSvg(pinned ? "pinFilled" : "pin", 16));
   button.title = label;
   button.setAttribute("aria-pressed", String(pinned));
   button.setAttribute("aria-label", `${label}: ${button.dataset["pinName"] ?? ""}`);
@@ -598,18 +622,36 @@ function syncPinButtons(): void {
 async function togglePin(deal: PinnedDeal): Promise<void> {
   if (pinnedDeals.some((p) => p.id === deal.id)) {
     await pinnedStore.remove(deal.id);
+    toast.show(t("toastUnpinned"), "info");
   } else if ((await pinnedStore.add(deal)) === "full") {
     $<HTMLDetailsElement>("pinned-box").open = true;
     setStatus(t("pinnedFull", MAX_PINNED), false);
+  } else {
+    toast.show(t("toastPinned"));
+    popPinButtons(deal.id);
   }
   await renderPinned();
 }
 
+/** A one-off "pop" on every button for this deal (CSS animation; none with reduced motion). */
+function popPinButtons(id: string): void {
+  for (const button of document.querySelectorAll<HTMLButtonElement>("button[data-pin-id]")) {
+    if (button.dataset["pinId"] !== id) continue;
+    button.classList.remove("pop");
+    void button.offsetWidth; // restart the animation
+    button.classList.add("pop");
+    button.addEventListener("animationend", () => button.classList.remove("pop"), { once: true });
+  }
+}
+
 /** Ids of the pinned deals ticked for comparing, copying or exporting. */
 const selectedPins = new Set<string>();
+/** Ids of the deals in the open comparison, so it can be redrawn when scores or the order change. */
+let comparedPins: ReadonlySet<string> = new Set();
 
 async function renderPinned(): Promise<void> {
-  pinnedDeals = await pinnedStore.all();
+  // Shown, compared and exported in rank order under the current priorities, like the results list and Top 5.
+  pinnedDeals = rankOrder(await pinnedStore.all(), weights);
   for (const id of [...selectedPins]) if (!pinnedDeals.some((p) => p.id === id)) selectedPins.delete(id);
   const box = $<HTMLDetailsElement>("pinned-box");
   const list = $("pinned-list");
@@ -637,12 +679,11 @@ async function renderPinned(): Promise<void> {
     const info = el("div");
     info.append(dealNameLink(p.name, p.dealUrl, p.pageUrl, "strong"));
     info.append(el("div", "site", [p.location, p.dates, p.priceText, p.site].filter(Boolean).join(" · ")));
-    if (p.overall !== null) {
+    const overall = pinnedScore(p, weights);
+    if (overall !== null) {
       const score = el("div", "overall");
-      score.append(mountains.render(p.overall, t("overall")), el("span", "overall-num", format.rating(p.overall)));
+      score.append(mountains.render(overall, t("overall")), el("span", "overall-num", format.rating(overall)));
       info.append(score);
-    } else if (p.snowScore !== null) {
-      info.append(mountains.scoreBadge(p.snowScore, t("catSnow")));
     }
     info.append(el("div", "saved", t("pinnedSaved", format.date(p.pinnedAt))));
     main.append(info);
@@ -653,6 +694,13 @@ async function renderPinned(): Promise<void> {
   pinnedPins = pinsFromPinned(pinnedDeals);
   updateMap();
   syncPinButtons();
+  // An open comparison follows the same scores and order (changed priorities, an unpinned deal).
+  const view = $("compare-view");
+  if (!view.hidden) {
+    const chosen = pinnedDeals.filter((p) => comparedPins.has(p.id));
+    if (chosen.length >= MIN_COMPARE) renderComparison(chosen);
+    else view.hidden = true;
+  }
 }
 
 $("pinned-clear").addEventListener("click", () => void pinnedStore.clear().then(renderPinned));
@@ -672,7 +720,10 @@ chrome.storage.onChanged.addListener((changes, area) => {
     }
     void preferences.load().then((p) => {
       weights = p.weights;
+      filters = p.filters;
       if (lastReport) { resultsEl.replaceChildren(); render(lastReport); }
+      void renderDeals();
+      void renderPinned();
       applyTheme(document.documentElement, p.theme);
     });
   }
@@ -795,6 +846,7 @@ $("pinned-compare").addEventListener("click", () => {
     return;
   }
   compareMessage("");
+  comparedPins = new Set(chosen.map((p) => p.id));
   renderComparison(chosen);
 });
 
@@ -814,7 +866,7 @@ function renderComparison(chosen: readonly PinnedDeal[]): void {
   thead.append(head);
   const body = el("tbody");
   const compareText = { pass: (p: PinnedDeal) => (p.liftPass ? liftPassLabel(p.liftPass, tr) : null), money: (v: number, c: string) => format.money(v, c) };
-  for (const row of buildComparison(chosen, bundledResortFacts(), compareText)) {
+  for (const row of buildComparison(chosen, bundledResortFacts(), weights, compareText)) {
     const tr = el("tr", row.differs ? "diff" : undefined);
     const label = el("th", undefined, t(row.labelKey));
     label.scope = "row";
@@ -823,7 +875,8 @@ function renderComparison(chosen: readonly PinnedDeal[]): void {
       const td = el("td", [row.best.has(i) ? "best" : "", cell.estimate ? "estimate" : ""].filter(Boolean).join(" ") || undefined);
       if (cell.stars !== undefined) {
         const wrap = el("div", "cell-stars");
-        wrap.append(mountains.render(cell.stars, t(row.labelKey)), el("span", "stars-num", `${format.number(cell.stars)}/5`));
+        const num = cell.score ? format.rating(cell.stars) : format.number(cell.stars);
+        wrap.append(mountains.render(cell.stars, t(row.labelKey)), el("span", "stars-num", `${num}/5`));
         td.append(wrap);
       } else {
         td.append(document.createTextNode(cell.text));
@@ -849,16 +902,17 @@ function renderComparison(chosen: readonly PinnedDeal[]): void {
 $("pinned-copy").addEventListener("click", () => {
   const scope = exportScope();
   if (scope.length === 0) return;
-  void navigator.clipboard.writeText(summaryText(scope, tr, (iso) => format.date(iso))).then(() => compareMessage(t("copiedSummary")));
+  void navigator.clipboard.writeText(summaryText(scope, weights, tr, (iso) => format.date(iso))).then(() => toast.show(t("copiedSummary")));
 });
 
 $("pinned-csv").addEventListener("click", () => {
   const scope = exportScope();
   if (scope.length === 0) return;
-  const url = URL.createObjectURL(new Blob([pinsCsv(scope, tr)], { type: "text/csv;charset=utf-8" }));
+  const url = URL.createObjectURL(new Blob([pinsCsv(scope, weights, tr)], { type: "text/csv;charset=utf-8" }));
   const a = el("a");
   a.href = url;
   a.download = "ski-pinned-deals.csv";
   a.click();
   URL.revokeObjectURL(url);
+  toast.show(t("toastCsv"));
 });

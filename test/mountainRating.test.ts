@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import { englishTranslator } from "../src/i18n/english";
-import { snowStars } from "../src/compare/ratings";
 import { fillShares, levelFor, MountainRating } from "../src/ui/mountainRating";
 
 describe("mountain rating", () => {
@@ -27,15 +26,15 @@ describe("mountain rating", () => {
     expect(el.querySelectorAll(".mtn-base")).toHaveLength(5);
   });
 
-  it("draws the 1-10 snow score on the same 1-5 scale as the card ratings", () => {
+  it("draws the overall score badge with the same number and level as the results card", () => {
     const rating = new MountainRating(document, englishTranslator());
-    const badge = rating.scoreBadge(8, "Snow-sureness");
-    expect(badge.className).toContain("shigh");
-    expect(badge.textContent).toBe("4/5");
-    expect(badge.getAttribute("aria-label")).toBe("Snow-sureness: 4 out of 5");
+    const badge = rating.scoreBadge(3.8, "3.8", "Overall");
+    expect(badge.className).toContain("smid");
+    expect(badge.textContent).toBe("3.8");
+    expect(badge.getAttribute("aria-label")).toBe("Overall: 3.8 out of 5");
     expect(badge.querySelectorAll("svg")).toHaveLength(1);
-    expect(rating.scoreBadge(5, "x").className).toContain("smid"); // 5/10 -> 3/5
-    expect(rating.scoreBadge(2, "x").className).toContain("slow"); // 2/10 -> 1/5
-    for (let score = 1; score <= 10; score++) expect(rating.scoreBadge(score, "x").textContent).toBe(`${snowStars(score)}/5`);
+    expect(rating.scoreBadge(4, "4.0", "x").className).toContain("shigh");
+    expect(rating.scoreBadge(2.9, "2.9", "x").className).toContain("slow");
+    expect(rating.render(3.8, "Overall").className).toContain(`lvl-mid`); // same level as the card's mountains
   });
 });

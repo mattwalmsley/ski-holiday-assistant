@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { DEFAULT_WEIGHTS } from "../src/compare/ratings";
 import { dealsFromReport } from "../src/deals/deals";
 import { resolveTileUrl } from "../src/map/mapView";
 import { ExtensionOutlines } from "../src/map/outlines";
@@ -31,7 +32,7 @@ describe("map pins", () => {
     const deals = dealsFromReport(report, "https://www.sunweb.co.uk/ski/search");
     expect(deals.find((d) => d.name === "A")?.latitude).toBe(45.2);
     expect(deals.find((d) => d.name === "D")?.latitude).toBeUndefined();
-    const pins = pinsFromDeals(deals);
+    const pins = pinsFromDeals(deals, DEFAULT_WEIGHTS);
     expect(pins.map((p) => p.label).sort()).toEqual(["A", "B"]); // C has invalid coords, D none
     const a = deals.find((d) => d.name === "A");
     expect(pins.find((p) => p.label === "A")?.targetId).toBe(dealId(dealKey(a!)));

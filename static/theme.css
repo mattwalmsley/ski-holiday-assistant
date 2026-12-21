@@ -32,52 +32,107 @@ a { color: var(--link); }
   --r-control: var(--radius-md);   /* every button, select and text field */
   --r-card: var(--radius-lg);      /* cards, panels, the map */
   --r-badge: var(--radius-pill);   /* badges, counts, chips, dots */
-  --r-thumb: var(--radius-sm);     /* photos */
+  --r-thumb: var(--radius-md);     /* photos (80px) */
   --control-h: 36px;               /* standard control height */
   --control-h-sm: 28px;            /* compact: icon buttons, Clear, Dismiss, Retry, selects in the panel */
+  --r-thumb-sm: var(--radius-sm);  /* small list thumbnails (40px) */
+  /* Type scale: four steps below the 14px body. Use these, never literal sizes (test/typeScale.test.ts). */
+  --fs-xs: 11.5px;                 /* counts, chips, footnotes */
+  --fs-sm: 12.5px;                 /* hints, meta lines, compact controls */
+  --fs-md: 13px;                   /* main buttons, section titles */
+  --fs-lg: 14px;                   /* card titles */
+  /* Elevation: 1 for cards at rest, 2 for things that float (toasts, raised hovers). Flat in dark mode. */
+  --elev-1: var(--shadow);
+  --elev-2: 0 2px 6px rgba(15, 27, 45, .10), 0 10px 28px rgba(15, 27, 45, .16);
+  /* Motion: short and calm. All of it is switched off under prefers-reduced-motion. */
+  --ease-out: cubic-bezier(.2, .8, .2, 1);
+  --ease-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --dur-1: 120ms; --dur-2: 200ms; --dur-3: 320ms;
+  accent-color: var(--accent);
+  interpolate-size: allow-keywords; /* lets <details> animate to height:auto (Chrome 129+) */
 }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --elev-2: 0 10px 28px rgba(0, 0, 0, .5); } }
+:root[data-theme="dark"] { --elev-2: 0 10px 28px rgba(0, 0, 0, .5); }
 :focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 button, select, input {
   font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong);
   border-radius: var(--r-control); padding: 5px 12px; min-height: var(--control-h);
+  transition: background-color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
 }
 textarea { font: inherit; color: var(--text); background: var(--surface); border: 1px solid var(--border-strong); border-radius: var(--r-control); padding: 6px 10px; }
-button { cursor: pointer; }
+button { cursor: pointer; font-weight: 500; }
 button:hover:not(:disabled) { background: var(--surface-2); }
+/* Press feedback: a slight squish, like a native control. */
+button:active:not(:disabled) { transform: scale(.97); }
+select:hover:not(:disabled), input:hover:not(:disabled):not([type="checkbox"]) { border-color: var(--muted); }
+input[type="checkbox"] { min-height: 0; }
 button:disabled { opacity: .55; cursor: default; }
-button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-text); font-weight: 600; box-shadow: 0 1px 2px rgba(15, 27, 45, .18); }
 button.primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
 button.icon, button.sm, .deals button, .notices-actions button, .status-actions button, .secondary button {
-  min-height: var(--control-h-sm); padding: 3px 10px; font-size: 12.5px;
+  min-height: var(--control-h-sm); padding: 3px 10px; font-size: var(--fs-sm);
 }
 button.icon { min-width: var(--control-h-sm); padding: 3px 7px; line-height: 1; display: inline-flex; align-items: center; justify-content: center; }
-.hint { color: var(--muted); font-size: 12px; font-weight: 400; }
+.hint { color: var(--muted); font-size: var(--fs-sm); font-weight: 400; }
+/* Icon-only buttons that sit inside content (pin, header actions): no box until hovered. */
+button.ghost { background: transparent; border-color: transparent; color: var(--muted); }
+button.ghost:hover:not(:disabled) { background: var(--surface-2); color: var(--text); }
+
+/* Disclosures: one chevron for every <details>, rotating open, with the body easing to its height. */
+summary { list-style: none; }
+summary::-webkit-details-marker { display: none; }
+summary::before {
+  content: ""; display: inline-block; width: 1.15em; height: 1.15em; margin: 0 3px 0 -3px; vertical-align: -.24em;
+  background: currentColor; transition: transform var(--dur-2) var(--ease-out);
+  -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z'/%3E%3C/svg%3E") center / contain no-repeat;
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6z'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+details[open] > summary::before { transform: rotate(90deg); }
+details::details-content {
+  block-size: 0; overflow: clip; overflow-clip-margin: 6px;
+  transition: block-size var(--dur-2) var(--ease-out), content-visibility var(--dur-2) allow-discrete;
+}
+details[open]::details-content { block-size: auto; }
+
+/* Toast: short confirmations (copied, pinned) floating at the bottom of the page. */
+.toast {
+  position: fixed; left: 50%; bottom: 16px; z-index: 2000; transform: translateX(-50%);
+  display: flex; align-items: center; gap: 8px; max-width: calc(100% - 32px); padding: 8px 14px;
+  border-radius: var(--r-badge); background: var(--text); color: var(--bg); box-shadow: var(--elev-2);
+  font-size: var(--fs-sm); font-weight: 500; pointer-events: none;
+}
+.toast[hidden] { display: none; }
+.toast svg { flex: none; color: var(--rate-high); }
+.toast[data-kind="info"] svg { color: inherit; opacity: .8; }
+.toast.show { animation: toast-in var(--dur-2) var(--ease-out); }
+@keyframes toast-in { from { opacity: 0; transform: translate(-50%, 8px); } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
 
 /* Traveller profile (preset, discipline, ability, filters, customise) - side panel and Settings */
-.profile-field { display: flex; flex-direction: column; gap: 2px; margin: 6px 0; font-size: 12.5px; }
-.profile-field select, .profile-field input { width: 100%; min-height: var(--control-h-sm); font-size: 12.5px; }
+.profile-field { display: flex; flex-direction: column; gap: 2px; margin: 6px 0; font-size: var(--fs-sm); }
+.profile-field select, .profile-field input { width: 100%; min-height: var(--control-h-sm); font-size: var(--fs-sm); }
 .preset-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(78px, 1fr)); gap: 6px; }
 .preset-grid .preset-tile {
   display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
-  padding: 7px 4px 6px; font-size: 12px; line-height: 1.2; text-align: center; color: var(--muted);
+  padding: 7px 4px 6px; font-size: var(--fs-sm); line-height: 1.2; text-align: center; color: var(--muted);
 }
 .preset-grid .preset-tile svg { color: var(--text); }
 .preset-grid .preset-tile[aria-checked="true"] { border-color: var(--accent); background: var(--surface-2); color: var(--text); font-weight: 600; box-shadow: inset 0 0 0 1px var(--accent); }
 .preset-grid .preset-tile[aria-checked="true"] svg { color: var(--accent); }
 .preset-hint { margin: 4px 0 0; min-height: 1.2em; }
 .profile-pair { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-.profile-check { display: flex; align-items: center; gap: 6px; margin: 6px 0; font-size: 12.5px; }
-.profile-filters, .profile-customise { margin-top: 8px; font-size: 12.5px; }
+.profile-check { display: flex; align-items: center; gap: 6px; margin: 6px 0; font-size: var(--fs-sm); }
+.profile-filters, .profile-customise { margin-top: 8px; font-size: var(--fs-sm); }
 .profile-filters > summary, .profile-customise > summary { cursor: pointer; font-weight: 600; }
 .profile-suggest { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; margin-top: 8px; }
-.profile-proposal, .profile-conflicts { font-size: 12.5px; }
+.profile-proposal, .profile-conflicts { font-size: var(--fs-sm); }
 .profile-proposal ul { margin: 4px 0 6px 18px; padding: 0; }
 .profile-proposal button, .profile-conflict button { margin: 2px 6px 2px 0; }
 .profile-conflict { margin-top: 8px; padding: 6px 8px; border: 1px solid var(--border-strong); border-radius: var(--r-card); background: var(--surface-2); }
 .profile-conflict p { margin: 0 0 4px; }
-.filters-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: 12.5px; color: var(--muted); margin: 6px 2px; }
+.filters-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; font-size: var(--fs-sm); color: var(--muted); margin: 6px 2px; }
 button.link-button { border: 0; background: none; color: var(--accent); padding: 0; min-height: 0; text-decoration: underline; }
-.why-up, .why-down { margin: 2px 0 0; font-size: 12px; }
+.why-up, .why-down { margin: 2px 0 0; font-size: var(--fs-sm); }
 .why-up { color: var(--muted); }
 .why-down { color: var(--muted); }

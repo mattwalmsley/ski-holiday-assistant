@@ -1,4 +1,5 @@
 import { overallRating, ratingsFor, type Weights } from "../compare/ratings";
+import { overallScore, scoreText } from "../compare/rank";
 import type { Deal } from "../deals/deals";
 import type { StorageAreaLike } from "../settings/repository";
 import type { AnalysisReport } from "../types";
@@ -31,7 +32,10 @@ export interface PinnedDeal {
   readonly board?: string;
   /** 1-5 stars per category at the time, for the categories that had data. */
   readonly ratings: Readonly<Record<string, number>>;
-  /** Weighted overall (1-5) at the time of pinning, or null. */
+  /**
+   * Weighted overall (1-5) at the time of pinning, or null. Kept as a snapshot only: every view recomputes
+   * the score from `ratings` with the current priorities (compare/rank.ts) so it matches the results list.
+   */
   readonly overall: number | null;
   /** 1-10 snow score at the time of pinning, when known. */
   readonly snowScore: number | null;
@@ -49,10 +53,13 @@ export interface PinnedDeal {
   readonly pinnedAt: string;
 }
 
-/** "4/5" style score for text exports: the weighted overall when saved, otherwise the snow score on the same 1-5 scale. */
-export function overallLabel(p: PinnedDeal, snowWord = "snow"): string | null {
-  if (p.overall !== null) return `${Math.round(p.overall * 10) / 10}/5`;
-  return p.snowScore !== null ? `${Math.round(p.snowScore / 2 * 10) / 10}/5 ${snowWord}` : null;
+/** The pin's overall score under the current priorities, from its saved ratings (the same number its results card shows). */
+export const pinnedScore = (p: PinnedDeal, weights: Weights): number | null => overallScore(p, weights);
+
+/** "3.8/5" style score for text exports, written like the panel shows it (one decimal). */
+export function overallLabel(p: PinnedDeal, weights: Weights): string | null {
+  const score = pinnedScore(p, weights);
+  return score === null ? null : `${scoreText(score)}/5`;
 }
 
 export const pinnedId = (site: string, name: string, dates: string | null, priceText: string | null): string =>
@@ -91,14 +98,14 @@ export function pinFromListing(report: AnalysisReport, index: number, pageUrl: s
   };
 }
 
-/** Snapshot of a Top 5 entry (it carries a snow score but not the per-category ratings). */
-export function pinFromDeal(deal: Deal, now: Date = new Date()): PinnedDeal {
+/** Snapshot of a Top 5 entry, with the same per-category ratings as its results card. */
+export function pinFromDeal(deal: Deal, weights: Weights, now: Date = new Date()): PinnedDeal {
   return {
     id: pinnedId(deal.site, deal.name, deal.dates, deal.priceText),
     site: deal.site, pageUrl: deal.pageUrl, ...(deal.dealUrl ? { dealUrl: deal.dealUrl } : {}), name: deal.name, location: deal.location, dates: deal.dates,
     priceText: deal.priceText, price: deal.price, currency: deal.currency,
-    ratings: { snow: Math.min(5, Math.max(1, Math.round(deal.snowScore / 2))) },
-    overall: null,
+    ratings: { ...deal.ratings },
+    overall: overallRating(deal.ratings, weights),
     snowScore: deal.snowScore,
     ...(deal.imageUrl ? { imageUrl: deal.imageUrl } : {}),
     ...(deal.latitude !== undefined && deal.longitude !== undefined ? { latitude: deal.latitude, longitude: deal.longitude } : {}),

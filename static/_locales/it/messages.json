@@ -80,7 +80,7 @@
     "message": "Cancella"
   },
   "dealsHint": {
-    "message": "La migliore combinazione di neve e prezzo tra tutto ciò che hai analizzato dall'apertura del browser, su tutti i siti. Conservata solo in memoria."
+    "message": "Le tue offerte con il punteggio migliore tra tutto ciò che hai analizzato dall'apertura del browser, su tutti i siti, ordinate con lo stesso punteggio complessivo dei risultati. Conservata solo in memoria."
   },
   "dealsEmpty": {
     "message": "Ancora niente: analizza una pagina di risultati."
@@ -1322,6 +1322,29 @@
   },
   "cmpWithPass": {
     "message": "Prezzo a persona con skipass"
+  },
+  "toastPinned": {
+    "message": "Fissato"
+  },
+  "toastUnpinned": {
+    "message": "Rimosso dai fissati"
+  },
+  "toastCsv": {
+    "message": "CSV scaricato"
+  },
+  "emptyTitle": {
+    "message": "Ancora nessun risultato"
+  },
+  "emptyBody": {
+    "message": "Apri una pagina di risultati di vacanze sulla neve, poi premi $ARG1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "loadingResults": {
+    "message": "Caricamento dei risultati"
   },
   "dealOpenDealTitle": {
     "message": "Apri la pagina di questa offerta"

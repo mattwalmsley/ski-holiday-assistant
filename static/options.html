@@ -17,7 +17,7 @@
       :root:not([data-theme="light"]) .lockup-dark { display: inline; }
     }
     .panel { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 16px; margin-bottom: 16px; box-shadow: var(--shadow); }
-    h2 { font-size: 14px; margin: 0 0 8px; }
+    h2 { font-size: var(--fs-lg); margin: 0 0 8px; }
     label { display: block; margin-top: 14px; font-weight: 600; }
     label.inline { display: flex; gap: 8px; align-items: flex-start; font-weight: 500; }
     label.inline input { width: auto; margin-top: 4px; }
@@ -32,7 +32,7 @@
     .note-field textarea { width: 100%; margin-top: 4px; resize: vertical; font: inherit; }
     .actions { margin-top: 18px; display: flex; gap: 10px; align-items: center; }
     .row input { flex: 1; margin-top: 4px; min-width: 0; }
-    .key-status { display: flex; gap: 6px; align-items: flex-start; margin-top: 6px; font-size: 13px; }
+    .key-status { display: flex; gap: 6px; align-items: flex-start; margin-top: 6px; font-size: var(--fs-md); }
     .key-status svg { flex: none; margin-top: 2px; }
     .key-status[data-key-state="ok"] svg { color: var(--rate-high); }
     .key-status[data-key-state="bad"] svg { color: var(--rate-low); }
@@ -75,7 +75,7 @@
       <label for="modelSelect" data-i18n="labelModel">Model</label>
       <div class="row">
         <select id="modelSelect" aria-describedby="modelHint"></select>
-        <button id="refreshModels" type="button" class="icon" data-i18n-attr="aria-label:refreshModels;title:refreshModels" aria-label="Refresh model list" title="Refresh model list">↻</button>
+        <button id="refreshModels" type="button" class="icon" data-i18n-attr="aria-label:refreshModels;title:refreshModels" aria-label="Refresh model list" title="Refresh model list"><span data-icon="refresh"></span></button>
       </div>
       <input id="model" type="text" data-i18n-attr="placeholder:modelTypePlaceholder;aria-label:modelCustomLabel" placeholder="Type a model name" hidden aria-label="Custom model name" />
       <span id="modelHint" class="hint"></span>

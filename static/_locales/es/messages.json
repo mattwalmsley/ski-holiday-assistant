@@ -80,7 +80,7 @@
     "message": "Borrar"
   },
   "dealsHint": {
-    "message": "La mejor combinación de nieve y precio entre todo lo que has analizado desde que abriste el navegador, en todos los sitios. Se guarda solo en memoria."
+    "message": "Tus ofertas con mejor puntuación entre todo lo que has analizado desde que abriste el navegador, en todos los sitios, ordenadas con la misma puntuación global que los resultados. Se guarda solo en memoria."
   },
   "dealsEmpty": {
     "message": "Aún nada: analiza una página de resultados."
@@ -1322,6 +1322,29 @@
   },
   "cmpWithPass": {
     "message": "Precio p.p. con forfait"
+  },
+  "toastPinned": {
+    "message": "Fijado"
+  },
+  "toastUnpinned": {
+    "message": "Quitado de fijados"
+  },
+  "toastCsv": {
+    "message": "CSV descargado"
+  },
+  "emptyTitle": {
+    "message": "Aún no hay resultados"
+  },
+  "emptyBody": {
+    "message": "Abre una página de resultados de viajes de esquí y pulsa $ARG1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "loadingResults": {
+    "message": "Cargando resultados"
   },
   "dealOpenDealTitle": {
     "message": "Abrir la página de esta oferta"
