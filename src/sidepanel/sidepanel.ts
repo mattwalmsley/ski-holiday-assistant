@@ -12,7 +12,8 @@ import type { Translator } from "../i18n/translator";
 import type { CardsChangedMessage, PanelRequest, PanelResponse, ProgressMessage } from "../messages";
 import { ReliabilityPanel, waitForTabLoad } from "./reliabilityPanel";
 import { enabledInterests, INTEREST_CATEGORIES } from "../compare/interests";
-import { ALL_CATEGORIES, DEFAULT_WEIGHTS, guessedCategories, overallRating, ratingsFor, type Weights } from "../compare/ratings";
+import { ALL_CATEGORIES, DEFAULT_WEIGHTS, guessedCategories, ratingsFor, type Weights } from "../compare/ratings";
+import { overallScore, rankOrder } from "../compare/rank";
 import { ProfileEditor, type ProfileState } from "../ui/profileEditor";
 import { explainRanking, failedFilter, NO_FILTERS, type Filters } from "../compare/profile";
 import { NoticeBoard, NoticesView } from "../ui/notices";
@@ -27,7 +28,7 @@ import { createChromeSettings, localArea, sessionArea } from "../settings/chrome
 import { buildComparison, MAX_COMPARE, MIN_COMPARE } from "../pinned/compare";
 import { pinsCsv, summaryText } from "../pinned/export";
 import { bundledResortFacts } from "../resorts/bundled";
-import { MAX_PINNED, PinnedStore, pinFromDeal, pinFromListing, type PinnedDeal } from "../pinned/pinned";
+import { MAX_PINNED, PinnedStore, pinFromDeal, pinFromListing, pinnedScore, type PinnedDeal } from "../pinned/pinned";
 import { applyTheme, nextTheme, themeButtonLabel } from "../theme";
 import type { AnalysisReport, ListingVerdict, ReportNotice, ResortClimate } from "../types";
 
@@ -241,12 +242,12 @@ function render(report: AnalysisReport): void {
   lastReport = report;
   if (report.summary) resultsEl.append(el("p", "summary", report.summary));
 
-  const rows = report.listings.map((listing, index) => {
+  // Best overall first, ranked exactly like Top 5 and the pinned list (compare/rank.ts); unrated listings sink.
+  const rows = rankOrder(report.listings.map((listing, index) => {
     const ratings = ratingsFor(report, index);
-    return { listing, index, ratings, overall: overallRating(ratings, weights) };
-  });
-  // Best overall first, so the comparison reads top-down; unrated listings sink.
-  rows.sort((a, b) => (b.overall ?? -1) - (a.overall ?? -1) || a.index - b.index);
+    const snowScore = report.verdicts.find((v) => v.index === index)?.snowScore ?? null;
+    return { listing, index, ratings, snowScore, price: listing.price, overall: overallScore({ ratings }, weights) };
+  }), weights);
 
   const hidden = rows.filter((r) => failedFilter(r.listing, report.verdicts.find((v) => v.index === r.index)?.convenience, filters) !== null);
   if (hidden.length > 0) {
@@ -479,6 +480,7 @@ function mountProfile(state: ProfileState): void {
       showFiltered = false;
       await preferences.save({ ...prefs, weights, note: next.note, discipline: next.discipline, ability: next.ability, preset: next.preset, filters: next.filters });
       void renderDeals();
+      void renderPinned();
       if (lastReport) {
         resultsEl.replaceChildren();
         render(lastReport);
@@ -492,11 +494,12 @@ function mountProfile(state: ProfileState): void {
 
 async function initTheme(): Promise<void> {
   await initLanguage();
-  void renderDeals(); // the first render ran before the language was loaded
-  void renderPinned();
   const loaded = await preferences.load();
   weights = loaded.weights;
   filters = loaded.filters;
+  // The first render ran before the language and the user's priorities were loaded.
+  void renderDeals();
+  void renderPinned();
   mountProfile({ preset: loaded.preset, discipline: loaded.discipline, ability: loaded.ability, filters: loaded.filters, weights: loaded.weights, note: loaded.note });
   let current = loaded.theme;
   const paint = (): void => {
@@ -530,8 +533,8 @@ function safeHttpUrl(url: string): string | null {
 }
 
 async function renderDeals(): Promise<void> {
-  const top = topDeals((await deals.all()).filter((d) => filters.maxPrice === null || d.price === null || d.price <= filters.maxPrice));
-  dealPins = pinsFromDeals(top);
+  const top = topDeals((await deals.all()).filter((d) => filters.maxPrice === null || d.price === null || d.price <= filters.maxPrice), weights);
+  dealPins = pinsFromDeals(top, weights);
   updateMap();
   dealsList.replaceChildren();
   if (top.length === 0) {
@@ -560,7 +563,9 @@ async function renderDeals(): Promise<void> {
     left.append(info);
     const right = el("div");
     const top = el("div", "deal-top");
-    top.append(mountains.scoreBadge(d.snowScore, t("catSnow")), pinButton(pinFromDeal(d)));
+    const score = overallScore(d, weights);
+    if (score !== null) top.append(mountains.scoreBadge(score, format.rating(score), t("overall")));
+    top.append(pinButton(pinFromDeal(d, weights)));
     right.className = "deal-side";
     right.append(top, el("div", "price", d.priceText ?? ""));
     li.append(left, right);
@@ -608,7 +613,8 @@ async function togglePin(deal: PinnedDeal): Promise<void> {
 const selectedPins = new Set<string>();
 
 async function renderPinned(): Promise<void> {
-  pinnedDeals = await pinnedStore.all();
+  // Shown, compared and exported in rank order under the current priorities, like the results list and Top 5.
+  pinnedDeals = rankOrder(await pinnedStore.all(), weights);
   for (const id of [...selectedPins]) if (!pinnedDeals.some((p) => p.id === id)) selectedPins.delete(id);
   const box = $<HTMLDetailsElement>("pinned-box");
   const list = $("pinned-list");
@@ -646,12 +652,11 @@ async function renderPinned(): Promise<void> {
       info.append(el("strong", undefined, p.name));
     }
     info.append(el("div", "site", [p.location, p.dates, p.priceText, p.site].filter(Boolean).join(" · ")));
-    if (p.overall !== null) {
+    const overall = pinnedScore(p, weights);
+    if (overall !== null) {
       const score = el("div", "overall");
-      score.append(mountains.render(p.overall, t("overall")), el("span", "overall-num", format.rating(p.overall)));
+      score.append(mountains.render(overall, t("overall")), el("span", "overall-num", format.rating(overall)));
       info.append(score);
-    } else if (p.snowScore !== null) {
-      info.append(mountains.scoreBadge(p.snowScore, t("catSnow")));
     }
     info.append(el("div", "saved", t("pinnedSaved", format.date(p.pinnedAt))));
     main.append(info);
@@ -681,7 +686,10 @@ chrome.storage.onChanged.addListener((changes, area) => {
     }
     void preferences.load().then((p) => {
       weights = p.weights;
+      filters = p.filters;
       if (lastReport) { resultsEl.replaceChildren(); render(lastReport); }
+      void renderDeals();
+      void renderPinned();
       applyTheme(document.documentElement, p.theme);
     });
   }
@@ -823,7 +831,7 @@ function renderComparison(chosen: readonly PinnedDeal[]): void {
   thead.append(head);
   const body = el("tbody");
   const compareText = { pass: (p: PinnedDeal) => (p.liftPass ? liftPassLabel(p.liftPass, tr) : null), money: (v: number, c: string) => format.money(v, c) };
-  for (const row of buildComparison(chosen, bundledResortFacts(), compareText)) {
+  for (const row of buildComparison(chosen, bundledResortFacts(), weights, compareText)) {
     const tr = el("tr", row.differs ? "diff" : undefined);
     const label = el("th", undefined, t(row.labelKey));
     label.scope = "row";
@@ -832,7 +840,8 @@ function renderComparison(chosen: readonly PinnedDeal[]): void {
       const td = el("td", [row.best.has(i) ? "best" : "", cell.estimate ? "estimate" : ""].filter(Boolean).join(" ") || undefined);
       if (cell.stars !== undefined) {
         const wrap = el("div", "cell-stars");
-        wrap.append(mountains.render(cell.stars, t(row.labelKey)), el("span", "stars-num", `${format.number(cell.stars)}/5`));
+        const num = cell.score ? format.rating(cell.stars) : format.number(cell.stars);
+        wrap.append(mountains.render(cell.stars, t(row.labelKey)), el("span", "stars-num", `${num}/5`));
         td.append(wrap);
       } else {
         td.append(document.createTextNode(cell.text));
@@ -858,13 +867,13 @@ function renderComparison(chosen: readonly PinnedDeal[]): void {
 $("pinned-copy").addEventListener("click", () => {
   const scope = exportScope();
   if (scope.length === 0) return;
-  void navigator.clipboard.writeText(summaryText(scope, tr, (iso) => format.date(iso))).then(() => compareMessage(t("copiedSummary")));
+  void navigator.clipboard.writeText(summaryText(scope, weights, tr, (iso) => format.date(iso))).then(() => compareMessage(t("copiedSummary")));
 });
 
 $("pinned-csv").addEventListener("click", () => {
   const scope = exportScope();
   if (scope.length === 0) return;
-  const url = URL.createObjectURL(new Blob([pinsCsv(scope, tr)], { type: "text/csv;charset=utf-8" }));
+  const url = URL.createObjectURL(new Blob([pinsCsv(scope, weights, tr)], { type: "text/csv;charset=utf-8" }));
   const a = el("a");
   a.href = url;
   a.download = "ski-pinned-deals.csv";

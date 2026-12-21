@@ -1,4 +1,5 @@
-import { snowStars } from "../compare/ratings";
+import type { Weights } from "../compare/ratings";
+import { overallScore, scoreText } from "../compare/rank";
 import type { Deal } from "../deals/deals";
 import type { PinnedDeal } from "../pinned/pinned";
 import type { AnalysisReport } from "../types";
@@ -75,17 +76,18 @@ export function pinsFromPinned(pinned: readonly PinnedDeal[]): MapPin[] {
 /** Stable key for a deal, shared by the list item id and its pin. */
 export const dealKey = (d: Deal): string => `${d.site}|${d.name}|${d.dates ?? ""}|${d.priceText ?? ""}`.replace(/[^\w|]+/g, "_");
 
-export function pinsFromDeals(deals: readonly Deal[]): MapPin[] {
+export function pinsFromDeals(deals: readonly Deal[], weights: Weights): MapPin[] {
   const pins: MapPin[] = [];
   for (const d of deals) {
     if (!valid(d.latitude, d.longitude)) continue;
+    const score = overallScore(d, weights);
     pins.push({
       id: `deal:${dealKey(d)}`,
       kind: "deal",
       latitude: d.latitude,
       longitude: d.longitude as number,
       label: d.name,
-      detail: [d.priceText, `${snowStars(d.snowScore)}/5`].filter(Boolean).join(" · "),
+      detail: [d.priceText, score === null ? null : `${scoreText(score)}/5`].filter(Boolean).join(" · "),
       targetId: dealId(dealKey(d)),
       ...(d.locationUnverified ? { uncertain: true } : {}),
     });

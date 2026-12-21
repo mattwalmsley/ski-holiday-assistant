@@ -1,6 +1,7 @@
-import { ALL_CATEGORIES } from "../compare/ratings";
+import { ALL_CATEGORIES, type Weights } from "../compare/ratings";
+import { scoreText } from "../compare/rank";
 import type { ResortFacts, ResortFactsProvider } from "../shared/resortFacts";
-import type { PinnedDeal } from "./pinned";
+import { pinnedScore, type PinnedDeal } from "./pinned";
 
 export const MIN_COMPARE = 2;
 export const MAX_COMPARE = 4;
@@ -9,6 +10,8 @@ export interface Cell {
   readonly text: string;
   /** Present for rating rows, so the UI can draw mountains. */
   readonly stars?: number;
+  /** The overall score: written with one decimal ("4.0"), like everywhere else, not as whole stars. */
+  readonly score?: true;
   /** The value includes an AI estimate (shown with an "AI estimate" tag, never as a scraped fact). */
   readonly estimate?: boolean;
 }
@@ -47,7 +50,7 @@ const differs = (texts: readonly string[]): boolean => new Set(texts).size > 1;
  * the best value per row marked. Prices are only ranked when every deal is in the same currency.
  * Works entirely from the saved snapshots and the bundled resort dataset: nothing is sent anywhere.
  */
-export function buildComparison(pins: readonly PinnedDeal[], facts: ResortFactsProvider, text?: CompareText): Row[] {
+export function buildComparison(pins: readonly PinnedDeal[], facts: ResortFactsProvider, weights: Weights, text?: CompareText): Row[] {
   const deals = pins.slice(0, MAX_COMPARE);
   const resorts: (ResortFacts | undefined)[] = deals.map((p) => (p.location ? facts.find(p.location) : undefined));
   const rows: Row[] = [];
@@ -68,7 +71,12 @@ export function buildComparison(pins: readonly PinnedDeal[], facts: ResortFactsP
     rows.push({ id, labelKey, cells, best: new Set(), differs: differs(cells.map((c) => c.text)) });
   };
 
-  starRow("overall", "overall", deals.map((p) => p.overall));
+  // The overall row uses the current priorities, so it matches the results list, Top 5 and the pinned list.
+  const overall = deals.map((p) => pinnedScore(p, weights));
+  if (overall.some((v) => v !== null)) {
+    const cells = overall.map((v): Cell => (v === null ? { text: DASH } : { text: `${scoreText(v)}/5`, stars: v, score: true }));
+    rows.push({ id: "overall", labelKey: "overall", cells, best: bestOf(overall, true), differs: differs(cells.map((c) => c.text)) });
+  }
   for (const category of ALL_CATEGORIES) starRow(category.id, category.labelKey, deals.map((p) => p.ratings[category.id] ?? null));
 
   const sameCurrency = new Set(deals.map((p) => p.currency ?? "")).size === 1;

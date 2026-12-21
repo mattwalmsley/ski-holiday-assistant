@@ -80,7 +80,7 @@
     "message": "Borrar"
   },
   "dealsHint": {
-    "message": "La mejor combinación de nieve y precio entre todo lo que has analizado desde que abriste el navegador, en todos los sitios. Se guarda solo en memoria."
+    "message": "Tus ofertas con mejor puntuación entre todo lo que has analizado desde que abriste el navegador, en todos los sitios, ordenadas con la misma puntuación global que los resultados. Se guarda solo en memoria."
   },
   "dealsEmpty": {
     "message": "Aún nada: analiza una página de resultados."

@@ -1,5 +1,6 @@
 import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
+import { DEFAULT_WEIGHTS } from "../src/compare/ratings";
 import { buildComparison } from "../src/pinned/compare";
 import { csvField, pinsCsv, summaryText } from "../src/pinned/export";
 import { PinnedStore, type PinnedDeal } from "../src/pinned/pinned";
@@ -23,14 +24,14 @@ describe("buildComparison", () => {
   const b = pin({ id: "b", name: "Hotel B", location: "Mayrhofen, Austria", dates: "Sun 14 Mar", priceText: "£700", price: 700, ratings: { snow: 4, value: 5 }, overall: 4.2, board: "Half Board" });
 
   it("marks the best per row, higher stars and lower price", () => {
-    const rows = buildComparison([a, b], facts({}));
+    const rows = buildComparison([a, b], facts({}), DEFAULT_WEIGHTS);
     expect([...(row(rows, "value")?.best ?? [])]).toEqual([1]);
     expect([...(row(rows, "price")?.best ?? [])]).toEqual([1]);
     expect([...(row(rows, "overall")?.best ?? [])]).toEqual([1]);
   });
 
   it("flags differing rows only and marks no best when all are equal", () => {
-    const rows = buildComparison([a, b], facts({}));
+    const rows = buildComparison([a, b], facts({}), DEFAULT_WEIGHTS);
     expect(row(rows, "snow")?.differs).toBe(false);
     expect(row(rows, "snow")?.best.size).toBe(0);
     expect(row(rows, "value")?.differs).toBe(true);
@@ -38,20 +39,20 @@ describe("buildComparison", () => {
   });
 
   it("does not rank prices in different currencies", () => {
-    const rows = buildComparison([a, pin({ id: "c", priceText: "€600", price: 600, currency: "EUR" })], facts({}));
+    const rows = buildComparison([a, pin({ id: "c", priceText: "€600", price: 600, currency: "EUR" })], facts({}), DEFAULT_WEIGHTS);
     expect(row(rows, "price")?.best.size).toBe(0);
     expect(row(rows, "price")?.differs).toBe(true);
   });
 
   it("adds resort facts where known and shows a dash where not", () => {
-    const rows = buildComparison([a, b], facts({ Tignes: { villageAltitudeM: 2100, topAltitudeM: 3456, verticalDropM: 900, glacier: true } }));
+    const rows = buildComparison([a, b], facts({ Tignes: { villageAltitudeM: 2100, topAltitudeM: 3456, verticalDropM: 900, glacier: true } }), DEFAULT_WEIGHTS);
     expect(row(rows, "village")?.cells.map((c) => c.text)).toEqual(["2100 m", "–"]);
     expect(row(rows, "glacier")?.cells.map((c) => c.text)).toEqual(["✓", "–"]);
-    expect(row(buildComparison([a, b], facts({})), "village")).toBeUndefined();
+    expect(row(buildComparison([a, b], facts({}), DEFAULT_WEIGHTS), "village")).toBeUndefined();
   });
 
   it("skips rating categories nobody has and shows board when any deal has it", () => {
-    const rows = buildComparison([a, b], facts({}));
+    const rows = buildComparison([a, b], facts({}), DEFAULT_WEIGHTS);
     expect(row(rows, "apres")).toBeUndefined();
     expect(row(rows, "board")?.cells.map((c) => c.text)).toEqual(["–", "Half Board"]);
   });
@@ -62,7 +63,7 @@ describe("exports", () => {
   const fmt = (iso: string) => iso.slice(0, 10);
 
   it("puts the saved date and price caveat on every line of the summary", () => {
-    const text = summaryText([pin(), pin({ id: "b", name: "Hotel B" })], tr, fmt);
+    const text = summaryText([pin(), pin({ id: "b", name: "Hotel B" })], DEFAULT_WEIGHTS, tr, fmt);
     expect(text).toContain("Chalet A");
     expect(text).toContain("https://x.example/a");
     expect(text.match(/price may have changed/g)).toHaveLength(2);
@@ -70,11 +71,11 @@ describe("exports", () => {
   });
 
   it("leaves out unsafe links", () => {
-    expect(summaryText([pin({ pageUrl: "javascript:alert(1)" })], tr, fmt)).not.toContain("javascript");
+    expect(summaryText([pin({ pageUrl: "javascript:alert(1)" })], DEFAULT_WEIGHTS, tr, fmt)).not.toContain("javascript");
   });
 
   it("writes a CSV with a header, the saved date and the caveat on every row", () => {
-    const lines = pinsCsv([pin(), pin({ id: "b", name: "Hotel, \"B\"" })], tr).trim().split("\r\n");
+    const lines = pinsCsv([pin(), pin({ id: "b", name: "Hotel, \"B\"" })], DEFAULT_WEIGHTS, tr).trim().split("\r\n");
     expect(lines[0]).toBe("name,location,dates,board,price,price_value,currency,overall_5,snow_5,link,saved,note");
     expect(lines).toHaveLength(3);
     for (const l of lines.slice(1)) {
