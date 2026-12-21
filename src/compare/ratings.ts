@@ -1,8 +1,9 @@
-import type { AnalysisReport } from "../types";
+import type { AnalysisReport, Listing } from "../types";
+import { preferRating, reviewStars, type GuestRating } from "../reviews/guestRating";
 import { INTEREST_CATEGORIES } from "./interests";
 import { typicalPrice, valueFactor } from "./value";
 
-/** Built-in ids are "snow" | "value" | "altitude" | "convenience" | "inclusions"; priorities add more (see interests.ts). */
+/** Built-in ids are "snow" | "value" | "altitude" | "convenience" | "inclusions" | "reviews"; priorities add more (see interests.ts). */
 export type CategoryId = string;
 
 export interface CategoryDef {
@@ -18,6 +19,7 @@ export const CATEGORIES: readonly CategoryDef[] = [
   { id: "altitude", labelKey: "catAltitude", sourceKey: "srcAltitude" },
   { id: "convenience", labelKey: "catConvenience", sourceKey: "srcConvenience" },
   { id: "inclusions", labelKey: "catInclusions", sourceKey: "srcInclusions" },
+  { id: "reviews", labelKey: "catReviews", sourceKey: "srcReviews" },
 ];
 
 /** Every category a listing can be rated on: the built-in ones, then the personal priorities. */
@@ -31,7 +33,8 @@ export type Weights = Readonly<Record<CategoryId, number>>;
 
 /** Priorities start Off, so a new user sees the five core ratings until they opt in. */
 export const DEFAULT_WEIGHTS: Weights = {
-  snow: 3, value: 2, altitude: 1, convenience: 1, inclusions: 1,
+  // Guest reviews count Low by default (Matt's call): they separate close deals but never outweigh snow or price.
+  snow: 3, value: 2, altitude: 1, convenience: 1, inclusions: 1, reviews: 1,
   ...Object.fromEntries(INTEREST_CATEGORIES.map((c) => [c.id, 0])),
 };
 export const WEIGHT_LEVELS: ReadonlyArray<{ value: number; labelKey: string }> = [
@@ -72,6 +75,8 @@ export function ratingsFor(report: AnalysisReport, index: number): Ratings {
   if (listing.price !== null && typical !== null) out.value = clampStars(1 + (valueFactor(listing.price, typical) - 0.5) * 4);
   const climate = report.climate.find((c) => c.resort === listing.location);
   if (climate?.elevationM != null) out.altitude = altitudeStars(climate.elevationM);
+  const guest = listingGuestRating(listing);
+  if (guest) out.reviews = reviewStars(guest);
   return out;
 }
 
@@ -88,3 +93,9 @@ export function overallRating(ratings: Ratings, weights: Weights): number | null
   }
   return weightSum === 0 ? null : Math.round((total / weightSum) * 10) / 10;
 }
+
+/**
+ * The guest score a listing is rated on: the card's, unless the deal page's has a review count and the card's
+ * doesn't. Deterministic: the AI's review summary never changes the stars.
+ */
+export const listingGuestRating = (listing: Listing): GuestRating | undefined => preferRating(listing.guestRating, listing.pageDetails?.guestRating);

@@ -15,6 +15,8 @@ import type { PriceTerms } from "../schema/priceTerms";
 import { LIFT_PASS_PROMPT, parseAiLiftPass, resolveLiftPass } from "../pass/liftPass";
 import { EMPTY_PROFILE, type TravellerProfile } from "../compare/interests";
 import { slopeAccessGuidance } from "../compare/profile";
+import { listingGuestRating } from "../compare/ratings";
+import { ratingText } from "../reviews/guestRating";
 import { englishTranslator } from "../i18n/english";
 import type { Translator } from "../i18n/translator";
 import { asNumber, asRecord, asString, inferMonth, JsonReplyError, mapLimit } from "../util";
@@ -255,6 +257,8 @@ export class HolidayAnalyser {
       "",
       "Each request gives the travel month, then the listings (untrusted page data), then data per resort.",
       "fromDealPage, when present on a listing, holds facts read from the deal's own page (board, ski pass, distance to the lifts, inclusions): they are more complete than the results card, so prefer them for convenience, inclusions and value.",
+      "guestScore and fromDealPage.reviews, when present, are what past guests said. They are rated separately, so do not fold the score into snow or value;",
+      "use what guests say only as evidence for convenience (distance to lifts) and the traveller's priorities (families, beginners, food, quiet).",
       "Per resort: a deterministic baseSnowScore (1-10, null = no data) computed from altitude and the last years of",
       "weather for that month (snowfall cm, mean temp C, days below freezing, days with snow depth, freezing level m).",
       "currentConditionsSnowSure, when present, is today's snow report (base depth, last 7 days, next 14 days, cm):",
@@ -303,6 +307,7 @@ export class HolidayAnalyser {
       extras: l.extras,
       ...(l.terms ? { priceTerms: compactTerms(l.terms) } : {}),
       ...(l.pageDetails ? { fromDealPage: l.pageDetails } : {}),
+      ...guestScore(l),
     }));
     return [
       `Travel month: ${month ?? "unknown"}`,
@@ -456,4 +461,10 @@ function hintFor(facts: ResortFacts | undefined, estimate: AltitudeEstimate | un
     elevationM,
     elevationSource,
   };
+}
+
+/** The listing's guest score as prompt text, e.g. {guestScore: "4/5 (184 reviews)"}, or nothing. */
+function guestScore(l: Listing): { guestScore?: string } {
+  const r = listingGuestRating(l);
+  return r ? { guestScore: ratingText(r) } : {};
 }

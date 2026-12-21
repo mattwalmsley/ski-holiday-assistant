@@ -1455,10 +1455,10 @@
     "message": "Pàgines de les ofertes"
   },
   "labelDealPages": {
-    "message": "Llegeix la pàgina de cada oferta per obtenir més detalls en analitzar"
+    "message": "Llegir les pàgines de les ofertes, i les opinions dels clients, per a més detall en analitzar"
   },
   "dealPagesHint": {
-    "message": "Desactivat per defecte. Si l'actives, cada anàlisi llegeix fins a 5 pàgines d'ofertes enllaçades des de la pàgina de resultats, només del mateix lloc de reserves i des d'aquella pestanya, com si les haguessis obert tu. El seu text retallat (sense adreces electròniques, telèfons ni enllaços) s'envia al teu proveïdor d'IA en una petició addicional, i les dades que hi troba (règim, forfet, distància als remuntadors, què inclou) milloren la classificació. Les pàgines només es llegeixen quan fas clic a Analitza, mai amb l'anàlisi automàtica ni per si soles, i el que s'ha llegit es guarda fins que tanques el navegador. Mai es llegeixen pàgines de pagament, de compte ni d'inici de sessió. No cal cap permís addicional."
+    "message": "Desactivat per defecte. Si l'actives, cada anàlisi llegeix fins a 5 pàgines d'ofertes enllaçades des de la pàgina de resultats, només del mateix lloc de reserves i des d'aquella pestanya, com si les haguessis obert tu. El seu text retallat (sense adreces electròniques, telèfons ni enllaços) s'envia al teu proveïdor d'IA en una petició addicional, i les dades que hi troba (règim, forfet, distància als remuntadors, què inclou) milloren la classificació. Les pàgines només es llegeixen quan fas clic a Analitza, mai amb l'anàlisi automàtica ni per si soles, i el que s'ha llegit es guarda fins que tanques el navegador. Mai es llegeixen pàgines de pagament, de compte ni d'inici de sessió. No cal cap permís addicional. També es llegeixen les opinions dels clients d'aquestes pàgines, més com a màxim una pàgina de «totes les opinions» del mateix lloc per oferta: fins a 12 opinions curtes per oferta, sense el nom dels autors, van a la teva IA en la mateixa sol·licitud per resumir què va agradar i què no. Mai es contacta amb llocs d'opinions com TripAdvisor."
   },
   "progDealPages": {
     "message": "Llegint $ARG1$ pàgines d'ofertes per obtenir més detalls…",
@@ -1497,5 +1497,137 @@
         "content": "$1"
       }
     }
+  },
+  "catReviews": {
+    "message": "Opinions dels clients"
+  },
+  "srcReviews": {
+    "message": "La puntuació dels clients del propi lloc (poques opinions compten menys); el que diuen els clients, si es llegeixen les pàgines de les ofertes"
+  },
+  "reviewsScore": {
+    "message": "Clients $ARG1$/$ARG2$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "reviewsCount": {
+    "message": "$ARG1$ opinions",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reviewsFew": {
+    "message": "Poques opinions"
+  },
+  "reviewsFewTitle": {
+    "message": "Menys de 10 opinions: la valoració s'acosta a una puntuació mitjana."
+  },
+  "reviewsFromCard": {
+    "message": "Puntuació dels clients de la pàgina de resultats"
+  },
+  "reviewsFromPage": {
+    "message": "Puntuació dels clients llegida a la pàgina de l'oferta"
+  },
+  "reviewsAiTitle": {
+    "message": "Resum de la teva IA de les opinions de la pàgina de l'oferta"
+  },
+  "reviewsHeading": {
+    "message": "Opinions dels clients"
+  },
+  "reviewsStarsLine": {
+    "message": "$ARG1$ dona aquí $ARG2$/5. La majoria d'hotels obté entre 7,4 i 8,8 sobre 10, així que aquesta franja es reparteix en les estrelles i un 8/10 habitual dona 3/5.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "reviewsAiTag": {
+    "message": "Resum IA"
+  },
+  "reviewsPros": {
+    "message": "Als clients els va agradar"
+  },
+  "reviewsCons": {
+    "message": "Els clients es van queixar de"
+  },
+  "reviewsBasis": {
+    "message": "Resum de $ARG1$ opinions llegides a la pàgina de l'oferta (la més recent: $ARG2$); les recents compten més.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "reviewsBasisUndated": {
+    "message": "Resum de $ARG1$ opinions llegides a la pàgina de l'oferta.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reviewsLowSample": {
+    "message": "Només s'han llegit $ARG1$ opinions: pren aquest resum amb prudència.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "themeSlopeAccess": {
+    "message": "Accés a les pistes"
+  },
+  "themeSnow": {
+    "message": "Neu i pistes"
+  },
+  "themeFood": {
+    "message": "Menjar"
+  },
+  "themeCleanliness": {
+    "message": "Neteja"
+  },
+  "themeNoise": {
+    "message": "Tranquil·litat"
+  },
+  "themeStaff": {
+    "message": "Personal"
+  },
+  "themeRooms": {
+    "message": "Habitacions"
+  },
+  "themeFamilies": {
+    "message": "Famílies"
+  },
+  "themeBeginners": {
+    "message": "Principiants"
+  },
+  "themeValue": {
+    "message": "Relació qualitat-preu"
+  },
+  "toneGood": {
+    "message": "bé"
+  },
+  "toneMixed": {
+    "message": "dividit"
+  },
+  "tonePoor": {
+    "message": "fluix"
+  },
+  "cmpGuestScore": {
+    "message": "Puntuació dels clients (lloc)"
   }
 }

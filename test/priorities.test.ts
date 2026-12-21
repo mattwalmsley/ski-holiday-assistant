@@ -103,7 +103,7 @@ describe("analyser prompt", () => {
   it("adds nothing when no priorities or note are set", async () => {
     const llm = new Scripted(JSON.stringify({ summary: "s", verdicts: [] }));
     await run(llm, profile([]));
-    expect(llm.requests[0]?.system).not.toContain("priorities");
+    expect(llm.requests[0]?.system).not.toContain("also cares about these priorities");
     expect(llm.requests[0]?.system).not.toContain("interests");
   });
 
