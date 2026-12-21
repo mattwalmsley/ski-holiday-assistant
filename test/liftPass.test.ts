@@ -6,6 +6,7 @@ import { LocaleFormat } from "../src/i18n/format";
 import {
   parseAiLiftPass, priceWithPass, resolveLiftPass, siteLiftPassRule, withSiteLiftPass, type LiftPassInfo,
 } from "../src/pass/liftPass";
+import { DEFAULT_WEIGHTS } from "../src/compare/ratings";
 import { buildComparison } from "../src/pinned/compare";
 import { PinnedStore, pinFromListing, type PinnedDeal } from "../src/pinned/pinned";
 import { PriceTermsClassifier, type PriceTerms } from "../src/schema/priceTerms";
@@ -194,7 +195,7 @@ describe("pinned deals and compare", () => {
     const base = { site: "s", pageUrl: "https://s", location: null, dates: null, priceText: null, currency: "GBP", ratings: {}, overall: null, snowScore: null, pinnedAt: "2026-12-21T00:00:00Z" };
     const sunweb: PinnedDeal = { ...base, id: "a", name: "Sunweb", price: 1000, liftPass: { status: "included", source: "site" }, withPassPerPerson: 1000, withPassEstimated: false };
     const crystal: PinnedDeal = { ...base, id: "b", name: "Crystal", price: 800, liftPass: { status: "not-included", source: "site" }, withPassPerPerson: 1100, withPassEstimated: true };
-    const rows = buildComparison([sunweb, crystal], { find: () => undefined }, {
+    const rows = buildComparison([sunweb, crystal], { find: () => undefined }, DEFAULT_WEIGHTS, {
       pass: (p) => (p.liftPass ? liftPassLabel(p.liftPass, tr) : null), money: (v, c) => fmt.money(v, c),
     });
     expect(rows.find((r) => r.id === "pass")?.cells.map((c) => c.text)).toEqual(["Ski pass included", "Ski pass not included"]);

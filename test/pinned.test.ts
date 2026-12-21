@@ -45,8 +45,8 @@ describe("pinned snapshot", () => {
   });
 
   it("can be made from a Top 5 entry", () => {
-    const deal: Deal = { site: "s.example", pageUrl: "https://s.example/p", name: "N", location: "Vars, France", dates: null, priceText: "€1", price: 1, currency: "EUR", snowScore: 7, dealScore: 7, seenAt: "x", latitude: 44.5, longitude: 6.7 };
-    expect(pinFromDeal(deal, NOW)).toMatchObject({ name: "N", snowScore: 7, overall: null, latitude: 44.5, pinnedAt: NOW.toISOString() });
+    const deal: Deal = { site: "s.example", pageUrl: "https://s.example/p", name: "N", location: "Vars, France", dates: null, priceText: "€1", price: 1, currency: "EUR", snowScore: 7, ratings: { snow: 4, value: 2 }, seenAt: "x", latitude: 44.5, longitude: 6.7 };
+    expect(pinFromDeal(deal, DEFAULT_WEIGHTS, NOW)).toMatchObject({ name: "N", snowScore: 7, ratings: { snow: 4, value: 2 }, overall: 3.2, latitude: 44.5, pinnedAt: NOW.toISOString() });
   });
 });
 

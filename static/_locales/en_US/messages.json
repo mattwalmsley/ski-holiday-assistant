@@ -15,7 +15,7 @@
     "message": "Auto-analyze when I go to the next page"
   },
   "dealsHint": {
-    "message": "Best snow-and-price combination among everything you've analyzed since opening the browser, across sites. Kept in memory only."
+    "message": "Your best-scoring deals among everything you've analyzed since opening the browser, across sites, ranked by the same overall score as the results. Kept in memory only."
   },
   "statusAnalysingAuto": {
     "message": "Analyzing the new page…"

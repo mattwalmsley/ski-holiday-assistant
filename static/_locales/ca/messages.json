@@ -80,7 +80,7 @@
     "message": "Esborra"
   },
   "dealsHint": {
-    "message": "La millor combinació de neu i preu d'entre tot el que has analitzat des que has obert el navegador, a tots els llocs. Es conserva només a la memòria."
+    "message": "Les ofertes amb millor puntuació de tot el que has analitzat des que has obert el navegador, a tots els llocs, ordenades amb la mateixa puntuació global que els resultats. Es conserva només a la memòria."
   },
   "dealsEmpty": {
     "message": "Encara res: analitza una pàgina de resultats."
