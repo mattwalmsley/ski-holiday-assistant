@@ -51,18 +51,23 @@ export interface CompareCellText {
   readonly mountains: (stars: number, label: string) => HTMLElement;
 }
 
-/** One comparison cell: `.cell-stars` (rated rows only) above a single `.cell-line` with the value and badges. */
-export function compareCell(doc: Document, cell: Cell, best: boolean, text: CompareCellText): HTMLTableCellElement {
+/**
+ * One comparison cell: `.cell-stars` above a single `.cell-line` with the value and badges. In a rating row every
+ * cell gets the `.cell-stars` line, left empty for a deal with no rating, so the value lines stay level.
+ */
+export function compareCell(doc: Document, cell: Cell, best: boolean, text: CompareCellText, ratingRow = cell.stars !== undefined): HTMLTableCellElement {
   const td = doc.createElement("td");
   if (best) td.classList.add("best");
   if (cell.estimate) td.classList.add("estimate");
   const line = doc.createElement("div");
   line.className = "cell-line";
-  if (cell.stars !== undefined) {
+  if (ratingRow) {
     const stars = doc.createElement("div");
     stars.className = "cell-stars";
-    stars.append(text.mountains(cell.stars, text.label));
+    if (cell.stars !== undefined) stars.append(text.mountains(cell.stars, text.label));
     td.append(stars);
+  }
+  if (cell.stars !== undefined) {
     line.append(span(doc, "cell-value", `${text.starsNumber(cell)}/5`));
   } else {
     line.append(span(doc, "cell-value", cell.text));

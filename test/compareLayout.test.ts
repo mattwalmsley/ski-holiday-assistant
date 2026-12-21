@@ -56,6 +56,15 @@ describe("compareCell", () => {
     expect(plain.querySelector(".best-mark")).toBeNull();
   });
 
+  it("keeps an empty rating line for an unrated deal in a rating row, so value lines stay level", () => {
+    const missing = compareCell(document, { text: "–" }, false, text, true);
+    expect(shape(missing).map((r) => r[0])).toEqual(["cell-stars", "cell-line"]);
+    expect(missing.querySelector(".cell-stars")?.children.length).toBe(0);
+    expect(missing.querySelector(".cell-value")?.textContent).toBe("–");
+    // Outside a rating row a text cell has no rating line at all.
+    expect(shape(compareCell(document, { text: "–" }, false, text)).map((r) => r[0])).toEqual(["cell-line"]);
+  });
+
   it("formats scores with one decimal and whole stars without", () => {
     expect(compareCell(document, { text: "", stars: 4, score: true }, false, text).querySelector(".cell-value")?.textContent).toBe("4.0/5");
     expect(compareCell(document, rated, false, text).querySelector(".cell-value")?.textContent).toBe("4/5");

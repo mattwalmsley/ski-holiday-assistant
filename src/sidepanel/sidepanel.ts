@@ -878,6 +878,7 @@ function renderComparison(chosen: readonly PinnedDeal[]): void {
   for (const row of buildComparison(chosen, bundledResortFacts(), weights, compareText)) {
     const tr = el("tr", row.differs ? "diff" : undefined);
     const label = el("th", undefined, t(row.labelKey));
+    const ratingRow = row.cells.some((c) => c.stars !== undefined);
     const cellText: CompareCellText = {
       label: t(row.labelKey), best: t("cmpBest"), estimateTag: t("passAiTag"), estimateTitle: t("passEstimateTitle"),
       starsNumber: (cell) => (cell.stars === undefined ? "" : cell.score ? format.rating(cell.stars) : format.number(cell.stars)),
@@ -886,7 +887,7 @@ function renderComparison(chosen: readonly PinnedDeal[]): void {
     label.scope = "row";
     tr.append(label);
     row.cells.forEach((cell, i) => {
-      tr.append(compareCell(document, cell, row.best.has(i), cellText));
+      tr.append(compareCell(document, cell, row.best.has(i), cellText, ratingRow));
     });
     body.append(tr);
   }
