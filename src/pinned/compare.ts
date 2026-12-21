@@ -20,6 +20,8 @@ export interface Cell {
 export interface CompareText {
   readonly pass: (pin: PinnedDeal) => string | null;
   readonly money: (value: number, currency: string) => string;
+  /** "7.5/10 · 184 reviews"; without it the guest score row is left out. */
+  readonly guest?: (pin: PinnedDeal) => string | null;
 }
 
 export interface Row {
@@ -98,6 +100,9 @@ export function buildComparison(pins: readonly PinnedDeal[], facts: ResortFactsP
       rows.push({ id: "withPass", labelKey: "cmpWithPass", cells, best: sameCurrency ? bestOf(withPass, false) : new Set(), differs: differs(cells.map((c) => c.text)) });
     }
   }
+  // The site's own guest score, as shown there (scales differ between sites, so no "best" mark; the Guest
+  // reviews star row above is the comparable one).
+  if (text?.guest) textRow("guest", "cmpGuestScore", deals.map((p) => text.guest?.(p) ?? null));
   textRow("dates", "cmpDates", deals.map((p) => p.dates));
   textRow("board", "cmpBoard", deals.map((p) => p.board));
 

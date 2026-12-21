@@ -35,6 +35,7 @@ on the extension card; removing the extension wipes its local settings (includin
 | `src/snow/` | Optional SnowSure source (REST, cached, retried, off by default) and `CompositeSnowSource`, which keeps Open-Meteo as the base. See `docs/snow-score.md#sources`. |
 | `src/pass/` | Ski pass included? (`liftPass.ts`): page text beats the site's standard terms (`SITE_RULES`) beats the AI's judgement; AI pass-price estimate only when not included, always labelled as an estimate. |
 | `src/auto/`, `src/deals/`, `src/map/` | Opt-in auto-analyse, session top deals, offline resort map. |
+| `src/reviews/` | Guest reviews: `guestRating` (parse, shrink by count, 1-5 stars; DOM-free), `cardRating` (score on a results card), `pageReviews` (JSON-LD/microdata/reviews section on a deal page, "all reviews" link). See `docs/reviews.md`. |
 | `src/score/` | Deterministic, explainable snow score (`snowScore.ts`) and altitude resolution / AI altitude estimates (`elevation.ts`); design in `docs/snow-score.md`. |
 | `src/sidepanel/`, `src/options/`, `src/ui/`, `src/settings/`, `src/theme.ts` | UI, settings storage, theming. |
 | `src/debug.ts` | Run log persisted to `chrome.storage.local` under `debug:lastRun`. |

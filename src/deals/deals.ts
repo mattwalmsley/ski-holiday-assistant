@@ -1,6 +1,7 @@
 import type { StorageAreaLike } from "../settings/repository";
-import type { AnalysisReport } from "../types";
-import { ratingsFor, snowStars, type Ratings, type Weights } from "../compare/ratings";
+import type { AnalysisReport, Listing } from "../types";
+import { listingGuestRating, ratingsFor, snowStars, type Ratings, type Weights } from "../compare/ratings";
+import { parseGuestRating, type GuestRating } from "../reviews/guestRating";
 import { rankOrder } from "../compare/rank";
 import { asNumber, asRecord, asString } from "../util";
 
@@ -30,6 +31,8 @@ export interface Deal {
   readonly longitude?: number;
   /** The resort's location could not be confirmed. */
   readonly locationUnverified?: boolean;
+  /** The site's guest score, when the card or deal page showed one. */
+  readonly guestRating?: GuestRating;
 }
 
 const KEY = "sessionDeals";
@@ -54,6 +57,7 @@ export function dealsFromReport(report: AnalysisReport, pageUrl: string, now: Da
     deals.push({
       ...(listing.imageUrl ? { imageUrl: listing.imageUrl } : {}),
       ...(listing.detailUrl ? { dealUrl: listing.detailUrl } : {}),
+      ...guestRatingOf(listing),
       ...(place ? { latitude: place.latitude, longitude: place.longitude } : {}),
       ...(place?.locationConfidence === "unverified" ? { locationUnverified: true } : {}),
       site, pageUrl, name: listing.name, location: listing.location, dates: listing.dates,
@@ -64,6 +68,11 @@ export function dealsFromReport(report: AnalysisReport, pageUrl: string, now: Da
   });
   return deals;
 }
+
+const guestRatingOf = (listing: Listing): { guestRating?: GuestRating } => {
+  const r = listingGuestRating(listing);
+  return r ? { guestRating: r } : {};
+};
 
 const identity = (d: Deal): string => [d.site, d.name, d.dates ?? "", d.priceText ?? ""].join("|");
 
@@ -95,7 +104,9 @@ export class DealsStore {
       }
       // Deals saved by an older version carry no ratings: fall back to the snow rating they did have.
       if (Object.keys(ratings).length === 0) ratings["snow"] = snowStars(snowScore);
-      out.push({ ...(r as unknown as Deal), snowScore, ratings });
+      const { guestRating: storedRating, ...rest } = r as unknown as Deal;
+      const guestRating = parseGuestRating(storedRating);
+      out.push({ ...rest, snowScore, ratings, ...(guestRating ? { guestRating } : {}) });
     }
     return out;
   }

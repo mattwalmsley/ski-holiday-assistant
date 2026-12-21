@@ -32,7 +32,7 @@ export const SUNWEB_SCHEMA = validator.parse({
 });
 
 /** The schema learned for Igluski, from the 0.2.5 debug report. */
-const IGLUSKI_SCHEMA = validator.parse({
+export const IGLUSKI_SCHEMA = validator.parse({
   card: "div.search-results",
   fields: {
     board: { selector: ".search-result__board" },
@@ -47,7 +47,7 @@ const IGLUSKI_SCHEMA = validator.parse({
 });
 
 /** The Crystal Ski schema from the existing 0.2.8 regression test (built from the real 0.2.5 report). */
-const CRYSTAL_SCHEMA = validator.parse({
+export const CRYSTAL_SCHEMA = validator.parse({
   card: '[data-test-id="hotel-card"]',
   fields: {
     name: '[data-test-id="hotel-name"]',
@@ -85,10 +85,11 @@ describe("Sunweb (real cards, debug report 0.2.1)", () => {
     expect(assessExtraction(result, 2)).toBeNull();
     expect(result.listings.map(({ terms: _t, ...l }) => l)).toEqual([
       { name: "Les Chalets du Thabor", location: "Valfréjus, Valfréjus, France", dates: "Sat 13 Mar | 8 days",
-        board: "Self-catering,2 Persons", priceText: "£457", price: 457, currency: "GBP", extras: { rating: "7" } },
+        board: "Self-catering,2 Persons", priceText: "£457", price: 457, currency: "GBP", extras: { rating: "7" },
+        guestRating: { value: 7, scale: 10, from: "card" } },
       { name: "Résidence les Chalets de la Ramoure - Special prices", location: "Valfréjus, Valfréjus, France",
         dates: "Sat 20 Mar | 8 days", board: "Self-catering,2 Persons", priceText: "£448", price: 448, currency: "GBP",
-        extras: { rating: "7.5" } },
+        extras: { rating: "7.5" }, guestRating: { value: 7.5, scale: 10, from: "card" } },
     ]);
   });
 

@@ -56,7 +56,7 @@ Reads the address of the active tab so the side panel knows which booking site a
 
 **scripting justification**
 ```
-Injects the extension's own bundled content script into the booking page, only after the user presses Analyse, to find the listing cards and read their name, resort, dates, price and link. If the user switches on the optional "Read deal pages" setting, the same script also loads up to 5 deal pages linked from that results page, on the same site only, so the AI can note what each deal includes. No remote code is injected and nothing is injected automatically.
+Injects the extension's own bundled content script into the booking page, only after the user presses Analyse, to find the listing cards and read their name, resort, dates, price and link. If the user switches on the optional "Read deal pages" setting, the same script also loads up to 5 deal pages linked from that results page, on the same site only, so the AI can note what each deal includes, plus at most one same-site "all reviews" page per deal so the AI can summarise the guest reviews. No remote code is injected and nothing is injected automatically.
 ```
 
 **storage justification**
@@ -93,7 +93,7 @@ Required hosts: geocoding-api.open-meteo.com and archive-api.open-meteo.com supp
 | Location | No | Resort locations only, never the user's location. |
 | Web history | **Yes** | The address (without query string) of the analysed page is sent to the AI provider when it learns a site. Cautious reading. |
 | User activity | No | No clicks, keystrokes or browsing are monitored. |
-| Website content | **Yes** | Listing text and markup are sent to the user's AI provider when they press Analyse. With the optional "Read deal pages" setting (off by default), trimmed text of up to 5 linked deal pages on the same site is sent too, also only on Analyse. |
+| Website content | **Yes** | Listing text and markup are sent to the user's AI provider when they press Analyse. With the optional "Read deal pages" setting (off by default), trimmed text of up to 5 linked deal pages on the same site is sent too, with up to 12 short guest reviews per deal (reviewer names removed, contact details masked), also only on Analyse. |
 
 **"I certify that the following disclosures are true"**: tick all three (all are true for this extension, and all three
 are required):
@@ -147,7 +147,8 @@ The marquee tile shows an illustrative card ("Example resort · March"). It is p
 > • Light, dark or system theme.
 > • Optional auto-analyse for the next page of the same search; it pauses by itself when you leave the site.
 > • Bring your own AI key: works with Claude, ChatGPT, Gemini, DeepSeek or any OpenAI-compatible endpoint such as Ollama.
-> • Top deals and pinned deals open the deal's own page. Optionally, the extension can also read up to 5 deal pages per analysis (same site only, off by default) so the ranking knows the board, ski pass and distance to the lifts.
+> • Top deals and pinned deals open the deal's own page. Optionally, the extension can also read up to 5 deal pages per analysis (same site only, off by default) so the ranking knows the board, ski pass and distance to the lifts, and what guests say in their reviews.
+> • Guest review scores shown by the site are part of the ranking (low weight by default, adjustable), with fewer reviews counting for less.
 >
 > Privacy: page content is sent to the AI provider you choose only when you click Analyse (or when you've switched on auto-analyse). Resort names go to Open-Meteo for weather, and, only if you switch on SnowSure, resort ids go to SnowSure. No account, no analytics, no tracking.
 >
@@ -180,7 +181,7 @@ Paste into the "Privacy practices" tab. Be ready for a reviewer to ask about `ta
 | Host permissions: api.openai.com, generativelanguage.googleapis.com, api.anthropic.com, api.deepseek.com | Send the analysis request to the AI provider the user chose, and list its models. |
 | Optional host permissions `https://*/*` | Requested one site at a time, from a user click, for the booking site being analysed; never granted up front. Needed because the sites are not known in advance ("works on any booking site"). |
 | Optional host permission `https://www.snowsure.ai/*` | Requested from the user's click only when they switch on the optional SnowSure snow-data source in Settings (off by default), and removed when they switch it off. Used to read SnowSure's public resort list and per-resort snow data (read-only GET requests, no credentials). Listed explicitly although `https://*/*` would cover it, so the purpose is clear. |
-| (no permission) "Read deal pages" | Optional setting, off by default, and only on a user-started Analyse. The content script, already injected into the results page, fetches up to 5 deal pages on that page's own origin (same-origin requests from the page, as a click would make), one at a time. Links to other sites are never fetched, so no host permission is added. |
+| (no permission) "Read deal pages" | Optional setting, off by default, and only on a user-started Analyse. The content script, already injected into the results page, fetches up to 5 deal pages on that page's own origin (same-origin requests from the page, as a click would make), one at a time, plus at most one same-origin "all reviews" page linked from each deal page. Links to other sites (including review sites) are never fetched, so no host permission is added. |
 | Optional host permission `http://localhost/*` | Lets the user point the extension at a local model server such as Ollama. Requested only if configured. |
 
 No remote code: all scripts, Leaflet, and map data are bundled in the package; the default MV3 CSP applies and there is no `eval`.

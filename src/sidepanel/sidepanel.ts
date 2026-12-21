@@ -5,6 +5,7 @@ import { hydrateIcons, iconSvg } from "../ui/icons";
 import { MountainRating } from "../ui/mountainRating";
 import { Toast } from "../ui/toast";
 import { LiftPassView, liftPassLabel } from "../ui/liftPassView";
+import { ReviewView, guestRatingLabel } from "../ui/reviewView";
 import { englishTranslator } from "../i18n/english";
 import { translatorFromPreferences } from "../i18n/chromeLoader";
 import { LocaleFormat } from "../i18n/format";
@@ -59,6 +60,7 @@ let tr: Translator = englishTranslator();
 let format = new LocaleFormat(tr);
 let mountains = new MountainRating(document, tr);
 let passView = new LiftPassView(document, tr, format);
+let reviewView = new ReviewView(document, tr, format);
 const t = (key: string, ...subs: ReadonlyArray<string | number>): string => tr.t(key, ...subs);
 
 const toast = new Toast(document);
@@ -308,6 +310,8 @@ function render(report: AnalysisReport): void {
     text.append(head);
     text.append(el("p", "meta", [listing.location, listing.dates, listing.priceText].filter(Boolean).join(" · ")));
     text.append(passView.render(listing, verdict));
+    const reviewsLine = reviewView.chip(listing);
+    if (reviewsLine) text.append(reviewsLine);
     main.append(text);
     card.append(main);
 
@@ -337,6 +341,8 @@ function render(report: AnalysisReport): void {
     if (verdict) {
       const more = el("details", "more");
       more.append(el("summary", undefined, t("whyRatings")), ...verdictBlocks(verdict));
+      const reviews = reviewView.details(listing);
+      if (reviews) more.append(reviews);
       const climate = report.climate.find((c) => c.resort === listing.location);
       const breakdown = snowBreakdownView(document, tr, format, verdict.snow, climate);
       if (breakdown) more.append(breakdown);
@@ -442,6 +448,7 @@ async function initLanguage(): Promise<void> {
   format = new LocaleFormat(tr);
   mountains = new MountainRating(document, tr);
   passView = new LiftPassView(document, tr, format);
+  reviewView = new ReviewView(document, tr, format);
   localizeDocument(document, tr);
   noticesView.render();
   const autoOption = monthSelect.options[0];
@@ -865,7 +872,8 @@ function renderComparison(chosen: readonly PinnedDeal[]): void {
   const thead = el("thead");
   thead.append(head);
   const body = el("tbody");
-  const compareText = { pass: (p: PinnedDeal) => (p.liftPass ? liftPassLabel(p.liftPass, tr) : null), money: (v: number, c: string) => format.money(v, c) };
+  const compareText = { pass: (p: PinnedDeal) => (p.liftPass ? liftPassLabel(p.liftPass, tr) : null), money: (v: number, c: string) => format.money(v, c),
+    guest: (p: PinnedDeal) => (p.guestRating ? guestRatingLabel(p.guestRating, tr, format) : null) };
   for (const row of buildComparison(chosen, bundledResortFacts(), weights, compareText)) {
     const tr = el("tr", row.differs ? "diff" : undefined);
     const label = el("th", undefined, t(row.labelKey));

@@ -1353,10 +1353,10 @@
     "message": "Páginas de las ofertas"
   },
   "labelDealPages": {
-    "message": "Leer la página de cada oferta para obtener más detalles al analizar"
+    "message": "Leer las páginas de las ofertas, y sus opiniones de clientes, para más detalle al analizar"
   },
   "dealPagesHint": {
-    "message": "Desactivado por defecto. Si lo activas, cada análisis lee hasta 5 páginas de ofertas enlazadas desde la página de resultados, solo del mismo sitio de reservas y desde esa pestaña, como si las hubieras abierto tú. Su texto recortado (sin correos electrónicos, teléfonos ni enlaces) se envía a tu proveedor de IA en una petición adicional, y los datos que encuentra (régimen, forfait, distancia a los remontes, qué incluye) mejoran la clasificación. Las páginas solo se leen cuando pulsas Analizar, nunca con el análisis automático ni por sí solas, y lo leído se guarda hasta que cierras el navegador. Nunca se leen páginas de pago, de cuenta ni de inicio de sesión. No hace falta ningún permiso adicional."
+    "message": "Desactivado por defecto. Si lo activas, cada análisis lee hasta 5 páginas de ofertas enlazadas desde la página de resultados, solo del mismo sitio de reservas y desde esa pestaña, como si las hubieras abierto tú. Su texto recortado (sin correos electrónicos, teléfonos ni enlaces) se envía a tu proveedor de IA en una petición adicional, y los datos que encuentra (régimen, forfait, distancia a los remontes, qué incluye) mejoran la clasificación. Las páginas solo se leen cuando pulsas Analizar, nunca con el análisis automático ni por sí solas, y lo leído se guarda hasta que cierras el navegador. Nunca se leen páginas de pago, de cuenta ni de inicio de sesión. No hace falta ningún permiso adicional. También se leen las opiniones de clientes de esas páginas, más como máximo una página de «todas las opiniones» del mismo sitio por oferta: hasta 12 opiniones cortas por oferta, sin el nombre de sus autores, van a tu IA en la misma solicitud para resumir lo que gustó y lo que no. Nunca se contacta con sitios de opiniones como TripAdvisor."
   },
   "progDealPages": {
     "message": "Leyendo $ARG1$ páginas de ofertas para obtener más detalles…",
@@ -1395,5 +1395,137 @@
         "content": "$1"
       }
     }
+  },
+  "catReviews": {
+    "message": "Opiniones de clientes"
+  },
+  "srcReviews": {
+    "message": "La puntuación de clientes del propio sitio (pocas opiniones cuentan menos); lo que dicen los clientes, si se leen las páginas de las ofertas"
+  },
+  "reviewsScore": {
+    "message": "Clientes $ARG1$/$ARG2$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "reviewsCount": {
+    "message": "$ARG1$ opiniones",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reviewsFew": {
+    "message": "Pocas opiniones"
+  },
+  "reviewsFewTitle": {
+    "message": "Menos de 10 opiniones: la valoración se acerca a una puntuación media."
+  },
+  "reviewsFromCard": {
+    "message": "Puntuación de clientes de la página de resultados"
+  },
+  "reviewsFromPage": {
+    "message": "Puntuación de clientes leída en la página de la oferta"
+  },
+  "reviewsAiTitle": {
+    "message": "Resumen de tu IA de las opiniones de la página de la oferta"
+  },
+  "reviewsHeading": {
+    "message": "Opiniones de clientes"
+  },
+  "reviewsStarsLine": {
+    "message": "$ARG1$ da aquí $ARG2$/5. La mayoría de hoteles obtiene entre 7,4 y 8,8 sobre 10, así que esa franja se reparte en las estrellas y un 8/10 habitual da 3/5.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "reviewsAiTag": {
+    "message": "Resumen IA"
+  },
+  "reviewsPros": {
+    "message": "A los clientes les gustó"
+  },
+  "reviewsCons": {
+    "message": "Los clientes se quejaron de"
+  },
+  "reviewsBasis": {
+    "message": "Resumen de $ARG1$ opiniones leídas en la página de la oferta (la más reciente: $ARG2$); las recientes cuentan más.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "reviewsBasisUndated": {
+    "message": "Resumen de $ARG1$ opiniones leídas en la página de la oferta.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reviewsLowSample": {
+    "message": "Solo se leyeron $ARG1$ opiniones: toma este resumen con cautela.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "themeSlopeAccess": {
+    "message": "Acceso a pistas"
+  },
+  "themeSnow": {
+    "message": "Nieve y pistas"
+  },
+  "themeFood": {
+    "message": "Comida"
+  },
+  "themeCleanliness": {
+    "message": "Limpieza"
+  },
+  "themeNoise": {
+    "message": "Tranquilidad"
+  },
+  "themeStaff": {
+    "message": "Personal"
+  },
+  "themeRooms": {
+    "message": "Habitaciones"
+  },
+  "themeFamilies": {
+    "message": "Familias"
+  },
+  "themeBeginners": {
+    "message": "Principiantes"
+  },
+  "themeValue": {
+    "message": "Relación calidad-precio"
+  },
+  "toneGood": {
+    "message": "bien"
+  },
+  "toneMixed": {
+    "message": "dividido"
+  },
+  "tonePoor": {
+    "message": "flojo"
+  },
+  "cmpGuestScore": {
+    "message": "Puntuación de clientes (sitio)"
   }
 }
