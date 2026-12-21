@@ -28,6 +28,7 @@ import { cardId, dealId, dealKey, pinnedElementId, pinsFromDeals, pinsFromPinned
 import { DealsStore, dealsFromReport, topDeals } from "../deals/deals";
 import { dealHref } from "../dom/dealLink";
 import { createChromeSettings, localArea, sessionArea } from "../settings/chrome";
+import { compareCell, thumbSlot, type CompareCellText } from "../ui/compareLayout";
 import { buildComparison, MAX_COMPARE, MIN_COMPARE } from "../pinned/compare";
 import { pinsCsv, summaryText } from "../pinned/export";
 import { bundledResortFacts } from "../resorts/bundled";
@@ -581,8 +582,7 @@ async function renderDeals(): Promise<void> {
     const li = el("li");
     li.id = dealId(dealKey(d));
     const left = el("div", "deal-main");
-    const dealPhoto = thumb(d.imageUrl);
-    if (dealPhoto) left.append(dealPhoto);
+    left.append(thumbSlot(document, d.imageUrl));
     const info = el("div");
     info.append(dealNameLink(d.name, d.dealUrl, d.pageUrl, "strong"));
     info.append(el("div", "site", [d.location, d.dates, d.site].filter(Boolean).join(" · ")));
@@ -681,9 +681,8 @@ async function renderPinned(): Promise<void> {
       else selectedPins.delete(p.id);
     });
     const main = el("div", "pin-main");
-    const photo = thumb(p.imageUrl);
-    if (photo) main.append(photo);
-    const info = el("div");
+    main.append(thumbSlot(document, p.imageUrl));
+    const info = el("div", "pin-info");
     info.append(dealNameLink(p.name, p.dealUrl, p.pageUrl, "strong"));
     info.append(el("div", "site", [p.location, p.dates, p.priceText, p.site].filter(Boolean).join(" · ")));
     const overall = pinnedScore(p, weights);
@@ -861,6 +860,8 @@ function renderComparison(chosen: readonly PinnedDeal[]): void {
   const view = $("compare-view");
   view.replaceChildren();
   const table = el("table");
+  // Equal deal columns (table-layout: fixed in CSS); the panel scrolls sideways rather than squeezing them.
+  table.style.setProperty("--deals", String(chosen.length));
   const head = el("tr");
   head.append(el("th"));
   for (const p of chosen) {
@@ -877,25 +878,15 @@ function renderComparison(chosen: readonly PinnedDeal[]): void {
   for (const row of buildComparison(chosen, bundledResortFacts(), weights, compareText)) {
     const tr = el("tr", row.differs ? "diff" : undefined);
     const label = el("th", undefined, t(row.labelKey));
+    const cellText: CompareCellText = {
+      label: t(row.labelKey), best: t("cmpBest"), estimateTag: t("passAiTag"), estimateTitle: t("passEstimateTitle"),
+      starsNumber: (cell) => (cell.stars === undefined ? "" : cell.score ? format.rating(cell.stars) : format.number(cell.stars)),
+      mountains: (stars, name) => mountains.render(stars, name),
+    };
     label.scope = "row";
     tr.append(label);
     row.cells.forEach((cell, i) => {
-      const td = el("td", [row.best.has(i) ? "best" : "", cell.estimate ? "estimate" : ""].filter(Boolean).join(" ") || undefined);
-      if (cell.stars !== undefined) {
-        const wrap = el("div", "cell-stars");
-        const num = cell.score ? format.rating(cell.stars) : format.number(cell.stars);
-        wrap.append(mountains.render(cell.stars, t(row.labelKey)), el("span", "stars-num", `${num}/5`));
-        td.append(wrap);
-      } else {
-        td.append(document.createTextNode(cell.text));
-      }
-      if (cell.estimate) {
-        const tag = el("span", "guess", t("passAiTag"));
-        tag.title = t("passEstimateTitle");
-        td.append(" ", tag);
-      }
-      if (row.best.has(i)) td.append(el("span", "best-mark", t("cmpBest")));
-      tr.append(td);
+      tr.append(compareCell(document, cell, row.best.has(i), cellText));
     });
     body.append(tr);
   }
