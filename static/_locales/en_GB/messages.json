@@ -1322,5 +1322,28 @@
   },
   "cmpWithPass": {
     "message": "Price pp with pass"
+  },
+  "toastPinned": {
+    "message": "Pinned"
+  },
+  "toastUnpinned": {
+    "message": "Removed from pinned"
+  },
+  "toastCsv": {
+    "message": "CSV downloaded"
+  },
+  "emptyTitle": {
+    "message": "No results yet"
+  },
+  "emptyBody": {
+    "message": "Open a ski-holiday search results page, then press $ARG1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "loadingResults": {
+    "message": "Loading results"
   }
 }

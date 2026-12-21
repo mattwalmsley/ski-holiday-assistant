@@ -2,12 +2,13 @@ import type { LocaleFormat } from "../i18n/format";
 import type { Translator } from "../i18n/translator";
 import { priceWithPass, resolveLiftPass, type LiftPassInfo, type LiftPassSource, type LiftPassStatus } from "../pass/liftPass";
 import type { Listing, ListingVerdict } from "../types";
+import { iconSvg, type IconName } from "./icons";
 
 const STATUS_KEY: Readonly<Record<LiftPassStatus, string>> = {
   included: "passIncluded", "not-included": "passNotIncluded", unknown: "passUnknown",
 };
 const SOURCE_KEY: Readonly<Record<LiftPassSource, string>> = { page: "passSrcPage", site: "passSrcSite", ai: "passSrcAi" };
-const MARK: Readonly<Record<LiftPassStatus, string>> = { included: "✓", "not-included": "✗", unknown: "?" };
+const MARK: Readonly<Record<LiftPassStatus, IconName>> = { included: "check", "not-included": "close", unknown: "help" };
 
 /** The verdict's view when the AI rated the listing, otherwise just the scraped facts (works with no AI at all). */
 export function liftPassFor(listing: Listing, verdict: ListingVerdict | undefined): LiftPassInfo {
@@ -29,7 +30,8 @@ export class LiftPassView {
   render(listing: Listing, verdict: ListingVerdict | undefined): HTMLElement {
     const info = liftPassFor(listing, verdict);
     const line = this.span("p", `pass pass-${info.status}`);
-    const chip = this.span("span", `pass-chip${info.source === "ai" ? " pass-ai" : ""}`, `${MARK[info.status]} ${this.tr.t(STATUS_KEY[info.status])}`);
+    const chip = this.span("span", `pass-chip${info.source === "ai" ? " pass-ai" : ""}`);
+    chip.append(iconSvg(MARK[info.status], 14), this.tr.t(STATUS_KEY[info.status]));
     line.append(chip);
     if (info.source) {
       const src = this.span("span", "pass-src", this.tr.t(SOURCE_KEY[info.source]));

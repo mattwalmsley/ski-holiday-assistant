@@ -1322,5 +1322,28 @@
   },
   "cmpWithPass": {
     "message": "Precio p.p. con forfait"
+  },
+  "toastPinned": {
+    "message": "Fijado"
+  },
+  "toastUnpinned": {
+    "message": "Quitado de fijados"
+  },
+  "toastCsv": {
+    "message": "CSV descargado"
+  },
+  "emptyTitle": {
+    "message": "Aún no hay resultados"
+  },
+  "emptyBody": {
+    "message": "Abre una página de resultados de viajes de esquí y pulsa $ARG1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "loadingResults": {
+    "message": "Cargando resultados"
   }
 }

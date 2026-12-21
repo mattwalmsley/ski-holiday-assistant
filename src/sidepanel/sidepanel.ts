@@ -3,6 +3,7 @@ import { RunTracker } from "../auto/runTracker";
 import { SessionBudget } from "../auto/sessionBudget";
 import { hydrateIcons, iconSvg } from "../ui/icons";
 import { MountainRating } from "../ui/mountainRating";
+import { Toast } from "../ui/toast";
 import { LiftPassView, liftPassLabel } from "../ui/liftPassView";
 import { englishTranslator } from "../i18n/english";
 import { translatorFromPreferences } from "../i18n/chromeLoader";
@@ -58,6 +59,8 @@ let mountains = new MountainRating(document, tr);
 let passView = new LiftPassView(document, tr, format);
 const t = (key: string, ...subs: ReadonlyArray<string | number>): string => tr.t(key, ...subs);
 
+const toast = new Toast(document);
+
 const board = new NoticeBoard();
 const noticesView = new NoticesView(document, () => tr, board, {
   box: $<HTMLDetailsElement>("notices"),
@@ -101,7 +104,7 @@ async function execute(tabId: number, url: string, type: "ANALYSE" | "RELEARN", 
   const month = monthSelect.value === "auto" ? null : Number.parseInt(monthSelect.value, 10);
   const request: PanelRequest = type === "ANALYSE" ? { type, tabId, month } : { type, tabId };
   setBusy(true, type === "RELEARN" ? relearnBtn : analyseBtn);
-  if (mode === "manual") resultsEl.replaceChildren();
+  if (mode === "manual") resultsEl.replaceChildren(skeleton());
   resultsEl.setAttribute("aria-busy", "true");
   setStatus(mode === "auto" ? t("statusAnalysingAuto") : type === "RELEARN" ? t("statusRelearning") : t("statusAnalysing"), false);
   try {
@@ -136,6 +139,7 @@ async function execute(tabId: number, url: string, type: "ANALYSE" | "RELEARN", 
     setStatus(err instanceof Error ? err.message : String(err), true);
     return "error";
   } finally {
+    resultsEl.querySelector(".skeleton")?.remove();
     resultsEl.removeAttribute("aria-busy");
     setBusy(false);
   }
@@ -194,6 +198,19 @@ function setBusy(on: boolean, pressed?: HTMLButtonElement): void {
     if (on && b === pressed) b.prepend(spinner());
     if (b === analyseBtn || b === relearnBtn) b.setAttribute("aria-busy", on && b === pressed ? "true" : "false");
   }
+}
+
+/** Placeholder cards with a shimmer while a manual run is in progress; replaced by the results. */
+function skeleton(): HTMLElement {
+  const wrap = el("div", "skeleton");
+  wrap.setAttribute("role", "img");
+  wrap.setAttribute("aria-label", t("loadingResults"));
+  for (let i = 0; i < 2; i++) {
+    const card = el("div", "skeleton-card");
+    card.append(el("span", "sk sk-thumb"), el("span", "sk sk-title"), el("span", "sk sk-line"), el("span", "sk sk-line short"));
+    wrap.append(card);
+  }
+  return wrap;
 }
 
 function spinner(): HTMLElement {
@@ -383,7 +400,7 @@ $("copy-debug").addEventListener("click", () => {
   void (async () => {
     const text = await fetchDebugReport();
     await navigator.clipboard.writeText(text);
-    setStatus(t("debugCopied", Math.round(text.length / 1024)), false);
+    toast.show(t("debugCopied", Math.round(text.length / 1024)));
   })().catch((err: unknown) => setStatus(err instanceof Error ? err.message : String(err), true));
 });
 
@@ -396,7 +413,7 @@ $("download-debug").addEventListener("click", () => {
     link.download = "ski-assistant-debug.json";
     link.click();
     URL.revokeObjectURL(url);
-    setStatus(t("debugDownloaded"), false);
+    toast.show(t("debugDownloaded"));
   })().catch((err: unknown) => setStatus(err instanceof Error ? err.message : String(err), true));
 });
 
@@ -424,6 +441,7 @@ async function initLanguage(): Promise<void> {
   const autoOption = monthSelect.options[0];
   monthSelect.replaceChildren(...(autoOption ? [autoOption] : []));
   for (const m of [12, 1, 2, 3, 4]) monthSelect.add(new Option(format.month(m), String(m)));
+  $("empty-body").textContent = t("emptyBody", t("btnAnalyse"));
 }
 
 /** Rates only the listings that failed before, and merges them into the report on screen. */
@@ -502,7 +520,7 @@ async function initTheme(): Promise<void> {
   const paint = (): void => {
     applyTheme(document.documentElement, current);
     const { icon, label } = themeButtonLabel(current, tr);
-    themeBtn.textContent = icon;
+    themeBtn.replaceChildren(iconSvg(icon, 18));
     themeBtn.setAttribute("aria-label", label);
     themeBtn.title = label;
   };
@@ -570,7 +588,7 @@ async function renderDeals(): Promise<void> {
 
 /** A Pin/Unpin toggle for one deal; every such button is kept in step by `syncPinButtons`. */
 function pinButton(deal: PinnedDeal): HTMLButtonElement {
-  const button = el("button", "icon pin-btn");
+  const button = el("button", "icon ghost pin-btn");
   button.type = "button";
   button.dataset["pinId"] = deal.id;
   button.dataset["pinName"] = deal.name;
@@ -581,8 +599,9 @@ function pinButton(deal: PinnedDeal): HTMLButtonElement {
 
 /** Filled pin when pinned, outline when not; the tooltip and label say what a click will do. */
 function paintPin(button: HTMLButtonElement, pinned: boolean): void {
+  if (button.getAttribute("aria-pressed") === String(pinned)) return; // unchanged: keep the icon (and any animation) in place
   const label = pinned ? t("unpinButton") : t("pinButton");
-  button.replaceChildren(iconSvg(pinned ? "pinFilled" : "pin", 18));
+  button.replaceChildren(iconSvg(pinned ? "pinFilled" : "pin", 16));
   button.title = label;
   button.setAttribute("aria-pressed", String(pinned));
   button.setAttribute("aria-label", `${label}: ${button.dataset["pinName"] ?? ""}`);
@@ -597,11 +616,26 @@ function syncPinButtons(): void {
 async function togglePin(deal: PinnedDeal): Promise<void> {
   if (pinnedDeals.some((p) => p.id === deal.id)) {
     await pinnedStore.remove(deal.id);
+    toast.show(t("toastUnpinned"), "info");
   } else if ((await pinnedStore.add(deal)) === "full") {
     $<HTMLDetailsElement>("pinned-box").open = true;
     setStatus(t("pinnedFull", MAX_PINNED), false);
+  } else {
+    toast.show(t("toastPinned"));
+    popPinButtons(deal.id);
   }
   await renderPinned();
+}
+
+/** A one-off "pop" on every button for this deal (CSS animation; none with reduced motion). */
+function popPinButtons(id: string): void {
+  for (const button of document.querySelectorAll<HTMLButtonElement>("button[data-pin-id]")) {
+    if (button.dataset["pinId"] !== id) continue;
+    button.classList.remove("pop");
+    void button.offsetWidth; // restart the animation
+    button.classList.add("pop");
+    button.addEventListener("animationend", () => button.classList.remove("pop"), { once: true });
+  }
 }
 
 /** Ids of the pinned deals ticked for comparing, copying or exporting. */
@@ -858,7 +892,7 @@ function renderComparison(chosen: readonly PinnedDeal[]): void {
 $("pinned-copy").addEventListener("click", () => {
   const scope = exportScope();
   if (scope.length === 0) return;
-  void navigator.clipboard.writeText(summaryText(scope, tr, (iso) => format.date(iso))).then(() => compareMessage(t("copiedSummary")));
+  void navigator.clipboard.writeText(summaryText(scope, tr, (iso) => format.date(iso))).then(() => toast.show(t("copiedSummary")));
 });
 
 $("pinned-csv").addEventListener("click", () => {
@@ -870,4 +904,5 @@ $("pinned-csv").addEventListener("click", () => {
   a.download = "ski-pinned-deals.csv";
   a.click();
   URL.revokeObjectURL(url);
+  toast.show(t("toastCsv"));
 });
