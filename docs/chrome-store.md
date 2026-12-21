@@ -1,7 +1,122 @@
 # Chrome Web Store checklist
 
-Preparation notes for publishing to the Chrome Web Store. Nothing has been submitted yet. Items marked **Maintainer** need
+Preparation notes for publishing to the Chrome Web Store. The store item was created in December 2026 (draft). Items marked **Maintainer** need
 the publisher personally (developer account, legal text, real screenshots).
+
+## 0. Dashboard copy-paste pack
+
+Everything for the first submission, tab by tab. Images are in [`docs/store/`](store/) (also in the project files under
+`store-assets/`).
+
+### Package tab
+Upload the **store** zip, `ski-holiday-assistant-<version>.zip` from `npm run package` or a GitHub Release (never the
+`-unpacked.zip`; see [RELEASING.md](../RELEASING.md)).
+
+### Store listing tab
+
+| Field | What to enter |
+|---|---|
+| Description | The long description in section 2 below (paste the quoted text without the `>` marks). |
+| Category | **Travel** (Lifestyle). If Travel isn't offered, **Tools**. |
+| Language | English (United Kingdom). Add other languages later (section 2b). |
+| Store icon (128x128) | [`store/store-icon-128.png`](store/store-icon-128.png) |
+| Global screenshots (1280x800) | [`store/screenshot-1-compare-deals.png`](store/screenshot-1-compare-deals.png), [`store/screenshot-2-map.png`](store/screenshot-2-map.png), [`store/screenshot-3-dark.png`](store/screenshot-3-dark.png), in that order. Leave *Localised screenshots* empty. |
+| Small promo tile (440x280) | [`store/promo-small-440x280.png`](store/promo-small-440x280.png) |
+| Marquee promo tile (1400x560, optional) | [`store/promo-marquee-1400x560.png`](store/promo-marquee-1400x560.png) |
+| Promo video | Leave empty. |
+| Official URL | Leave as "None" (it needs a verified domain). |
+| Homepage URL | `https://github.com/mattwalmsley/ski-holiday-assistant` |
+| Support URL | `https://github.com/mattwalmsley/ski-holiday-assistant/issues` |
+| Mature content | **Off.** |
+
+The screenshots show the real side panel (rendered from the built extension) with example listings and
+illustrative ratings, and say so in a footnote. Replace them with captures from a real results page when you can.
+
+**The GitHub URLs only work for reviewers and users once the repository is public.** Until then, use a public page
+of your own or make the repo public before submitting.
+
+### Privacy tab
+
+The fields below are in the order the dashboard shows them. Each text box takes up to 1,000 characters.
+
+**Single purpose description**
+```
+Analyse ski-holiday listings on the booking-site page the user is viewing and rate each deal for snow reliability, value and what is included, using the user's own AI provider and historical weather data.
+```
+
+**activeTab justification**
+```
+Lets the extension read the booking page the user is looking at, only after they click the toolbar icon and press Analyse. This is how it reads the holiday listings on that page.
+```
+
+**tabs justification**
+```
+Reads the address of the active tab so the side panel knows which booking site and results page it is analysing, and checks the tab is still on the same page before showing results so ratings are never shown for the wrong page. If the user switches on the optional auto-analyse feature, it watches that one tab's address so it can analyse the next results page and pause itself when the user leaves the site. The extension does not read or store browsing history.
+```
+
+**scripting justification**
+```
+Injects the extension's own bundled content script into the booking page, only after the user presses Analyse, to find the listing cards and read their name, resort, dates and price. No remote code is injected and nothing is injected automatically.
+```
+
+**storage justification**
+```
+Saves the user's settings and AI API key, the listing layout learned for each booking site (so the AI is not needed again for that site), the user's preferences and profile, up to 10 pinned deals, and the log of the last run for the optional debug report. Everything is stored on the user's device; Chrome sync is used only if the user switches on the settings backup option.
+```
+
+**sidePanel justification**
+```
+The extension's whole interface is a side panel, opened from the toolbar icon next to the booking page, so the user can compare the rated deals while still browsing the results.
+```
+
+**Host permission justification**
+```
+Required hosts: geocoding-api.open-meteo.com and archive-api.open-meteo.com supply historical snowfall and temperature data for each resort. api.openai.com, generativelanguage.googleapis.com, api.anthropic.com and api.deepseek.com receive the analysis request for the AI provider the user chose with their own API key, and list that provider's models. Optional hosts are never granted at install: https://*/* is requested for one booking site at a time, from the user's click, because the extension works on any ski-holiday booking site and the sites cannot be known in advance; https://www.snowsure.ai/* only if the user switches on the optional SnowSure snow data; http://localhost/* only if the user points the extension at a local AI server such as Ollama.
+```
+
+> **"Because of the host permission, your extension may require an in-depth review that will delay publishing."**
+> This warning appears because the extension can ask for access to any https site (the optional `https://*/*`) and
+> lists several AI provider hosts. It is expected for an extension that works on any booking site. It means the first
+> review will probably take longer than the usual one to three days; Google doesn't promise a time, and a week or more
+> is possible. Clear justifications (above), a working test key (Test instructions tab) and an honest privacy policy
+> are what make that review go smoothly. Later updates that don't add permissions are usually reviewed faster.
+
+**Data usage: "What user data do you plan to collect from users now or in the future?"**
+
+| Checkbox | Tick? | Why |
+|---|---|---|
+| Personally identifiable information | No | No names, emails or ages are read or sent (search birthdates are dropped after counting travellers). |
+| Health information | No | |
+| Financial and payment information | No | Holiday prices are listing data, not the user's finances; pages with payment fields are refused. |
+| Authentication information | **Yes** | The user's own AI API key is stored locally and sent only to their chosen provider. |
+| Personal communications | No | |
+| Location | No | Resort locations only, never the user's location. |
+| Web history | **Yes** | The address (without query string) of the analysed page is sent to the AI provider when it learns a site. Cautious reading. |
+| User activity | No | No clicks, keystrokes or browsing are monitored. |
+| Website content | **Yes** | Listing text and markup are sent to the user's AI provider when they press Analyse. |
+
+**"I certify that the following disclosures are true"**: tick all three (all are true for this extension, and all three
+are required):
+- I do not sell or transfer user data to third parties, apart from the approved use cases
+- I do not use or transfer user data for purposes that are unrelated to my item's single purpose
+- I do not use or transfer user data to determine creditworthiness or for lending purposes
+
+(Sending listing data and the key to the user's own chosen AI provider is the extension's single purpose, which is an approved use.)
+
+**Privacy policy URL**
+```
+https://github.com/mattwalmsley/ski-holiday-assistant/blob/fix/sunweb-card-sampling/PRIVACY.md
+```
+It only opens for reviewers once the repository is public and PR 11 is merged. If you'd rather not make the repo public
+yet, publish the text of [`PRIVACY.md`](../PRIVACY.md) on any public page you control and use that URL instead.
+
+### Test instructions tab
+> The extension needs the user's own AI API key. Settings (gear icon in the side panel) -> choose a provider -> paste the test key provided below -> Save. Then open a ski-holiday results page (for example a search on sunweb.co.uk/ski), click the toolbar icon to open the side panel, and press "Analyse page". Allow access to the site when Chrome asks.
+
+Add a temporary, low-limit key there (revoke it after review). Never put a key in the listing itself.
+
+### Distribution tab
+Start with **Unlisted** (only people with the link) to try the store build, then switch to Public.
 
 ## 1. Assets
 
@@ -11,7 +126,7 @@ the publisher personally (developer account, legal text, real screenshots).
 | Store icon | 128x128 | Done: [`docs/store/store-icon-128.png`](store/store-icon-128.png) |
 | Small promo tile | 440x280 | Done (optional): [`docs/store/promo-small-440x280.png`](store/promo-small-440x280.png) |
 | Marquee promo tile | 1400x560 | Done (optional): [`docs/store/promo-marquee-1400x560.png`](store/promo-marquee-1400x560.png) |
-| Screenshots | 1280x800 (or 640x400), 1–5 | **Maintainer: still needed (required).** Real side panel on a real results page, few overlaid words, no mock-ups. Suggested: (1) compare cards on Sunweb, (2) rating weights in Settings, (3) map with cities and airports, (4) Top 5 deals, (5) dark theme. Crop any personal details. |
+| Screenshots | 1280x800 (or 640x400), 1–5 | Done for the first submission: `docs/store/screenshot-{1,2,3}-*.png` (real panel, example data). **Maintainer: replace with real-page captures when possible.** Real side panel on a real results page, few overlaid words, no mock-ups. Suggested: (1) compare cards on Sunweb, (2) rating weights in Settings, (3) map with cities and airports, (4) Top 5 deals, (5) dark theme. Crop any personal details. |
 
 The marquee tile shows an illustrative card ("Example resort · March"). It is promotional artwork, so don't use it as a screenshot, and make sure the listing text doesn't claim figures it implies.
 
@@ -26,6 +141,7 @@ The marquee tile shows an illustrative card ("Example resort · March"). It is p
 > Open a ski-holiday results page, click Analyse, and compare every deal at a glance: colour-coded mountain ratings for snow-sureness, value, altitude, slope access and what's included, weighted by what matters to you. Snow-sureness is grounded in years of historical weather for your travel month, with the AI's reasoning and red flags a tap away.
 >
 > • Works on any booking site: the extension learns each site's layout once, then reads pages locally.
+> • Ski pass included? Shown for every deal, with a clearly labelled estimate of the pass price when it isn't.
 > • Top 5 deals this session, across different sites.
 > • A map of the resorts on the page, with cities and airports.
 > • Light, dark or system theme.
@@ -42,30 +158,13 @@ Keep third-party names (Claude, ChatGPT, Gemini, DeepSeek) to factual compatibil
 
 The extension ships `_locales/` for 11 locales (see README). The store dashboard takes a separate listing per language, so paste the translated `extDescription` (short description, at most 132 characters; a test enforces this) from `static/_locales/<locale>/messages.json`, and translate the long description above. Chrome Web Store language codes are `en-GB`, `en-US`, `en-CA`, `fr`, `fr-CA`, `es`, `de`, `de-CH`, `de-AT`, `it`, `ca`. **All translations are machine-drafted and need native-speaker review before release**, particularly the regional variants (fr_CA, de_CH, de_AT) and ski terms (lift pass / forfait / Skipass / skipass / forfet). Screenshots should be re-taken per language if you want them localised.
 
-## 3. Privacy policy (draft)
+## 3. Privacy policy
 
-**Maintainer:** publish this on a public URL (e.g. GitHub Pages or a page in the public repo) and paste the URL in the developer dashboard. Put a real contact email in; have it reviewed if you want legal comfort.
-
-> **Ski Holiday Assistant – Privacy Policy** (last updated: DATE)
->
-> **What the extension does with data.** Ski Holiday Assistant analyses ski-holiday listings on the page you are viewing.
->
-> **Data sent to third parties, only on your action.**
-> - *Your chosen AI provider* (Anthropic, OpenAI, Google, DeepSeek, or an endpoint you configure): when you click Analyse or Re-learn (or have enabled auto-analyse for a page you already analysed), the extension sends a reduced sample of the page's listing markup and the extracted listing details (names, locations, dates, prices, board type) together with your API key, which is used as that provider's credential. The provider's own privacy policy applies to that data. The extension does not send cookies, form contents or anything outside the listing area.
-> - *Open-Meteo* (open-meteo.com): resort/place names (geocoding) and coordinates (historical weather) to fetch snow and temperature history. No key or identifier is sent.
-> - *SnowSure* (snowsure.ai), **only if you switch it on** in Settings > Snow data: a request for SnowSure's public resort list, then, for each resort on the analysed page that matches that list, requests for that resort's data using SnowSure's own resort id. No listing text, prices, page content, key or identifier is sent; as with any web request, SnowSure receives your IP address. Replies are cached on your device. SnowSure's terms and privacy policy (snowsure.ai/terms, snowsure.ai/privacy) apply.
-> - *Map tiles (only if you configure a tile URL)*: tile requests go to the provider you entered.
-> - *The booking site's image servers*: listing photos are loaded directly from the site you are viewing, without sending a Referer.
->
-> **Data stored on your device.** Your settings and API key (Chrome extension storage, local), learned page layouts, the latest debug log, preferences, and, in memory only for the browser session, your top deals and the auto-analyse counter. Deals you pin (up to 10: name, resort, price, dates, ratings, photo link, page link and date saved) are kept in Chrome extension local storage on your device until you unpin them or remove the extension; they are never synced, never sent to the AI provider or to us. If you turn on "Back up settings to my Chrome account", your settings including the API key are stored in Chrome sync storage, controlled by your Google account.
->
-> **What we collect.** Nothing. The developer operates no server, receives no data, uses no analytics or advertising and sells no data.
->
-> **Your choices.** You can delete everything by removing the extension, clear a site's learned layout with Re-learn, and turn off sync backup and auto-analyse at any time. Avoid analysing logged-in or checkout pages.
->
-> **Contact.** EMAIL
+The policy is [`PRIVACY.md`](../PRIVACY.md) in the repository root; link its public URL in the Privacy tab (section 0). Keep it in step with what the extension sends whenever a feature adds a new destination.
 
 ## 4. Permission justifications
+
+Background notes; the exact text to paste is in section 0 (Privacy tab).
 
 Paste into the "Privacy practices" tab. Be ready for a reviewer to ask about `tabs` and broad optional hosts.
 
@@ -89,13 +188,14 @@ No remote code: all scripts, Leaflet, and map data are bundled in the package; t
 2. **Make the four AI provider hosts optional** and request only the chosen provider when saving Settings. Fewer install-time warnings ("Read and change data on api.openai.com…"). Also needs a real-browser test.
 
 ## 4b. Data usage disclosures (dashboard form)
+Superseded by the table in section 0 (Privacy tab).
 Likely answers; confirm against the final build:
 - Handles: *Website content* (listing text and markup, sent to the user's AI provider on request) and *Authentication information* (the user's own API key, stored locally). Not collected by the developer.
 - Certify: not sold to third parties, not used for unrelated purposes, not used for creditworthiness/lending.
 
 ## 5. Manifest key and extension ID
 - `static/manifest.json` carries a fixed `key`, which pins the **unpacked** extension ID (`ijoejmaaiijapjbjmdplijgpjkahonlf`) so settings survive reloads.
-- The Web Store assigns its **own** ID and replaces the key. Plan: build the store zip **without** the `key` field (remove it from the packaged manifest only), and expect the store install to have a different ID.
+- The Web Store assigns its **own** ID and replaces the key. `npm run package` builds the store zip **without** the `key` field (removed from the packaged manifest only), so expect the store install to have a different ID. Automated uploads: see [RELEASING.md](../RELEASING.md). Uploading a zip that still has the `key` (the `-unpacked.zip`, a zip of `dist/`, or zips made before 0.6.2) fails with *"key field is not allowed in manifest"*.
 - Consequence: settings and the API key stored by the unpacked version are **not** carried over to the store version. The optional "back up to my Chrome account" setting is the migration path; tell testers.
 - The `key` is a public key and safe in a public repo; it only pins the dev build's ID. Never commit a `.pem` private key (`.gitignore` blocks `*.pem`).
 

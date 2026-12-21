@@ -15,6 +15,8 @@ extracted listings with Open-Meteo historical weather. Stack: TypeScript (strict
     npm install
     npm run check      # tsc --noEmit + vitest run + esbuild -> dist/   (must pass before every commit/PR)
     npm run test       # tests only; `npx vitest run test/schema.test.ts` for one file
+    npm run watch      # rebuild dist/ on save (then Reload the extension card)
+    npm run package    # check + release/ski-holiday-assistant-<version>.zip (store, no `key`) and -unpacked.zip
 
 Load `dist/` at `chrome://extensions` -> Developer mode -> Load unpacked. To pick up a rebuild press **Reload**
 on the extension card; removing the extension wipes its local settings (including the API key).
@@ -40,6 +42,7 @@ on the extension card; removing the extension wipes its local settings (includin
 | `assets/places.json` | Bundled cities and airports (built by `scripts/build-places.py` from Natural Earth). |
 | `test/`, `test/fixtures/` | vitest suites and HTML fixtures. |
 | `docs/` | Brand guide, Chrome Web Store prep, store artwork. |
+| `scripts/release/`, `.github/workflows/release.yml` | Packaging (`lib.mjs`, `package.mjs`) and the Chrome Web Store API v2 client (`cws.mjs`, `publish-cws.mjs`). JS with JSDoc, type-checked via `checkJs`; tests in `test/release.test.ts`. |
 
 ## Coding conventions
 
@@ -69,6 +72,13 @@ Existing fixtures: `crystalski-real.html` is reduced real markup; `sunweb-like.h
 
 Bump `version` in **both** `static/manifest.json` and `package.json` (and `package-lock.json`) for any change that
 alters the built extension. Docs-only changes don't need a bump.
+
+## Releasing
+
+See [RELEASING.md](RELEASING.md). Pushing a tag `v<manifest version>` runs `.github/workflows/release.yml`: check,
+package, GitHub Release with both zips, and Chrome Web Store upload + submit when the `CWS_SERVICE_ACCOUNT_JSON`,
+`CWS_PUBLISHER_ID` and `CWS_EXTENSION_ID` secrets exist (skips cleanly otherwise). A tag that differs from the manifest
+version fails the run. Never commit service-account keys or zips; `release/` is git-ignored.
 
 ## Debugging
 

@@ -33,14 +33,17 @@ Layouts are learned, not hard-coded, so other sites often work. Tested with real
 | Igluski (igluski.com) | Layout learned; analysis retry fix in 0.2.9 awaiting a live re-check |
 
 ## Install (unpacked)
-1. `npm install && npm run check` (needs Node.js 20+; builds into `dist/`), or unzip a release zip from the
+1. `npm install && npm run check` (needs Node.js 20+; builds into `dist/`), or download and unzip
+   `ski-holiday-assistant-<version>-unpacked.zip` from the
    [Releases](https://github.com/mattwalmsley/ski-holiday-assistant/releases) page if one is available.
+   Building releases and the dev loop (`npm run watch`) are in [RELEASING.md](RELEASING.md).
 2. Chrome → `chrome://extensions` → enable **Developer mode** → **Load unpacked** → pick the `dist/` folder.
    To update, press **Reload** on the extension card (don't remove it, or local settings are wiped).
 3. Open **Settings** (⚙ in the panel), choose a provider, paste your API key.
 4. Go to a results page, click the toolbar icon to open the side panel, press **Analyse**.
 
 ## Privacy
+Full policy: [PRIVACY.md](PRIVACY.md).
 - Page content (the layout sample and listing text) is sent to **your chosen AI provider** only when you press Analyse
   (or when you have turned on auto-analyse for the page you analysed). Resort names go to Open-Meteo for weather.
 - **SnowSure (optional, off by default).** If you switch it on in Settings > Snow data, the extension fetches SnowSure's

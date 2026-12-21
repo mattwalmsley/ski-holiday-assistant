@@ -7,7 +7,10 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "build": "node build.mjs",
-    "check": "npm run typecheck && npm run test && npm run build"
+    "watch": "node build.mjs --watch",
+    "check": "npm run typecheck && npm run test && npm run build",
+    "package": "npm run check && node scripts/release/package.mjs",
+    "publish:store": "node scripts/release/publish-cws.mjs"
   },
   "devDependencies": {
     "@types/chrome": "^0.0.300",
@@ -16,6 +19,7 @@
     "@types/topojson-client": "^3.1.5",
     "@types/topojson-specification": "^1.0.5",
     "esbuild": "*",
+    "fflate": "^0.8.4",
     "jsdom": "*",
     "typescript": "*",
     "vitest": "*"
