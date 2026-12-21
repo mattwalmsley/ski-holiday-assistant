@@ -22,7 +22,7 @@ const safeUrl = (url: string): string => {
 export function summaryText(pins: readonly PinnedDeal[], weights: Weights, tr: Translator, formatDate: (iso: string) => string): string {
   const lines = pins.map((p, i) => {
     const bits = [p.name, p.location, p.dates, p.priceText, overallLabel(p, weights)].filter((b): b is string => !!b);
-    const link = safeUrl(p.pageUrl);
+    const link = safeUrl(p.dealUrl ?? p.pageUrl);
     return [`${i + 1}. ${bits.join(" · ")}`, link, tr.t("exportCaveat", formatDate(p.pinnedAt))].filter(Boolean).join("\n   ");
   });
   return [tr.t("exportSummaryTitle"), "", ...lines].join("\n");
@@ -43,7 +43,7 @@ export function pinsCsv(pins: readonly PinnedDeal[], weights: Weights, tr: Trans
     return [
       p.name, p.location ?? "", p.dates ?? "", p.board ?? "", p.priceText ?? "", p.price === null ? "" : String(p.price), p.currency ?? "",
       score === null ? "" : scoreText(score), p.snowScore === null ? "" : scoreText(p.snowScore / 2),
-      safeUrl(p.pageUrl), savedDay(p.pinnedAt), tr.t("exportCaveatShort"),
+      safeUrl(p.dealUrl ?? p.pageUrl), savedDay(p.pinnedAt), tr.t("exportCaveatShort"),
     ];
   });
   return [COLUMNS as readonly string[], ...rows].map((r) => r.map(csvField).join(",")).join("\r\n") + "\r\n";

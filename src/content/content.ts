@@ -4,6 +4,7 @@ import { DomReducer } from "../dom/reducer";
 import { CardWatcher } from "../dom/cardWatcher";
 import type { CardsChangedMessage, ContentRequest, ContentResponse } from "../messages";
 import { SchemaExtractor } from "../schema/extractor";
+import { SameOriginPageReader } from "../enrich/pageText";
 
 type Listener = (message: ContentRequest, sender: chrome.runtime.MessageSender, sendResponse: (response: ContentResponse) => void) => boolean;
 
@@ -61,6 +62,16 @@ function main(): void {
         guarded.__skiAssistantWatcher = watcher;
         sendResponse({ type: "WATCH" });
         break;
+      }
+      case "READ_PAGES": {
+        const reader = new SameOriginPageReader(
+          (url, init) => fetch(url, init), location.origin, (html) => new DOMParser().parseFromString(html, "text/html"),
+        );
+        void reader.read(message.urls).then(
+          (pages) => sendResponse({ type: "READ_PAGES", pages }),
+          () => sendResponse({ type: "READ_PAGES", pages: [] }),
+        );
+        return true; // answered asynchronously
       }
     }
     return false;

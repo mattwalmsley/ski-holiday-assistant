@@ -1345,5 +1345,55 @@
   },
   "loadingResults": {
     "message": "Loading results"
+  },
+  "dealOpenDealTitle": {
+    "message": "Open this deal's own page"
+  },
+  "sectionDealPages": {
+    "message": "Deal pages"
+  },
+  "labelDealPages": {
+    "message": "Read the deals' own pages for more detail when I analyse"
+  },
+  "dealPagesHint": {
+    "message": "Off by default. When on, each analysis reads up to 5 deal pages linked from the results page, only on the same booking site and from inside that tab, as if you had opened them. Their trimmed text (e-mail addresses and phone numbers removed, no links) goes to your AI provider in one extra request, and the facts it finds (board, ski pass, distance to the lifts, what is included) feed the ranking. Pages are read only when you click Analyse, never by auto-analyse or by themselves, and what was read is kept until you close the browser. Checkout, account and sign-in pages are never read. No extra browser permission is needed."
+  },
+  "progDealPages": {
+    "message": "Reading $ARG1$ deal pages for more detail…",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteDealPagesRead": {
+    "message": "Used details from the deal pages of $ARG1$ listings.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteDealPagesFailed": {
+    "message": "$ARG1$ deal pages couldn't be read (some sites only show details with their own scripts).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteDealPagesOtherSite": {
+    "message": "These deals link to another site, so their pages weren't read."
+  },
+  "noteDealPagesNoLinks": {
+    "message": "No links to the deals' own pages were found here, so no deal pages were read."
+  },
+  "noteDealPagesError": {
+    "message": "Couldn't use the deal pages: $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
   }
 }

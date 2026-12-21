@@ -1345,5 +1345,55 @@
   },
   "loadingResults": {
     "message": "Chargement des résultats"
+  },
+  "dealOpenDealTitle": {
+    "message": "Ouvrir la page de cette offre"
+  },
+  "sectionDealPages": {
+    "message": "Pages des offres"
+  },
+  "labelDealPages": {
+    "message": "Lire la page de chaque offre pour plus de détails lors de l'analyse"
+  },
+  "dealPagesHint": {
+    "message": "Désactivé par défaut. Une fois activé, chaque analyse lit jusqu'à 5 pages d'offres liées depuis la page de résultats, uniquement sur le même site de réservation et depuis cet onglet, comme si vous les aviez ouvertes. Leur texte raccourci (sans adresses e-mail, numéros de téléphone ni liens) est envoyé à votre fournisseur d'IA en une requête supplémentaire, et les faits trouvés (pension, forfait, distance aux remontées, ce qui est inclus) améliorent le classement. Les pages ne sont lues que lorsque vous cliquez sur Analyser, jamais par l'analyse automatique ni d'elles-mêmes, et ce qui a été lu est conservé jusqu'à la fermeture du navigateur. Les pages de paiement, de compte et de connexion ne sont jamais lues. Aucune autorisation supplémentaire n'est nécessaire."
+  },
+  "progDealPages": {
+    "message": "Lecture de $ARG1$ pages d'offres pour plus de détails…",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteDealPagesRead": {
+    "message": "Détails repris des pages de $ARG1$ offres.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteDealPagesFailed": {
+    "message": "$ARG1$ pages d'offres n'ont pas pu être lues (certains sites n'affichent les détails qu'avec leurs propres scripts).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteDealPagesOtherSite": {
+    "message": "Ces offres renvoient vers un autre site : leurs pages n'ont pas été lues."
+  },
+  "noteDealPagesNoLinks": {
+    "message": "Aucun lien vers les pages des offres n'a été trouvé ici : aucune page n'a été lue."
+  },
+  "noteDealPagesError": {
+    "message": "Impossible d'utiliser les pages des offres : $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
   }
 }

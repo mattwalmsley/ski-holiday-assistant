@@ -1345,5 +1345,55 @@
   },
   "loadingResults": {
     "message": "Ergebnisse werden geladen"
+  },
+  "dealOpenDealTitle": {
+    "message": "Eigene Seite dieses Angebots öffnen"
+  },
+  "sectionDealPages": {
+    "message": "Angebotsseiten"
+  },
+  "labelDealPages": {
+    "message": "Beim Analysieren die Seiten der Angebote für mehr Details lesen"
+  },
+  "dealPagesHint": {
+    "message": "Standardmäßig aus. Wenn eingeschaltet, liest jede Analyse bis zu 5 Angebotsseiten, die auf der Ergebnisseite verlinkt sind – nur auf derselben Buchungsseite und aus diesem Tab heraus, als hättest du sie geöffnet. Ihr gekürzter Text (ohne E-Mail-Adressen, Telefonnummern und Links) geht in einer zusätzlichen Anfrage an deinen KI-Anbieter, und die gefundenen Fakten (Verpflegung, Skipass, Entfernung zum Lift, Inklusivleistungen) fließen in die Rangfolge ein. Seiten werden nur gelesen, wenn du auf Analysieren klickst, nie durch die automatische Analyse oder von selbst, und das Gelesene bleibt bis zum Schließen des Browsers gespeichert. Bezahl-, Konto- und Anmeldeseiten werden nie gelesen. Es ist keine zusätzliche Berechtigung nötig."
+  },
+  "progDealPages": {
+    "message": "Lese $ARG1$ Angebotsseiten für mehr Details…",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteDealPagesRead": {
+    "message": "Details von den Angebotsseiten von $ARG1$ Angeboten verwendet.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteDealPagesFailed": {
+    "message": "$ARG1$ Angebotsseiten konnten nicht gelesen werden (manche Seiten zeigen Details nur mit ihren eigenen Skripten).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteDealPagesOtherSite": {
+    "message": "Diese Angebote verlinken auf eine andere Website, daher wurden ihre Seiten nicht gelesen."
+  },
+  "noteDealPagesNoLinks": {
+    "message": "Hier wurden keine Links zu den Angebotsseiten gefunden, daher wurde keine gelesen."
+  },
+  "noteDealPagesError": {
+    "message": "Die Angebotsseiten konnten nicht verwendet werden: $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
   }
 }

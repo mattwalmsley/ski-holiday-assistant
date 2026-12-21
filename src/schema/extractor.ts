@@ -1,5 +1,6 @@
 import type { ExtractionDiagnostics, ExtractionResult, ExtractionSchema, FieldRule, Listing } from "../types";
 import { PriceTermsClassifier } from "./priceTerms";
+import { findDealUrl, LINK_FIELDS } from "../dom/dealLink";
 
 const CURRENCIES: Readonly<Record<string, string>> = { "£": "GBP", "€": "EUR", "$": "USD", CHF: "CHF" };
 const PRICE = /(£|€|\$|CHF)\s?(\d[\d.,]*)/;
@@ -21,7 +22,8 @@ export class SchemaExtractor {
     for (const card of cards) {
       const values = this.readFields(card, schema);
       for (const key of Object.keys(values)) fieldHits[key] = (fieldHits[key] ?? 0) + 1;
-      const listing = this.toListing(values, findImageUrl(card));
+      const learnedLink = Object.entries(schema.fields).find(([key]) => LINK_FIELDS.has(key))?.[1];
+      const listing = this.toListing(values, findImageUrl(card), findDealUrl(card, values["name"] ?? null, learnedLink));
       if (listing) listings.push(this.withTerms(listing, card, schema));
     }
     const diagnostics: ExtractionDiagnostics = { cardsMatched: cards.length, fieldHits };
@@ -92,13 +94,15 @@ export class SchemaExtractor {
     return { ...listing, terms };
   }
 
-  private toListing(values: Record<string, string>, imageUrl: string | null): Listing | null {
+  private toListing(values: Record<string, string>, imageUrl: string | null, detailUrl: string | null): Listing | null {
     const name = values["name"];
     if (!name) return null;
 
     const priceText = values["price"] ?? null;
     const parsed = priceText ? this.parsePrice(priceText) : null;
-    const { name: _n, location, dates, board, price: _p, ...rest } = values;
+    const { name: _n, location, dates, board, price: _p, ...others } = values;
+    // The link is a URL for the panel, not listing text: it stays out of extras (which the AI reads).
+    const rest = Object.fromEntries(Object.entries(others).filter(([key]) => !LINK_FIELDS.has(key)));
     return {
       name,
       location: location ?? null,
@@ -109,6 +113,7 @@ export class SchemaExtractor {
       currency: parsed?.currency ?? null,
       extras: rest,
       ...(imageUrl ? { imageUrl } : {}),
+      ...(detailUrl ? { detailUrl } : {}),
     };
   }
 

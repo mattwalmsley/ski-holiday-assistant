@@ -19,8 +19,18 @@ Nothing is sent until you use the extension on a page. Then:
     (for example ability level, priorities and the short note you typed);
   - your API key, as that provider's credential.
 
-  It does not send cookies, form contents, or anything outside the listing area. The provider's own privacy policy
-  and terms apply to what it receives.
+  It does not send cookies, form contents, or anything outside the listing area. The full links to each deal's own
+  page are kept on your device: while learning a layout the AI sees at most a link's path, never its query string. The provider's own privacy policy and terms apply to what it
+  receives.
+- **The booking site itself, and then your AI provider, only if you switch on "Read deal pages"** in Settings (off by
+  default). When you press **Analyse** (never on auto-analyse), the extension opens up to 5 of the deal pages linked
+  from the results page, one at a time, from inside that tab and only on the same site, as if you had clicked them
+  (so the site receives its usual requests and cookies). It never opens links to other sites, or checkout, account or
+  sign-in pages, and skips pages that show password or payment-card fields. Menus, headers, footers and forms are
+  removed, e-mail addresses and phone numbers are masked, and the remaining text (at most about 3,500 characters per
+  page, without the page address) is sent to your AI provider in one extra request, to note the board, ski pass,
+  distance to the lifts and what the price includes. What it found is kept in memory until you close the browser.
+  This needs no extra browser permission.
 - **Open-Meteo** (open-meteo.com): resort or place names (to look up coordinates) and coordinates (to fetch
   historical snow and temperature data). No key or identifier is sent.
 - **SnowSure** (snowsure.ai), **only if you switch it on** in Settings: a request for SnowSure's public resort list, then
@@ -36,11 +46,12 @@ As with any web request, each of these services can see your IP address.
 
 - Your settings and API keys, in Chrome's local extension storage.
 - The page layouts the extension has learned, per site.
-- Your profile and preferences, and up to 10 pinned deals (name, resort, price, dates, ratings, photo link, page link and
-  the date you pinned it), until you unpin them or remove the extension.
+- Your profile and preferences, and up to 10 pinned deals (name, resort, price, dates, ratings, photo link, the links to
+  the results page and to the deal's own page, and the date you pinned it), until you unpin them or remove the extension.
 - The log of the latest run, used for the optional debug report. It contains page HTML from the page you analysed and
   never your API key. It is only shared if you download or copy it yourself.
-- For the current browser session only, in memory: your top deals, the auto-analyse state and the AI request counter.
+- For the current browser session only, in memory: your top deals (with their links), the auto-analyse state, the AI
+  request counter and, if you use "Read deal pages", the details noted from each deal page.
 
 If you switch on **"Back up these settings, including the API key, to my Chrome account"** (off by default), your
 settings, including the API key, are also stored in Chrome sync storage, which your Google account controls.
@@ -54,6 +65,7 @@ decide creditworthiness or for lending.
 ## Your choices
 
 - Analysis runs only when you press a button (or turn on auto-analyse, which pauses itself when you leave the site).
+- "Read deal pages" is off until you switch it on, and only ever runs when you press Analyse.
 - The extension asks for access to each booking site separately, when you first analyse it.
 - Avoid analysing logged-in, account or checkout pages. The extension refuses pages that show password or payment-card
   fields, and pages whose address looks like a checkout or account page.

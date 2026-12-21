@@ -1,4 +1,5 @@
 import type { ContentRequest, ContentResponse } from "../messages";
+import type { ReadPage } from "../enrich/pageText";
 import type { ExtractionResult, ExtractionSchema, PageSample } from "../types";
 import { englishTranslator } from "../i18n/english";
 import type { Translator } from "../i18n/translator";
@@ -28,6 +29,13 @@ export class ChromeTabGateway implements PageGateway {
   /** Starts (or restarts) watching the page for listings added by lazy loading or infinite scroll. */
   async watch(tabId: number, schema: ExtractionSchema, known: number): Promise<void> {
     await this.send(tabId, { type: "WATCH", schema, known });
+  }
+
+  /** Reads deal pages from inside the tab, so they load exactly as the site would serve them to the user. */
+  async readPages(tabId: number, urls: readonly string[]): Promise<readonly ReadPage[]> {
+    const res = await this.send(tabId, { type: "READ_PAGES", urls });
+    if (res.type !== "READ_PAGES") throw new Error((await this.translate()).t("errUnexpectedReply"));
+    return res.pages;
   }
 
   private async send(tabId: number, message: ContentRequest): Promise<ContentResponse> {

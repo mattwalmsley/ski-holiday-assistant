@@ -22,6 +22,7 @@ import { hydrateIcons, iconSvg } from "../ui/icons";
 import { KeyFieldController, ProviderDrafts } from "./providerKeys";
 import { snowSurePreference } from "../snow/chrome";
 import { SNOWSURE_PERMISSION } from "../snow/snowSureSource";
+import { dealPagesPreference } from "../enrich/chrome";
 
 const { settings: repo, preferences } = createChromeSettings();
 const makeLister = (config: ListerConfig) => createModelLister(config, (url, init) => fetch(url, init));
@@ -47,6 +48,9 @@ const toggleKey = $<HTMLButtonElement>("toggleKey");
 const snowSure = $<HTMLInputElement>("snowSure");
 const snowSureStatus = $<HTMLSpanElement>("snowSureStatus");
 const snowSurePref = snowSurePreference();
+const dealPages = $<HTMLInputElement>("dealPages");
+const dealPagesStatus = $<HTMLSpanElement>("dealPagesStatus");
+const dealPagesPref = dealPagesPreference();
 
 let tr: Translator = englishTranslator();
 const t = (key: string, ...subs: ReadonlyArray<string | number>): string => tr.t(key, ...subs);
@@ -195,6 +199,7 @@ async function init(): Promise<void> {
   backup.checked = prefs.backupToAccount;
   tileUrl.value = prefs.tileUrl;
   snowSure.checked = (await snowSurePref.enabled()) && (await chrome.permissions.contains({ origins: [SNOWSURE_PERMISSION] }));
+  dealPages.checked = await dealPagesPref.enabled();
   applyTheme(document.documentElement, prefs.theme);
   coreEditor = new PrioritiesEditor(document, tr, CATEGORIES, { showSource: true, withNote: false });
   profileEditor = new ProfileEditor(document, tr);
@@ -250,6 +255,14 @@ snowSure.addEventListener("change", () => {
   })().catch((err: unknown) => {
     snowSureStatus.textContent = err instanceof Error ? err.message : String(err);
   });
+});
+// Saved at once, like the SnowSure switch. No permission prompt: pages are read from the results tab itself.
+dealPages.addEventListener("change", () => {
+  dealPagesStatus.textContent = "";
+  dealPagesPref.setEnabled(dealPages.checked).then(
+    () => { dealPagesStatus.textContent = t("saved"); },
+    (err: unknown) => { dealPagesStatus.textContent = err instanceof Error ? err.message : String(err); },
+  );
 });
 theme.addEventListener("change", () => applyTheme(document.documentElement, theme.value as ThemePreference));
 

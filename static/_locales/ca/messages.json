@@ -1345,5 +1345,55 @@
   },
   "loadingResults": {
     "message": "S'estan carregant els resultats"
+  },
+  "dealOpenDealTitle": {
+    "message": "Obre la pàgina d'aquesta oferta"
+  },
+  "sectionDealPages": {
+    "message": "Pàgines de les ofertes"
+  },
+  "labelDealPages": {
+    "message": "Llegeix la pàgina de cada oferta per obtenir més detalls en analitzar"
+  },
+  "dealPagesHint": {
+    "message": "Desactivat per defecte. Si l'actives, cada anàlisi llegeix fins a 5 pàgines d'ofertes enllaçades des de la pàgina de resultats, només del mateix lloc de reserves i des d'aquella pestanya, com si les haguessis obert tu. El seu text retallat (sense adreces electròniques, telèfons ni enllaços) s'envia al teu proveïdor d'IA en una petició addicional, i les dades que hi troba (règim, forfet, distància als remuntadors, què inclou) milloren la classificació. Les pàgines només es llegeixen quan fas clic a Analitza, mai amb l'anàlisi automàtica ni per si soles, i el que s'ha llegit es guarda fins que tanques el navegador. Mai es llegeixen pàgines de pagament, de compte ni d'inici de sessió. No cal cap permís addicional."
+  },
+  "progDealPages": {
+    "message": "Llegint $ARG1$ pàgines d'ofertes per obtenir més detalls…",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteDealPagesRead": {
+    "message": "S'han fet servir detalls de les pàgines de $ARG1$ ofertes.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteDealPagesFailed": {
+    "message": "No s'han pogut llegir $ARG1$ pàgines d'ofertes (alguns llocs només mostren els detalls amb els seus propis scripts).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteDealPagesOtherSite": {
+    "message": "Aquestes ofertes enllacen a un altre lloc, així que no se n'han llegit les pàgines."
+  },
+  "noteDealPagesNoLinks": {
+    "message": "No s'han trobat enllaços a les pàgines de les ofertes, així que no se n'ha llegit cap."
+  },
+  "noteDealPagesError": {
+    "message": "No s'han pogut fer servir les pàgines de les ofertes: $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
   }
 }

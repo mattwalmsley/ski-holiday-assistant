@@ -18,7 +18,10 @@ export interface PinnedDeal {
   /** Stable identity: the same listing pinned twice is one pin. */
   readonly id: string;
   readonly site: string;
+  /** The results page the deal was pinned from. */
   readonly pageUrl: string;
+  /** The deal's own page, when known; links open this rather than the results page. */
+  readonly dealUrl?: string;
   readonly name: string;
   readonly location: string | null;
   readonly dates: string | null;
@@ -82,6 +85,7 @@ export function pinFromListing(report: AnalysisReport, index: number, pageUrl: s
     site, pageUrl, name: listing.name, location: listing.location, dates: listing.dates,
     priceText: listing.priceText, price: listing.price, currency: listing.currency,
     ...(listing.board ? { board: listing.board } : {}),
+    ...(listing.detailUrl ? { dealUrl: listing.detailUrl } : {}),
     ratings: Object.fromEntries(Object.entries(ratings).filter((e): e is [string, number] => typeof e[1] === "number")),
     overall: overallRating(ratings, weights),
     snowScore: verdict?.snowScore ?? null,
@@ -98,7 +102,7 @@ export function pinFromListing(report: AnalysisReport, index: number, pageUrl: s
 export function pinFromDeal(deal: Deal, weights: Weights, now: Date = new Date()): PinnedDeal {
   return {
     id: pinnedId(deal.site, deal.name, deal.dates, deal.priceText),
-    site: deal.site, pageUrl: deal.pageUrl, name: deal.name, location: deal.location, dates: deal.dates,
+    site: deal.site, pageUrl: deal.pageUrl, ...(deal.dealUrl ? { dealUrl: deal.dealUrl } : {}), name: deal.name, location: deal.location, dates: deal.dates,
     priceText: deal.priceText, price: deal.price, currency: deal.currency,
     ratings: { ...deal.ratings },
     overall: overallRating(deal.ratings, weights),
@@ -159,8 +163,10 @@ function parsePinned(item: unknown): PinnedDeal | null {
   const latitude = asNumber(r["latitude"]), longitude = asNumber(r["longitude"]);
   const image = asString(r["imageUrl"]);
   const board = asString(r["board"]);
+  const dealUrl = httpUrl(asString(r["dealUrl"]));
   return {
     ...(board ? { board } : {}),
+    ...(dealUrl ? { dealUrl } : {}),
     id, site, pageUrl, name, pinnedAt, ratings,
     location: asString(r["location"]), dates: asString(r["dates"]), priceText: asString(r["priceText"]),
     price: asNumber(r["price"]), currency: asString(r["currency"]),
@@ -170,6 +176,17 @@ function parsePinned(item: unknown): PinnedDeal | null {
     ...(r["locationUnverified"] === true ? { locationUnverified: true } : {}),
     ...parsePinnedPass(r),
   };
+}
+
+/** Stored pins are untrusted: a deal link is kept only when it is a plain http(s) URL. */
+function httpUrl(value: string | null): string | null {
+  if (!value) return null;
+  try {
+    const url = new URL(value);
+    return url.protocol === "https:" || url.protocol === "http:" ? url.href : null;
+  } catch {
+    return null;
+  }
 }
 
 const STATUSES: readonly LiftPassStatus[] = ["included", "not-included", "unknown"];

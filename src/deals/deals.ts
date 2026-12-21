@@ -7,7 +7,10 @@ import { asNumber, asRecord, asString } from "../util";
 /** One analysed listing, kept for the "best deals this session" panel. */
 export interface Deal {
   readonly site: string;
+  /** The results page the deal was seen on. */
   readonly pageUrl: string;
+  /** The deal's own page, when the card linked to one (see findDealUrl). */
+  readonly dealUrl?: string;
   readonly name: string;
   readonly location: string | null;
   readonly dates: string | null;
@@ -50,6 +53,7 @@ export function dealsFromReport(report: AnalysisReport, pageUrl: string, now: Da
     const place = report.climate.find((c) => c.resort === listing.location);
     deals.push({
       ...(listing.imageUrl ? { imageUrl: listing.imageUrl } : {}),
+      ...(listing.detailUrl ? { dealUrl: listing.detailUrl } : {}),
       ...(place ? { latitude: place.latitude, longitude: place.longitude } : {}),
       ...(place?.locationConfidence === "unverified" ? { locationUnverified: true } : {}),
       site, pageUrl, name: listing.name, location: listing.location, dates: listing.dates,

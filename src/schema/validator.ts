@@ -8,7 +8,8 @@ export class SchemaError extends Error {
   }
 }
 
-const MAX_FIELDS = 10;
+/** name, location, price, dates, board, up to 5 extras, and the optional deal `link`. */
+const MAX_FIELDS = 11;
 const MAX_PATTERN_LEN = 200;
 const FIELD_KEY = /^[a-z][a-z0-9_]{0,24}$/;
 /** Nested quantifiers like (a+)+ can trigger catastrophic backtracking. */

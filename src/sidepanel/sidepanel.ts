@@ -25,6 +25,7 @@ import { ExtensionOutlines } from "../map/outlines";
 import { ExtensionPlaces } from "../map/places";
 import { cardId, dealId, dealKey, pinnedElementId, pinsFromDeals, pinsFromPinned, pinsFromReport, type MapPin } from "../map/pins";
 import { DealsStore, dealsFromReport, topDeals } from "../deals/deals";
+import { dealHref } from "../dom/dealLink";
 import { createChromeSettings, localArea, sessionArea } from "../settings/chrome";
 import { buildComparison, MAX_COMPARE, MIN_COMPARE } from "../pinned/compare";
 import { pinsCsv, summaryText } from "../pinned/export";
@@ -103,7 +104,8 @@ async function execute(tabId: number, url: string, type: "ANALYSE" | "RELEARN", 
   lastRun = { tabId, url, type };
   board.clear(); // notices belong to one analysis
   const month = monthSelect.value === "auto" ? null : Number.parseInt(monthSelect.value, 10);
-  const request: PanelRequest = type === "ANALYSE" ? { type, tabId, month } : { type, tabId };
+  const userStarted = mode === "manual";
+  const request: PanelRequest = type === "ANALYSE" ? { type, tabId, month, userStarted } : { type, tabId, userStarted };
   setBusy(true, type === "RELEARN" ? relearnBtn : analyseBtn);
   if (mode === "manual") resultsEl.replaceChildren(skeleton());
   resultsEl.setAttribute("aria-busy", "true");
@@ -292,7 +294,10 @@ function render(report: AnalysisReport): void {
     if (photo) main.append(photo);
     const text = el("div", "card-text");
     const head = el("div", "card-head");
-    head.append(el("h3", undefined, listing.name));
+    const title = el("h3");
+    // Only the deal's own page is worth a link here: the results page is already open in the tab.
+    title.append(listing.detailUrl && lastRun ? dealNameLink(listing.name, listing.detailUrl, lastRun.url, "span") : el("span", undefined, listing.name));
+    head.append(title);
     const cardPin = lastRun ? pinFromListing(report, index, lastRun.url, weights) : null;
     if (cardPin) head.append(pinButton(cardPin));
     if (overall !== null) {
@@ -541,13 +546,19 @@ const pinnedStore = new PinnedStore(localArea());
 let pinnedDeals: PinnedDeal[] = [];
 const dealsList = $<HTMLOListElement>("deals-list");
 
-function safeHttpUrl(url: string): string | null {
-  try {
-    const u = new URL(url);
-    return u.protocol === "https:" || u.protocol === "http:" ? u.href : null;
-  } catch {
-    return null;
-  }
+/**
+ * The deal name as a link to the deal's own page, or (when the card had no link) to the results page scrolled
+ * to the deal. Plain text when neither is a usable http(s) URL.
+ */
+function dealNameLink(name: string, dealUrl: string | undefined, pageUrl: string, fallbackTag: "strong" | "h3" | "span"): HTMLElement {
+  const href = dealHref(dealUrl, pageUrl, name);
+  if (!href) return el(fallbackTag, undefined, name);
+  const a = el("a", "deal-link", name);
+  a.href = href;
+  a.target = "_blank";
+  a.rel = "noopener noreferrer";
+  a.title = t(dealUrl ? "dealOpenDealTitle" : "dealOpenTitle");
+  return a;
 }
 
 async function renderDeals(): Promise<void> {
@@ -566,17 +577,7 @@ async function renderDeals(): Promise<void> {
     const dealPhoto = thumb(d.imageUrl);
     if (dealPhoto) left.append(dealPhoto);
     const info = el("div");
-    const href = safeHttpUrl(d.pageUrl);
-    if (href) {
-      const a = el("a", undefined, d.name);
-      a.href = href;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      a.title = t("dealOpenTitle");
-      info.append(a);
-    } else {
-      info.append(el("strong", undefined, d.name));
-    }
+    info.append(dealNameLink(d.name, d.dealUrl, d.pageUrl, "strong"));
     info.append(el("div", "site", [d.location, d.dates, d.site].filter(Boolean).join(" · ")));
     left.append(info);
     const right = el("div");
@@ -676,17 +677,7 @@ async function renderPinned(): Promise<void> {
     const photo = thumb(p.imageUrl);
     if (photo) main.append(photo);
     const info = el("div");
-    const href = safeHttpUrl(p.pageUrl);
-    if (href) {
-      const a = el("a", undefined, p.name);
-      a.href = href;
-      a.target = "_blank";
-      a.rel = "noopener noreferrer";
-      a.title = t("dealOpenTitle");
-      info.append(a);
-    } else {
-      info.append(el("strong", undefined, p.name));
-    }
+    info.append(dealNameLink(p.name, p.dealUrl, p.pageUrl, "strong"));
     info.append(el("div", "site", [p.location, p.dates, p.priceText, p.site].filter(Boolean).join(" · ")));
     const overall = pinnedScore(p, weights);
     if (overall !== null) {
@@ -868,7 +859,7 @@ function renderComparison(chosen: readonly PinnedDeal[]): void {
   for (const p of chosen) {
     const th = el("th");
     th.scope = "col";
-    th.textContent = p.name;
+    th.append(dealNameLink(p.name, p.dealUrl, p.pageUrl, "span"));
     head.append(th);
   }
   const thead = el("thead");
