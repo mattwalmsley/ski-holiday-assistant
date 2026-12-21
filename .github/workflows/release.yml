@@ -1,0 +1,83 @@
+# Builds the extension zip, attaches it to a GitHub Release, and (if set up) sends it to the Chrome Web Store.
+#
+# Normal release: bump the version, merge, then push a tag that matches it:
+#     git tag v0.6.3 && git push origin v0.6.3
+# Or run it by hand: Actions tab -> "Release" -> "Run workflow". See RELEASING.md for the full walkthrough.
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      github_release:
+        description: "Also create a GitHub Release (tag v<manifest version> on this commit)"
+        type: boolean
+        default: false
+      store:
+        description: "Chrome Web Store: skip, upload as a draft, or upload and submit for review"
+        type: choice
+        options: [skip, upload, publish]
+        default: skip
+
+permissions:
+  contents: write # create the release and its tag
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      # Typecheck, tests, build, then zip. Fails if a pushed tag doesn't match static/manifest.json.
+      - name: Check and package
+        id: pkg
+        run: npm run package
+
+      - name: Keep the zips as a workflow artifact
+        uses: actions/upload-artifact@v7
+        with:
+          name: ski-holiday-assistant-${{ steps.pkg.outputs.version }}
+          path: release/*.zip
+          if-no-files-found: error
+
+      - name: Create or update the GitHub Release
+        if: github.event_name == 'push' || inputs.github_release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: v${{ steps.pkg.outputs.version }}
+          STORE_ZIP: ${{ steps.pkg.outputs.store_zip }}
+          UNPACKED_ZIP: ${{ steps.pkg.outputs.unpacked_zip }}
+        run: |
+          # A manual run must not attach new files to a tag that points at an older commit.
+          existing=$(git ls-remote --tags origin "refs/tags/$TAG" | cut -f1)
+          if [ -n "$existing" ] && [ "$existing" != "$GITHUB_SHA" ] && [ "$GITHUB_REF_TYPE" != "tag" ]; then
+            echo "::error::Tag $TAG already exists on another commit. Bump the version in static/manifest.json and package.json first."
+            exit 1
+          fi
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            gh release upload "$TAG" "$STORE_ZIP" "$UNPACKED_ZIP" --clobber
+          else
+            gh release create "$TAG" "$STORE_ZIP" "$UNPACKED_ZIP" --target "$GITHUB_SHA" --title "$TAG" --generate-notes
+          fi
+
+      # Skips with a notice (and still succeeds) until the three CWS_* secrets exist. See RELEASING.md.
+      - name: Chrome Web Store
+        if: github.event_name == 'push' || inputs.store != 'skip'
+        env:
+          CWS_SERVICE_ACCOUNT_JSON: ${{ secrets.CWS_SERVICE_ACCOUNT_JSON }}
+          CWS_PUBLISHER_ID: ${{ secrets.CWS_PUBLISHER_ID }}
+          CWS_EXTENSION_ID: ${{ secrets.CWS_EXTENSION_ID }}
+          MODE: ${{ inputs.store == 'upload' && '--upload-only' || '' }}
+        run: node scripts/release/publish-cws.mjs "${{ steps.pkg.outputs.store_zip }}" $MODE
