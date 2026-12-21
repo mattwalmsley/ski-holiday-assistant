@@ -15,6 +15,7 @@ import type { SettingsRepository } from "../settings/repository";
 import { PageGuard, type BlockReason } from "../context/pageGuard";
 import { EMPTY_SEARCH_CONTEXT } from "../context/searchContext";
 import { PriceTermsClassifier } from "../schema/priceTerms";
+import { withSiteLiftPass } from "../pass/liftPass";
 import { MeteredLlm, type UsageMeter } from "../llm/usage";
 import { normaliseUrl } from "../auto/runTracker";
 import type {
@@ -160,7 +161,7 @@ export class AnalysisService {
     await this.ensureSamePage(tabId, startUrl, tr);
 
     const search = sample.search ?? EMPTY_SEARCH_CONTEXT;
-    const listings = result.listings.map((l) => this.withSearchTerms(l, search));
+    const listings = result.listings.map((l) => this.withSearchTerms(l, search, sample.host));
     const monthFromSearch = month === null && search.month !== null;
     const travelMonth = month ?? search.month;
     debug.record("search-context", { search, travelMonth, monthFromSearch });
@@ -202,10 +203,11 @@ export class AnalysisService {
     }
   }
 
-  private withSearchTerms(listing: Listing, search: typeof EMPTY_SEARCH_CONTEXT): Listing {
+  /** Fills price terms from the search URL, and the lift pass from the site's standard terms when the card is silent. */
+  private withSearchTerms(listing: Listing, search: typeof EMPTY_SEARCH_CONTEXT, host: string): Listing {
     if (!listing.terms) return listing;
     const terms = (this.deps.terms ?? new PriceTermsClassifier()).withSearch(listing.terms, listing.price, search);
-    return { ...listing, terms };
+    return { ...listing, terms: withSiteLiftPass(terms, host) };
   }
 
   private rememberLoad(loadKey: string): void {

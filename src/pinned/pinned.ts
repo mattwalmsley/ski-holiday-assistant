@@ -3,6 +3,7 @@ import type { Deal } from "../deals/deals";
 import type { StorageAreaLike } from "../settings/repository";
 import type { AnalysisReport } from "../types";
 import { asNumber, asRecord, asString } from "../util";
+import { priceWithPass, resolveLiftPass, type LiftPassInfo, type LiftPassSource, type LiftPassStatus } from "../pass/liftPass";
 
 /** The most deals a user can pin; reaching it is reported, never silently evicting an older pin. */
 export const MAX_PINNED = 10;
@@ -23,6 +24,8 @@ export interface PinnedDeal {
   readonly priceText: string | null;
   readonly price: number | null;
   readonly currency: string | null;
+  /** Board basis as the listing showed it ("Half Board"), when known. */
+  readonly board?: string;
   /** 1-5 stars per category at the time, for the categories that had data. */
   readonly ratings: Readonly<Record<string, number>>;
   /** Weighted overall (1-5) at the time of pinning, or null. */
@@ -33,8 +36,20 @@ export interface PinnedDeal {
   readonly latitude?: number;
   readonly longitude?: number;
   readonly locationUnverified?: boolean;
+  /** Whether the price included the ski pass, and the AI's pass estimate if not, at the time of pinning. */
+  readonly liftPass?: LiftPassInfo;
+  /** Per-person price with the ski pass (the plain price when it was included); absent when unknown. */
+  readonly withPassPerPerson?: number;
+  /** withPassPerPerson contains an AI estimate. */
+  readonly withPassEstimated?: boolean;
   /** ISO timestamp. */
   readonly pinnedAt: string;
+}
+
+/** "4/5" style score for text exports: the weighted overall when saved, otherwise the snow score on the same 1-5 scale. */
+export function overallLabel(p: PinnedDeal, snowWord = "snow"): string | null {
+  if (p.overall !== null) return `${Math.round(p.overall * 10) / 10}/5`;
+  return p.snowScore !== null ? `${Math.round(p.snowScore / 2 * 10) / 10}/5 ${snowWord}` : null;
 }
 
 export const pinnedId = (site: string, name: string, dates: string | null, priceText: string | null): string =>
@@ -53,16 +68,21 @@ export function pinFromListing(report: AnalysisReport, index: number, pageUrl: s
   const ratings = ratingsFor(report, index);
   const place = report.climate.find((c) => c.resort === listing.location);
   const verdict = report.verdicts.find((v) => v.index === index);
+  const liftPass = verdict?.liftPass ?? resolveLiftPass(listing.terms, null, listing.currency);
+  const withPass = priceWithPass(listing.terms, liftPass);
   return {
     id: pinnedId(site, listing.name, listing.dates, listing.priceText),
     site, pageUrl, name: listing.name, location: listing.location, dates: listing.dates,
     priceText: listing.priceText, price: listing.price, currency: listing.currency,
+    ...(listing.board ? { board: listing.board } : {}),
     ratings: Object.fromEntries(Object.entries(ratings).filter((e): e is [string, number] => typeof e[1] === "number")),
     overall: overallRating(ratings, weights),
     snowScore: verdict?.snowScore ?? null,
     ...(listing.imageUrl ? { imageUrl: listing.imageUrl } : {}),
     ...(place ? { latitude: place.latitude, longitude: place.longitude } : {}),
     ...(place?.locationConfidence === "unverified" ? { locationUnverified: true } : {}),
+    liftPass,
+    ...(withPass?.perPerson != null ? { withPassPerPerson: withPass.perPerson, withPassEstimated: withPass.estimated } : {}),
     pinnedAt: now.toISOString(),
   };
 }
@@ -131,7 +151,9 @@ function parsePinned(item: unknown): PinnedDeal | null {
   }
   const latitude = asNumber(r["latitude"]), longitude = asNumber(r["longitude"]);
   const image = asString(r["imageUrl"]);
+  const board = asString(r["board"]);
   return {
+    ...(board ? { board } : {}),
     id, site, pageUrl, name, pinnedAt, ratings,
     location: asString(r["location"]), dates: asString(r["dates"]), priceText: asString(r["priceText"]),
     price: asNumber(r["price"]), currency: asString(r["currency"]),
@@ -139,5 +161,25 @@ function parsePinned(item: unknown): PinnedDeal | null {
     ...(image ? { imageUrl: image } : {}),
     ...(latitude !== null && longitude !== null ? { latitude, longitude } : {}),
     ...(r["locationUnverified"] === true ? { locationUnverified: true } : {}),
+    ...parsePinnedPass(r),
+  };
+}
+
+const STATUSES: readonly LiftPassStatus[] = ["included", "not-included", "unknown"];
+const SOURCES: readonly LiftPassSource[] = ["page", "site", "ai"];
+
+/** Stored pins are untrusted JSON (and older pins have none of this): keep only well-formed pass data. */
+function parsePinnedPass(r: Readonly<Record<string, unknown>>): Pick<PinnedDeal, "liftPass" | "withPassPerPerson" | "withPassEstimated"> {
+  const pass = asRecord(r["liftPass"]);
+  const status = STATUSES.find((s) => s === pass?.["status"]);
+  if (!pass || !status) return {};
+  const source = SOURCES.find((s) => s === pass["source"]) ?? null;
+  const est = asRecord(pass["estimate"]);
+  const perPerson = asNumber(est?.["perPerson"]), days = asNumber(est?.["days"]), currency = asString(est?.["currency"]);
+  const estimate = perPerson !== null && days !== null && currency ? { perPerson, days, currency } : undefined;
+  const withPass = asNumber(r["withPassPerPerson"]);
+  return {
+    liftPass: { status, source, ...(estimate ? { estimate } : {}) },
+    ...(withPass !== null ? { withPassPerPerson: withPass, withPassEstimated: r["withPassEstimated"] === true } : {}),
   };
 }

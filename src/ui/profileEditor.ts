@@ -6,6 +6,7 @@ import {
 import { ALL_CATEGORIES, WEIGHT_LEVELS } from "../compare/ratings";
 import type { SuggestedSettings } from "../compare/suggest";
 import type { Translator } from "../i18n/translator";
+import { iconSvg, type IconName } from "./icons";
 import { PrioritiesEditor } from "./priorities";
 
 /** Everything the profile box edits. Weights cover the personal priorities only. */
@@ -29,14 +30,17 @@ const BOARD_LABELS: Readonly<Record<BoardFilter, string>> = {
 };
 
 /**
- * The traveller's profile: a preset, discipline and ability, hard filters, and (behind "Customise")
+ * The traveller's profile: a trip-type preset (a row of icon tiles), discipline and ability, hard filters, and (behind "Customise")
  * the weighted priorities and note. Shared by the side panel and Settings. A preset sets the
  * selectors in one click and tucks the detail away; touching a selector by hand returns to "Custom".
  */
 export class ProfileEditor {
   private readonly priorities: PrioritiesEditor;
   private listener: (state: ProfileState) => void = () => undefined;
-  private preset!: HTMLSelectElement;
+  /** Id of the chosen preset, "" = custom. */
+  private presetId = "";
+  private presetTiles: HTMLButtonElement[] = [];
+  private presetHint!: HTMLElement;
   private discipline!: HTMLSelectElement;
   private ability!: HTMLSelectElement;
   private maxPrice!: HTMLInputElement;
@@ -72,9 +76,7 @@ export class ProfileEditor {
       return label;
     };
 
-    this.preset = el("select");
-    this.preset.add(new Option(this.tr.t("presetCustom"), ""));
-    for (const p of PRESETS) this.preset.add(new Option(this.tr.t(p.labelKey), p.id));
+    const chooser = this.buildPresetChooser(el);
     this.discipline = el("select");
     for (const d of DISCIPLINES) this.discipline.add(new Option(this.tr.t(disciplineKey(d)), d));
     this.ability = el("select");
@@ -126,13 +128,12 @@ export class ProfileEditor {
     this.conflictsEl = el("div", "profile-conflicts");
     this.conflictsEl.setAttribute("aria-live", "polite");
 
-    container.append(field("profilePreset", this.preset), pair, filters, this.customise, this.conflictsEl);
+    container.append(chooser, pair, filters, this.customise, this.conflictsEl);
     this.write(state);
     filters.open = hasFilters(state.filters);
     this.customise.open = state.preset === "";
     this.lastNote = state.note;
 
-    this.preset.addEventListener("change", () => this.pickPreset());
     for (const control of [this.discipline, this.ability]) control.addEventListener("change", () => this.manualChange());
     this.priorities.onChange(() => {
       const note = this.priorities.readNote();
@@ -149,7 +150,7 @@ export class ProfileEditor {
   read(): ProfileState {
     const maxPrice = Number.parseInt(this.maxPrice.value, 10);
     return {
-      preset: this.preset.value,
+      preset: this.presetId,
       discipline: isDiscipline(this.discipline.value) ? this.discipline.value : "both",
       ability: isAbility(this.ability.value) ? this.ability.value : "intermediate",
       filters: {
@@ -163,7 +164,7 @@ export class ProfileEditor {
   }
 
   private write(state: ProfileState): void {
-    this.preset.value = state.preset;
+    this.showPreset(state.preset);
     this.discipline.value = state.discipline;
     this.ability.value = state.ability;
     this.maxPrice.value = state.filters.maxPrice === null ? "" : String(state.filters.maxPrice);
@@ -179,20 +180,79 @@ export class ProfileEditor {
 
   /** A selector changed by hand: the preset no longer describes the settings. */
   private manualChange(): void {
-    this.preset.value = "";
+    this.showPreset("");
     this.emit();
   }
 
-  private pickPreset(): void {
-    const preset = findPreset(this.preset.value);
+  /**
+   * The starting points as a radio group of icon tiles (Custom last), with a line under them saying
+   * who the chosen one suits. Arrow keys move between tiles, as in any radio group.
+   */
+  private buildPresetChooser(el: <K extends keyof HTMLElementTagNameMap>(tag: K, cls?: string) => HTMLElementTagNameMap[K]): HTMLElement {
+    const wrap = el("div", "profile-field profile-presets");
+    const caption = el("span");
+    caption.id = `profile-preset-label-${++chooserCounter}`;
+    caption.textContent = this.tr.t("profilePreset");
+    const grid = el("div", "preset-grid");
+    grid.setAttribute("role", "radiogroup");
+    grid.setAttribute("aria-labelledby", caption.id);
+    const choices: { id: string; labelKey: string; hintKey: string; icon: IconName }[] = [
+      ...PRESETS.map((p) => ({ id: p.id, labelKey: p.labelKey, hintKey: p.hintKey, icon: p.icon })),
+      { id: "", labelKey: "presetCustom", hintKey: "presetCustomHint", icon: "tune" },
+    ];
+    this.presetTiles = choices.map((choice) => {
+      const tile = el("button", "preset-tile");
+      tile.type = "button";
+      tile.dataset["preset"] = choice.id;
+      tile.dataset["hint"] = this.tr.t(choice.hintKey);
+      tile.setAttribute("role", "radio");
+      tile.title = this.tr.t(choice.hintKey);
+      const label = el("span", "preset-label");
+      label.textContent = this.tr.t(choice.labelKey);
+      tile.append(iconSvg(choice.icon, 22), label);
+      tile.addEventListener("click", () => this.pickPreset(choice.id));
+      tile.addEventListener("keydown", (event) => this.moveFocus(event, tile));
+      return tile;
+    });
+    grid.append(...this.presetTiles);
+    this.presetHint = el("p", "hint preset-hint");
+    this.presetHint.setAttribute("aria-live", "polite");
+    wrap.append(caption, grid, this.presetHint);
+    return wrap;
+  }
+
+  private moveFocus(event: KeyboardEvent, tile: HTMLButtonElement): void {
+    const step = event.key === "ArrowRight" || event.key === "ArrowDown" ? 1 : event.key === "ArrowLeft" || event.key === "ArrowUp" ? -1 : 0;
+    if (step === 0) return;
+    event.preventDefault();
+    const tiles = this.presetTiles;
+    const next = tiles[(tiles.indexOf(tile) + step + tiles.length) % tiles.length];
+    next?.focus();
+    next?.click();
+  }
+
+  /** Marks the tile for `id` as chosen (unknown ids show Custom) without changing any setting. */
+  private showPreset(id: string): void {
+    this.presetId = findPreset(id) ? id : "";
+    for (const tile of this.presetTiles) {
+      const chosen = tile.dataset["preset"] === this.presetId;
+      tile.setAttribute("aria-checked", String(chosen));
+      tile.tabIndex = chosen ? 0 : -1;
+      if (chosen) this.presetHint.textContent = tile.dataset["hint"] ?? "";
+    }
+  }
+
+  private pickPreset(id: string): void {
+    const preset = findPreset(id);
+    this.showPreset(id);
     if (!preset) {
       this.customise.open = true;
       this.emit();
       return;
     }
-    this.discipline.value = preset.discipline;
+    if (preset.discipline) this.discipline.value = preset.discipline;
     this.ability.value = preset.ability;
-    this.priorities.setWeights(presetWeights(preset));
+    this.priorities.setWeights(presetWeights(preset, isDiscipline(this.discipline.value) ? this.discipline.value : "both"));
     this.customise.open = false;
     this.emit();
   }
@@ -295,6 +355,8 @@ export class ProfileEditor {
     this.suggestEl.append(title, list, apply, cancel);
   }
 }
+
+let chooserCounter = 0;
 
 const hasFilters = (f: Filters): boolean => f.maxPrice !== null || f.skiInOut || f.board !== "any";
 

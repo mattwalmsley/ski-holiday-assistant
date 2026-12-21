@@ -35,7 +35,7 @@ Legend: ✅ done · 🟡 partly · ⬜ not started. This replaces the earlier sc
 
 ## Phase 1 – Personal fit (skill, discipline, presets) ✅ built in 0.4.0 (needs real-browser check)
 - Discipline (ski / snowboard / both) and ability (beginner / intermediate / advanced) as first-class inputs, stored locally, passed to the analyser and used in slope-access scoring.
-- Presets ("Intermediate snowboarder", "Family with young kids", "Après-focused group", "Beginner couple") that set the selectors in one click.
+- Presets that set the selectors in one click. Since 0.5.1 these are generic trip types shown as icon tiles (Beginners, Couple, Family, Friends, Après, Experts, Custom); they set ability and priorities but keep the rider's own ski/snowboard choice. Old saved preset ids migrate to the preset with identical settings, otherwise Custom.
 - Optional: "Suggest settings from my note" – the LLM maps the free-text box onto the selectors; the user confirms before applying.
 - Split hard filters (budget cap, ski-in/ski-out, board type; max transfer time waits for Phase 6) from soft priorities (weights). Filters remove deals; weights rank them.
 - Collapse the 12 dropdowns behind "Customise" once a preset is chosen.
@@ -43,7 +43,7 @@ Legend: ✅ done · 🟡 partly · ⬜ not started. This replaces the earlier sc
 - One rating scale everywhere.
 - **Done when:** switching discipline/ability visibly changes slope-access reasoning and ranking, and a stated profile can't contradict the selectors without a prompt.
 
-## Phase 2 – Compare and share
+## Phase 2 – Compare and share  ✅ built in 0.5.0 (needs real-browser check)
 - Compare view for pinned deals: 2–4 side by side; rows = ratings, price, dates, board, resort facts; differences highlighted; best-in-row marked.
 - Share: "Copy summary" for a group chat (plain text with name, dates, price, score, link) and CSV export of pins. Optional PDF later.
 - Pins stay local-only and are never sent to the AI.

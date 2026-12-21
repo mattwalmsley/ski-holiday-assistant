@@ -58,7 +58,7 @@ describe("locale files", () => {
 
   it("only uses keys the code and pages ask for (no dead translations)", () => {
     const source = ["src/sidepanel/sidepanel.ts", "src/options/options.ts", "src/analysis/analyser.ts", "src/background/service.ts",
-      "src/background/tabGateway.ts", "src/theme.ts", "src/compare/ratings.ts", "src/ui/mountainRating.ts", "src/compare/interests.ts", "src/ui/priorities.ts", "src/ui/profileEditor.ts", "src/compare/profile.ts", "src/ui/notices.ts", "src/ui/keyStatus.ts", "src/sidepanel/reliabilityPanel.ts", "src/snow/breakdownView.ts", "static/sidepanel.html", "static/options.html", "static/manifest.json"]
+      "src/background/tabGateway.ts", "src/theme.ts", "src/compare/ratings.ts", "src/ui/mountainRating.ts", "src/compare/interests.ts", "src/ui/priorities.ts", "src/ui/profileEditor.ts", "src/pinned/compare.ts", "src/pinned/export.ts", "src/compare/profile.ts", "src/ui/notices.ts", "src/ui/keyStatus.ts", "src/sidepanel/reliabilityPanel.ts", "src/snow/breakdownView.ts", "src/ui/liftPassView.ts", "static/sidepanel.html", "static/options.html", "static/manifest.json"]
       .map((f) => readFileSync(f, "utf8")).join("\n");
     const unused = Object.keys(DEFAULT_MESSAGES).filter((key) => !source.includes(key) && !["unitSystem", "languageEnglishName"].includes(key));
     expect(unused).toEqual([]);

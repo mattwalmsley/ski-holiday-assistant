@@ -777,19 +777,46 @@
     "message": "Punt de partida"
   },
   "presetCustom": {
-    "message": "Personalitzat"
+    "message": "A mida"
   },
-  "presetIntermediateBoarder": {
-    "message": "Surfista de neu de nivell intermedi"
+  "presetCustomHint": {
+    "message": "La teva barreja: ajusta tu mateix les prioritats a sota."
   },
-  "presetFamilyYoungKids": {
-    "message": "Família amb nens petits"
+  "presetBeginners": {
+    "message": "Principiants"
   },
-  "presetApresGroup": {
-    "message": "Grup centrat en l'après-ski"
+  "presetBeginnersHint": {
+    "message": "Primer cop o aprenent: pistes suaus i bones escoles d'esquí."
   },
-  "presetBeginnerCouple": {
-    "message": "Parella de principiants"
+  "presetCouple": {
+    "message": "Parella"
+  },
+  "presetCoupleHint": {
+    "message": "Tots dos: bon menjar, un poble tranquil, spa i comoditat."
+  },
+  "presetFamily": {
+    "message": "Família"
+  },
+  "presetFamilyHint": {
+    "message": "Amb nens: escola d'esquí infantil, pistes fàcils i estació familiar."
+  },
+  "presetFriends": {
+    "message": "Amics"
+  },
+  "presetFriendsHint": {
+    "message": "Grup variat: animat però divers, amb bon menjar i coses per fer."
+  },
+  "presetApres": {
+    "message": "Après-ski"
+  },
+  "presetApresHint": {
+    "message": "Per fer festa: après-ski animat, bars i vida nocturna."
+  },
+  "presetKeen": {
+    "message": "Experts"
+  },
+  "presetKeenHint": {
+    "message": "Segurs a qualsevol pista: pendents forts, gran domini i fora pista."
   },
   "labelDiscipline": {
     "message": "Practica"
@@ -1165,5 +1192,135 @@
   },
   "keyWrongShape": {
     "message": "No sembla una clau d'aquest proveïdor, així que no s'ha enviat. Comprova que has triat el proveïdor correcte."
+  },
+  "cmpButton": {
+    "message": "Compara"
+  },
+  "cmpHint": {
+    "message": "Marca de 2 a 4 ofertes fixades per comparar-les. Copia i Exporta fan servir les marcades, o totes si no n'hi ha cap."
+  },
+  "cmpPrice": {
+    "message": "Preu"
+  },
+  "cmpDates": {
+    "message": "Dates"
+  },
+  "cmpBoard": {
+    "message": "Règim"
+  },
+  "cmpVillageAlt": {
+    "message": "Altitud del poble"
+  },
+  "cmpTopAlt": {
+    "message": "Altitud màx. de remuntadors"
+  },
+  "cmpVertical": {
+    "message": "Desnivell"
+  },
+  "cmpGlacier": {
+    "message": "Esquí en glacera"
+  },
+  "cmpBest": {
+    "message": "Millor"
+  },
+  "cmpClose": {
+    "message": "Tanca"
+  },
+  "cmpDiffNote": {
+    "message": "Les files ombrejades difereixen entre ofertes. Els preus només s'ordenen si tots són a la mateixa moneda."
+  },
+  "cmpPickMore": {
+    "message": "Marca almenys 2 i com a màxim 4 ofertes per comparar."
+  },
+  "cmpSelect": {
+    "message": "Selecciona $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "copySummary": {
+    "message": "Copia el resum"
+  },
+  "copiedSummary": {
+    "message": "Copiat"
+  },
+  "exportCsv": {
+    "message": "Exporta CSV"
+  },
+  "exportSummaryTitle": {
+    "message": "Ofertes d'esquí que estic considerant"
+  },
+  "exportCaveat": {
+    "message": "Desada el $ARG1$ – el preu pot haver canviat",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "exportCaveatShort": {
+    "message": "Preu desat – pot haver canviat"
+  },
+  "passIncluded": {
+    "message": "Forfet inclòs"
+  },
+  "passNotIncluded": {
+    "message": "Forfet no inclòs"
+  },
+  "passUnknown": {
+    "message": "Forfet no indicat"
+  },
+  "passSrcPage": {
+    "message": "segons l'anunci"
+  },
+  "passSrcSite": {
+    "message": "paquet estàndard del lloc"
+  },
+  "passSrcAi": {
+    "message": "criteri de la IA, comprova-ho al lloc"
+  },
+  "passEstimate": {
+    "message": "Estimació IA: forfet ≈ $ARG1$ p.p., $ARG2$ dies",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "passEstimateTitle": {
+    "message": "Estimació de la teva IA del preu públic del forfet de l'estació. No prové del lloc de reserves: comprova-ho abans de reservar."
+  },
+  "passWithPass": {
+    "message": "≈ $ARG1$ p.p. amb forfet",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "passWithPassTotal": {
+    "message": "≈ $ARG1$ p.p. amb forfet ($ARG2$ en total)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "passAiTag": {
+    "message": "estimació IA"
+  },
+  "cmpSkiPass": {
+    "message": "Forfet"
+  },
+  "cmpWithPass": {
+    "message": "Preu p.p. amb forfet"
   }
 }

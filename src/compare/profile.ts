@@ -1,6 +1,7 @@
 import { INTEREST_CATEGORIES } from "./interests";
 import type { Ratings, Weights } from "./ratings";
 import type { AnalysisReport, Listing } from "../types";
+import type { IconName } from "../ui/icons";
 
 export const DISCIPLINES = ["ski", "snowboard", "both"] as const;
 export type Discipline = (typeof DISCIPLINES)[number];
@@ -31,28 +32,59 @@ export interface ProfileSelection {
 
 export const DEFAULT_SELECTION: ProfileSelection = { discipline: "both", ability: "intermediate" };
 
-/** A one-click starting point: sets discipline, ability and which priorities count. Filters are never touched. */
-export interface Preset extends ProfileSelection {
+/** A one-click starting point for the kind of trip: sets ability and which priorities count. Filters are never touched. */
+export interface Preset {
   readonly id: string;
   readonly labelKey: string;
+  /** One line on who it suits, shown under the chooser. */
+  readonly hintKey: string;
+  readonly icon: IconName;
+  readonly ability: Ability;
+  /** Left out: the traveller's own Rides choice is kept, because skiers and snowboarders take every kind of trip. */
+  readonly discipline?: Discipline;
   /** Interest weights 0-3; every interest not listed is switched off. */
   readonly interests: Readonly<Record<string, number>>;
 }
 
 export const PRESETS: readonly Preset[] = [
-  { id: "intermediateBoarder", labelKey: "presetIntermediateBoarder", discipline: "snowboard", ability: "intermediate", interests: { snowboard: 3, apres: 1, food: 1 } },
-  { id: "familyYoungKids", labelKey: "presetFamilyYoungKids", discipline: "both", ability: "beginner", interests: { family: 3, beginners: 3, quiet: 1, food: 1 } },
-  { id: "apresGroup", labelKey: "presetApresGroup", discipline: "both", ability: "intermediate", interests: { apres: 3, bars: 3, food: 1 } },
-  { id: "beginnerCouple", labelKey: "presetBeginnerCouple", discipline: "both", ability: "beginner", interests: { beginners: 3, quiet: 2, food: 2, wellness: 1 } },
+  { id: "beginners", labelKey: "presetBeginners", hintKey: "presetBeginnersHint", icon: "school", ability: "beginner", interests: { beginners: 3, food: 1, quiet: 1 } },
+  { id: "couple", labelKey: "presetCouple", hintKey: "presetCoupleHint", icon: "favorite", ability: "intermediate", interests: { food: 3, quiet: 2, wellness: 2, luxury: 1 } },
+  { id: "family", labelKey: "presetFamily", hintKey: "presetFamilyHint", icon: "familyRestroom", ability: "intermediate", interests: { family: 3, beginners: 2, quiet: 1, food: 1 } },
+  { id: "friends", labelKey: "presetFriends", hintKey: "presetFriendsHint", icon: "groups", ability: "intermediate", interests: { apres: 2, food: 2, bars: 1, offslope: 1 } },
+  { id: "apres", labelKey: "presetApres", hintKey: "presetApresHint", icon: "nightlife", ability: "intermediate", interests: { apres: 3, bars: 3, food: 1 } },
+  { id: "keen", labelKey: "presetKeen", hintKey: "presetKeenHint", icon: "downhillSkiing", ability: "advanced", interests: { advanced: 3, food: 1 } },
 ];
 
 export const findPreset = (id: string): Preset | undefined => PRESETS.find((p) => p.id === id);
 
-/** All interest weights for a preset (switched-off ones explicit, so applying a preset replaces the old mix). */
-export function presetWeights(preset: Preset): Record<string, number> {
+/**
+ * All interest weights for a preset (switched-off ones explicit, so applying a preset replaces the old mix).
+ * A snowboarder keeps snowboarding switched on, so no preset leaves the "you ride but ignore boarding" prompt behind.
+ */
+export function presetWeights(preset: Preset, discipline: Discipline = preset.discipline ?? "both"): Record<string, number> {
   const out: Record<string, number> = {};
   for (const { id } of INTEREST_CATEGORIES) out[id] = preset.interests[id] ?? 0;
+  if (discipline === "snowboard" && (out["snowboard"] ?? 0) === 0) out["snowboard"] = 2;
   return out;
+}
+
+/** The preset that produces exactly these settings, if any (used to carry saved settings across preset changes). */
+export function matchingPreset(selection: ProfileSelection, weights: Readonly<Record<string, number>>): Preset | undefined {
+  return PRESETS.find((preset) => {
+    if (preset.ability !== selection.ability) return false;
+    if (preset.discipline && preset.discipline !== selection.discipline) return false;
+    const expected = presetWeights(preset, selection.discipline);
+    return INTEREST_CATEGORIES.every(({ id }) => (weights[id] ?? 0) === expected[id]);
+  });
+}
+
+/**
+ * The preset id to show for saved settings. Ids from older versions (or ones since removed) become the
+ * preset that matches the saved settings exactly, otherwise Custom; the saved weights themselves never change.
+ */
+export function migratePresetId(id: string, selection: ProfileSelection, weights: Readonly<Record<string, number>>): string {
+  if (id === "" || findPreset(id)) return id;
+  return matchingPreset(selection, weights)?.id ?? "";
 }
 
 /**

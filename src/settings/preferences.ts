@@ -2,7 +2,7 @@ import type { StorageAreaLike } from "./repository";
 import { cleanNote } from "../compare/interests";
 import { ALL_CATEGORIES, DEFAULT_WEIGHTS, type Weights } from "../compare/ratings";
 import { asNumber, asRecord, asString } from "../util";
-import { BOARD_FILTERS, DEFAULT_SELECTION, NO_FILTERS, findPreset, isAbility, isDiscipline, type Ability, type BoardFilter, type Discipline, type Filters } from "../compare/profile";
+import { BOARD_FILTERS, DEFAULT_SELECTION, NO_FILTERS, isAbility, migratePresetId, isDiscipline, type Ability, type BoardFilter, type Discipline, type Filters } from "../compare/profile";
 import { isSupportedLocale, type LanguagePreference } from "../i18n/locales";
 
 export type ThemePreference = "system" | "light" | "dark";
@@ -38,16 +38,19 @@ export class PreferencesRepository {
   async load(): Promise<Preferences> {
     const raw = asRecord((await this.area.get(KEY))[KEY]);
     const theme = asString(raw?.["theme"]);
+    const weights = parseWeights(raw?.["weights"]);
+    const discipline = isDiscipline(raw?.["discipline"]) ? raw["discipline"] : DEFAULT_SELECTION.discipline;
+    const ability = isAbility(raw?.["ability"]) ? raw["ability"] : DEFAULT_SELECTION.ability;
     return {
       theme: theme === "light" || theme === "dark" ? theme : "system",
       backupToAccount: raw?.["backupToAccount"] === true,
-      weights: parseWeights(raw?.["weights"]),
+      weights,
       tileUrl: asString(raw?.["tileUrl"]) ?? "",
       language: parseLanguage(raw?.["language"]),
       note: cleanNote(asString(raw?.["note"]) ?? ""),
-      discipline: isDiscipline(raw?.["discipline"]) ? raw["discipline"] : DEFAULT_SELECTION.discipline,
-      ability: isAbility(raw?.["ability"]) ? raw["ability"] : DEFAULT_SELECTION.ability,
-      preset: findPreset(asString(raw?.["preset"]) ?? "") ? (asString(raw?.["preset"]) ?? "") : "",
+      discipline,
+      ability,
+      preset: migratePresetId(asString(raw?.["preset"]) ?? "", { discipline, ability }, weights),
       filters: parseFilters(raw?.["filters"]),
     };
   }

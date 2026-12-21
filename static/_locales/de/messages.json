@@ -777,19 +777,46 @@
     "message": "Ausgangspunkt"
   },
   "presetCustom": {
-    "message": "Benutzerdefiniert"
+    "message": "Eigene"
   },
-  "presetIntermediateBoarder": {
-    "message": "Snowboarder mit mittlerem Niveau"
+  "presetCustomHint": {
+    "message": "Eigene Mischung: Prioritäten unten selbst festlegen."
   },
-  "presetFamilyYoungKids": {
-    "message": "Familie mit kleinen Kindern"
+  "presetBeginners": {
+    "message": "Anfänger"
   },
-  "presetApresGroup": {
-    "message": "Après-Ski-Gruppe"
+  "presetBeginnersHint": {
+    "message": "Zum ersten Mal oder noch am Lernen: sanfte Pisten und gute Skischulen."
   },
-  "presetBeginnerCouple": {
-    "message": "Anfängerpaar"
+  "presetCouple": {
+    "message": "Paar"
+  },
+  "presetCoupleHint": {
+    "message": "Zu zweit: gutes Essen, ein ruhiger Ort, Wellness und Komfort."
+  },
+  "presetFamily": {
+    "message": "Familie"
+  },
+  "presetFamilyHint": {
+    "message": "Mit Kindern: Kinderskischule, leichte Pisten, familienfreundlicher Ort."
+  },
+  "presetFriends": {
+    "message": "Freunde"
+  },
+  "presetFriendsHint": {
+    "message": "Gemischte Gruppe: lebhaft, aber vielseitig, mit gutem Essen und Programm."
+  },
+  "presetApres": {
+    "message": "Après-Ski"
+  },
+  "presetApresHint": {
+    "message": "Zum Feiern hier: lebhaftes Après-Ski, Bars und Nachtleben."
+  },
+  "presetKeen": {
+    "message": "Könner"
+  },
+  "presetKeenHint": {
+    "message": "Auf jeder Piste sicher: steile Hänge, großes Gelände und Freeride."
   },
   "labelDiscipline": {
     "message": "Fährt"
@@ -1165,5 +1192,135 @@
   },
   "keyWrongShape": {
     "message": "Das sieht nicht nach einem Schlüssel dieses Anbieters aus, deshalb wurde er nicht gesendet. Prüfe, ob der richtige Anbieter gewählt ist."
+  },
+  "cmpButton": {
+    "message": "Vergleichen"
+  },
+  "cmpHint": {
+    "message": "Hake 2–4 angeheftete Angebote zum Vergleichen an. Kopieren und Exportieren nutzen die angehakten, oder alle, wenn keines angehakt ist."
+  },
+  "cmpPrice": {
+    "message": "Preis"
+  },
+  "cmpDates": {
+    "message": "Termine"
+  },
+  "cmpBoard": {
+    "message": "Verpflegung"
+  },
+  "cmpVillageAlt": {
+    "message": "Höhe des Orts"
+  },
+  "cmpTopAlt": {
+    "message": "Höchste Liftstation"
+  },
+  "cmpVertical": {
+    "message": "Höhenunterschied"
+  },
+  "cmpGlacier": {
+    "message": "Gletscherskifahren"
+  },
+  "cmpBest": {
+    "message": "Beste"
+  },
+  "cmpClose": {
+    "message": "Schließen"
+  },
+  "cmpDiffNote": {
+    "message": "Schattierte Zeilen unterscheiden sich zwischen den Angeboten. Preise werden nur gereiht, wenn alle in derselben Währung sind."
+  },
+  "cmpPickMore": {
+    "message": "Hake mindestens 2 und höchstens 4 Angebote zum Vergleichen an."
+  },
+  "cmpSelect": {
+    "message": "$ARG1$ auswählen",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "copySummary": {
+    "message": "Zusammenfassung kopieren"
+  },
+  "copiedSummary": {
+    "message": "Kopiert"
+  },
+  "exportCsv": {
+    "message": "Als CSV exportieren"
+  },
+  "exportSummaryTitle": {
+    "message": "Skiangebote, die ich in Betracht ziehe"
+  },
+  "exportCaveat": {
+    "message": "Gespeichert am $ARG1$ – Preis kann sich geändert haben",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "exportCaveatShort": {
+    "message": "Gespeicherter Preis – kann sich seitdem geändert haben"
+  },
+  "passIncluded": {
+    "message": "Skipass inklusive"
+  },
+  "passNotIncluded": {
+    "message": "Skipass nicht inklusive"
+  },
+  "passUnknown": {
+    "message": "Skipass nicht angegeben"
+  },
+  "passSrcPage": {
+    "message": "laut Angebot"
+  },
+  "passSrcSite": {
+    "message": "Standardpaket der Website"
+  },
+  "passSrcAi": {
+    "message": "Einschätzung der KI, bitte auf der Website prüfen"
+  },
+  "passEstimate": {
+    "message": "KI-Schätzung: Skipass ≈ $ARG1$ p. P., $ARG2$ Tage",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "passEstimateTitle": {
+    "message": "Schätzung deiner KI zum öffentlichen Skipass-Preis des Orts. Sie stammt nicht von der Buchungsseite: vor dem Buchen prüfen."
+  },
+  "passWithPass": {
+    "message": "≈ $ARG1$ p. P. mit Skipass",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "passWithPassTotal": {
+    "message": "≈ $ARG1$ p. P. mit Skipass ($ARG2$ gesamt)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "passAiTag": {
+    "message": "KI-Schätzung"
+  },
+  "cmpSkiPass": {
+    "message": "Skipass"
+  },
+  "cmpWithPass": {
+    "message": "Preis p. P. mit Skipass"
   }
 }

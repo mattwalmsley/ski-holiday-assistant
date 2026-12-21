@@ -6,6 +6,8 @@ import { assessExtraction } from "../src/schema/discovery";
 import { SchemaExtractor } from "../src/schema/extractor";
 import { SchemaValidator } from "../src/schema/validator";
 import { loadFixture } from "./helpers";
+import { withSiteLiftPass } from "../src/pass/liftPass";
+import type { PriceTerms } from "../src/schema/priceTerms";
 
 /**
  * Regression tests on real listing HTML from Matt's debug reports (see the comment at the top of each
@@ -147,5 +149,28 @@ describe("Crystal Ski (real cards, debug report 0.2.5)", () => {
     const result = new SchemaExtractor().extract(doc, CRYSTAL_SCHEMA);
     expect(assessExtraction(result, sample?.cardCount ?? 0)).toBeNull();
     expect(result.listings[0]).toMatchObject({ name: "Banyan Hotel", price: 1080, currency: "GBP" });
+  });
+});
+
+describe("ski pass on real pages", () => {
+  const silentCards = (fixture: string, schema: typeof SUNWEB_SCHEMA) =>
+    new SchemaExtractor().extract(loadFixture(fixture), schema).listings.map((l) => l.terms?.liftPassIncluded ?? null);
+
+  it("reads Sunweb's 'lift pass included' from the card text", () => {
+    expect(silentCards("sunweb-real.html", SUNWEB_SCHEMA).every((x) => x === true)).toBe(true);
+  });
+
+  it("finds nothing on Iglu and Crystal cards, so the site's standard terms fill it in as 'not included'", () => {
+    for (const [fixture, schema, host] of [
+      ["igluski-real.html", IGLUSKI_SCHEMA, "www.igluski.com"],
+      ["crystalski-real.html", CRYSTAL_SCHEMA, "www.crystalski.co.uk"],
+    ] as const) {
+      const listings = new SchemaExtractor().extract(loadFixture(fixture), schema).listings;
+      expect(listings.length).toBeGreaterThan(0);
+      for (const l of listings) {
+        expect(l.terms?.liftPassIncluded).toBeNull();
+        expect(withSiteLiftPass(l.terms as PriceTerms, host)).toMatchObject({ liftPassIncluded: false, liftPassSource: "site" });
+      }
+    }
   });
 });

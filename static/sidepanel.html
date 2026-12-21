@@ -40,10 +40,22 @@
     @media (prefers-reduced-motion: reduce) { .spinner { animation: none; border-top-color: var(--border); border-right-color: var(--accent); } }
     .primary .spinner { border-color: color-mix(in srgb, var(--accent-text) 35%, transparent); border-top-color: var(--accent-text); }
     .ico { display: inline-flex; }
-    .guess { font-size: 11px; color: var(--muted); border: 1px dashed var(--border-strong); border-radius: var(--r-badge); padding: 0 6px; margin-left: 4px; white-space: nowrap; }
+    .guess { font-size: 11px; color: var(--muted); border: 1px dashed var(--border-strong); border-radius: var(--r-badge); padding: 0 6px; white-space: nowrap; }
+    .guess-slot { display: inline-flex; justify-content: flex-end; min-width: 5.2rem; margin-right: 6px; }
     .pinned { margin: 12px 0 0; background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-card); padding: 6px 10px; }
     .pinned > summary { cursor: pointer; font-size: 13px; font-weight: 600; }
     .pinned .count { display: inline-block; min-width: 18px; padding: 0 6px; border-radius: var(--r-badge); background: var(--good-bg); color: var(--good-fg); font-size: 11.5px; text-align: center; margin-left: 4px; }
+    .pinned-actions { margin-top: 6px; }
+    .pinned-list .pin-pick { margin-top: 3px; flex: none; }
+    .compare-view { overflow-x: auto; margin-top: 8px; }
+    .compare-view table { border-collapse: collapse; width: 100%; font-size: 12px; }
+    .compare-view th, .compare-view td { text-align: left; vertical-align: top; padding: 5px 6px; border-top: 1px solid var(--border); }
+    .compare-view thead th { border-top: 0; font-weight: 600; overflow-wrap: anywhere; min-width: 5.5rem; }
+    .compare-view tbody th { color: var(--muted); font-weight: 400; white-space: nowrap; }
+    .compare-view tr.diff { background: var(--surface-2); }
+    .compare-view td.best { color: var(--good-fg); font-weight: 600; }
+    .compare-view .best-mark { display: inline-block; margin-left: 4px; padding: 0 5px; border-radius: var(--r-badge); background: var(--good-bg); color: var(--good-fg); font-size: 10.5px; }
+    .compare-view .cell-stars { display: flex; flex-direction: column; gap: 2px; }
     .pinned-full { color: var(--mid-fg); }
     .pinned-list { list-style: none; margin: 4px 0; padding: 0; }
     .pinned-list li { display: flex; gap: 8px; justify-content: space-between; align-items: flex-start; padding: 7px 0; border-top: 1px solid var(--border); }
@@ -80,6 +92,17 @@
     .card-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
     .card h3 { font-size: 14px; margin: 0; line-height: 1.3; }
     .meta { color: var(--muted); margin: 4px 0 8px; font-size: 12.5px; }
+    /* Ski pass: facts are solid chips; anything the AI judged or estimated is dashed and labelled. */
+    .pass { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: -4px 0 8px; font-size: 12px; }
+    .pass-chip { padding: 1px 8px; border-radius: var(--r-badge); font-weight: 600; white-space: nowrap; border: 1px solid transparent; }
+    .pass-included .pass-chip { background: var(--good-bg); color: var(--good-fg); }
+    .pass-not-included .pass-chip { background: var(--mid-bg); color: var(--mid-fg); }
+    .pass-unknown .pass-chip { background: var(--surface-2); color: var(--muted); }
+    .pass-chip.pass-ai { background: transparent; border: 1px dashed currentColor; }
+    .pass-src { color: var(--muted); }
+    .pass-est { color: var(--muted); font-style: italic; border: 1px dashed var(--border-strong); border-radius: var(--r-badge); padding: 0 6px; }
+    .pass-sum { color: inherit; font-weight: 600; }
+    .compare-view td.estimate { font-style: italic; }
     .badge { font-weight: 700; padding: 3px 10px; border-radius: var(--r-badge); white-space: nowrap; font-size: 12.5px; }
     .badge.shigh { background: var(--good-bg); color: var(--good-fg); }
     .badge.smid { background: var(--mid-bg); color: var(--mid-fg); }
@@ -201,6 +224,14 @@
       <p class="hint" data-i18n="pinnedHint">Saved on this device only and never sent to the AI. Prices change, so check the site before you book.</p>
       <p id="pinned-full" class="hint pinned-full" role="status" hidden></p>
       <ul id="pinned-list" class="pinned-list"></ul>
+      <p id="compare-hint" class="hint" data-i18n="cmpHint">Tick 2–4 pinned deals to compare them. Copy and Export use the ticked deals, or all of them if none are ticked.</p>
+      <div class="notices-actions pinned-actions">
+        <button id="pinned-compare" type="button" class="primary" data-i18n="cmpButton">Compare</button>
+        <button id="pinned-copy" type="button" data-i18n="copySummary">Copy summary</button>
+        <button id="pinned-csv" type="button" data-i18n="exportCsv">Export CSV</button>
+      </div>
+      <p id="compare-msg" class="hint" role="status" aria-live="polite" hidden></p>
+      <div id="compare-view" class="compare-view" hidden></div>
       <div class="notices-actions"><button id="pinned-clear" type="button" data-i18n="noticesClear">Clear all</button></div>
     </details>
     <section class="deals" aria-labelledby="deals-title">

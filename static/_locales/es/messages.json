@@ -777,19 +777,46 @@
     "message": "Punto de partida"
   },
   "presetCustom": {
-    "message": "Personalizado"
+    "message": "A medida"
   },
-  "presetIntermediateBoarder": {
-    "message": "Snowboarder de nivel intermedio"
+  "presetCustomHint": {
+    "message": "Tu propia mezcla: ajusta tú las prioridades abajo."
   },
-  "presetFamilyYoungKids": {
-    "message": "Familia con niños pequeños"
+  "presetBeginners": {
+    "message": "Principiantes"
   },
-  "presetApresGroup": {
-    "message": "Grupo centrado en el après-ski"
+  "presetBeginnersHint": {
+    "message": "Primera vez o aprendiendo: pistas suaves y buenas escuelas de esquí."
   },
-  "presetBeginnerCouple": {
-    "message": "Pareja principiante"
+  "presetCouple": {
+    "message": "Pareja"
+  },
+  "presetCoupleHint": {
+    "message": "Los dos: buena comida, un pueblo tranquilo, spa y comodidad."
+  },
+  "presetFamily": {
+    "message": "Familia"
+  },
+  "presetFamilyHint": {
+    "message": "Con niños: escuela infantil, pistas fáciles y estación familiar."
+  },
+  "presetFriends": {
+    "message": "Amigos"
+  },
+  "presetFriendsHint": {
+    "message": "Grupo variado: animado pero diverso, con buena comida y cosas que hacer."
+  },
+  "presetApres": {
+    "message": "Après-ski"
+  },
+  "presetApresHint": {
+    "message": "Para la fiesta: après-ski animado, bares y vida nocturna."
+  },
+  "presetKeen": {
+    "message": "Expertos"
+  },
+  "presetKeenHint": {
+    "message": "Seguros en cualquier pista: pendientes fuertes, gran dominio y fuera de pista."
   },
   "labelDiscipline": {
     "message": "Practica"
@@ -1165,5 +1192,135 @@
   },
   "keyWrongShape": {
     "message": "No parece una clave de este proveedor, así que no se ha enviado. Comprueba que has elegido el proveedor correcto."
+  },
+  "cmpButton": {
+    "message": "Comparar"
+  },
+  "cmpHint": {
+    "message": "Marca de 2 a 4 ofertas fijadas para compararlas. Copiar y Exportar usan las marcadas, o todas si no hay ninguna."
+  },
+  "cmpPrice": {
+    "message": "Precio"
+  },
+  "cmpDates": {
+    "message": "Fechas"
+  },
+  "cmpBoard": {
+    "message": "Régimen"
+  },
+  "cmpVillageAlt": {
+    "message": "Altitud del pueblo"
+  },
+  "cmpTopAlt": {
+    "message": "Altitud máx. de remontes"
+  },
+  "cmpVertical": {
+    "message": "Desnivel"
+  },
+  "cmpGlacier": {
+    "message": "Esquí en glaciar"
+  },
+  "cmpBest": {
+    "message": "Mejor"
+  },
+  "cmpClose": {
+    "message": "Cerrar"
+  },
+  "cmpDiffNote": {
+    "message": "Las filas sombreadas difieren entre ofertas. Los precios solo se ordenan si todos están en la misma moneda."
+  },
+  "cmpPickMore": {
+    "message": "Marca al menos 2 y como máximo 4 ofertas para comparar."
+  },
+  "cmpSelect": {
+    "message": "Seleccionar $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "copySummary": {
+    "message": "Copiar resumen"
+  },
+  "copiedSummary": {
+    "message": "Copiado"
+  },
+  "exportCsv": {
+    "message": "Exportar CSV"
+  },
+  "exportSummaryTitle": {
+    "message": "Ofertas de esquí que estoy considerando"
+  },
+  "exportCaveat": {
+    "message": "Guardado el $ARG1$: el precio puede haber cambiado",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "exportCaveatShort": {
+    "message": "Precio guardado: puede haber cambiado"
+  },
+  "passIncluded": {
+    "message": "Forfait incluido"
+  },
+  "passNotIncluded": {
+    "message": "Forfait no incluido"
+  },
+  "passUnknown": {
+    "message": "Forfait no indicado"
+  },
+  "passSrcPage": {
+    "message": "según el anuncio"
+  },
+  "passSrcSite": {
+    "message": "paquete estándar del sitio"
+  },
+  "passSrcAi": {
+    "message": "criterio de la IA, compruébalo en el sitio"
+  },
+  "passEstimate": {
+    "message": "Estimación IA: forfait ≈ $ARG1$ p.p., $ARG2$ días",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "passEstimateTitle": {
+    "message": "Estimación de tu IA del precio público del forfait de la estación. No procede del sitio de reservas: compruébalo antes de reservar."
+  },
+  "passWithPass": {
+    "message": "≈ $ARG1$ p.p. con forfait",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "passWithPassTotal": {
+    "message": "≈ $ARG1$ p.p. con forfait ($ARG2$ en total)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "passAiTag": {
+    "message": "estimación IA"
+  },
+  "cmpSkiPass": {
+    "message": "Forfait"
+  },
+  "cmpWithPass": {
+    "message": "Precio p.p. con forfait"
   }
 }
