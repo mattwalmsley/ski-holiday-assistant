@@ -81,7 +81,7 @@ describe("per-provider settings storage", () => {
 
   it("drops a base URL on non-custom providers and ignores unknown providers", () => {
     const book = parseBook({ provider: "openai", providers: { openai: { apiKey: "k", model: "", baseUrl: "https://x" }, nope: { apiKey: "z" } } });
-    expect(book?.entries).toEqual({ openai: { apiKey: "k", model: "", baseUrl: "https://x" } });
+    expect(book?.entries).toEqual({ openai: { apiKey: "k", model: "" } });
     expect(parseBook({ provider: "nope", providers: {} })).toBeNull();
   });
 });
