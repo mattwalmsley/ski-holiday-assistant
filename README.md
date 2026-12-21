@@ -43,6 +43,7 @@ Layouts are learned, not hard-coded, so other sites often work. Tested with real
 4. Go to a results page, click the toolbar icon to open the side panel, press **Analyse**.
 
 ## Privacy
+Full policy: [PRIVACY.md](PRIVACY.md).
 - Page content (the layout sample and listing text) is sent to **your chosen AI provider** only when you press Analyse
   (or when you have turned on auto-analyse for the page you analysed). Resort names go to Open-Meteo for weather.
 - **SnowSure (optional, off by default).** If you switch it on in Settings > Snow data, the extension fetches SnowSure's

@@ -1,7 +1,77 @@
 # Chrome Web Store checklist
 
-Preparation notes for publishing to the Chrome Web Store. Nothing has been submitted yet. Items marked **Maintainer** need
+Preparation notes for publishing to the Chrome Web Store. The store item was created in December 2026 (draft). Items marked **Maintainer** need
 the publisher personally (developer account, legal text, real screenshots).
+
+## 0. Dashboard copy-paste pack
+
+Everything for the first submission, tab by tab. Images are in [`docs/store/`](store/) (also in the project files under
+`store-assets/`).
+
+### Package tab
+Upload the **store** zip, `ski-holiday-assistant-<version>.zip` from `npm run package` or a GitHub Release (never the
+`-unpacked.zip`; see [RELEASING.md](../RELEASING.md)).
+
+### Store listing tab
+
+| Field | What to enter |
+|---|---|
+| Description | The long description in section 2 below (paste the quoted text without the `>` marks). |
+| Category | **Travel** (Lifestyle). If Travel isn't offered, **Tools**. |
+| Language | English (United Kingdom). Add other languages later (section 2b). |
+| Store icon (128x128) | [`store/store-icon-128.png`](store/store-icon-128.png) |
+| Global screenshots (1280x800) | [`store/screenshot-1-compare-deals.png`](store/screenshot-1-compare-deals.png), [`store/screenshot-2-map.png`](store/screenshot-2-map.png), [`store/screenshot-3-dark.png`](store/screenshot-3-dark.png), in that order. Leave *Localised screenshots* empty. |
+| Small promo tile (440x280) | [`store/promo-small-440x280.png`](store/promo-small-440x280.png) |
+| Marquee promo tile (1400x560, optional) | [`store/promo-marquee-1400x560.png`](store/promo-marquee-1400x560.png) |
+| Promo video | Leave empty. |
+| Official URL | Leave as "None" (it needs a verified domain). |
+| Homepage URL | `https://github.com/mattwalmsley/ski-holiday-assistant` |
+| Support URL | `https://github.com/mattwalmsley/ski-holiday-assistant/issues` |
+| Mature content | **Off.** |
+
+The screenshots show the real side panel (rendered from the built extension) with example listings and
+illustrative ratings, and say so in a footnote. Replace them with captures from a real results page when you can.
+
+**The GitHub URLs only work for reviewers and users once the repository is public.** Until then, use a public page
+of your own or make the repo public before submitting.
+
+### Privacy tab
+
+**Single purpose description:**
+> Analyse ski-holiday listings on the booking-site page the user is viewing and rate each one for snow reliability, value and what's included, using the user's own AI provider and historical weather data.
+
+**Permission justifications:**
+
+| Permission | Justification to paste |
+|---|---|
+| `activeTab` | Lets the extension read the booking page the user is looking at when they click the toolbar icon and press Analyse. |
+| `tabs` | Reads the address of the active tab to know which site is being analysed, checks the tab is still on the same page before showing results, and, only if the user switches on auto-analyse, watches that tab so it can pause when the user leaves the site. |
+| `scripting` | Injects the extension's own bundled content script into the booking page, only after the user presses Analyse, to read the listing cards. Nothing is injected automatically. |
+| `storage` | Saves the user's settings and API key, the layout learned for each booking site, preferences, pinned deals and the last run's log, all on the user's device. |
+| `sidePanel` | The whole interface is a side panel opened from the toolbar icon. |
+| Host permissions | Open-Meteo (geocoding and archive APIs) for historical snow and temperature data; api.openai.com, generativelanguage.googleapis.com, api.anthropic.com and api.deepseek.com to send the analysis to the AI provider the user chose and list its models. Optional `https://*/*` is requested one booking site at a time, from a user click, because the extension works on any booking site; optional snowsure.ai only when the user switches on that data source; optional `http://localhost/*` only for a local model server such as Ollama. |
+
+**Are you using remote code?** **No, I am not using remote code.** (All JavaScript, Leaflet and map data are bundled; no `eval`.)
+
+**Data usage, tick:**
+- **Website content**: listing text and markup from the page are sent to the user's chosen AI provider when they press Analyse.
+- **Authentication information**: the user's own AI API key is stored locally and sent only to that provider.
+- **Web history**: the address (without query string) of the analysed page is sent to the AI provider when it learns a site's layout. Ticking this is the cautious reading.
+
+Leave the others unticked (personally identifiable information, health, financial and payment, personal communications, location, user activity).
+
+**Certify all three:** not sold or transferred to third parties outside the approved use cases; not used for purposes unrelated to the single purpose; not used to determine creditworthiness or for lending.
+
+**Privacy policy URL:** `https://github.com/mattwalmsley/ski-holiday-assistant/blob/fix/sunweb-card-sampling/PRIVACY.md`
+(needs the repo to be public; use the `main` path once that branch is merged to `main`).
+
+### Test instructions tab
+> The extension needs the user's own AI API key. Settings (gear icon in the side panel) -> choose a provider -> paste the test key provided below -> Save. Then open a ski-holiday results page (for example a search on sunweb.co.uk/ski), click the toolbar icon to open the side panel, and press "Analyse page". Allow access to the site when Chrome asks.
+
+Add a temporary, low-limit key there (revoke it after review). Never put a key in the listing itself.
+
+### Distribution tab
+Start with **Unlisted** (only people with the link) to try the store build, then switch to Public.
 
 ## 1. Assets
 
@@ -11,7 +81,7 @@ the publisher personally (developer account, legal text, real screenshots).
 | Store icon | 128x128 | Done: [`docs/store/store-icon-128.png`](store/store-icon-128.png) |
 | Small promo tile | 440x280 | Done (optional): [`docs/store/promo-small-440x280.png`](store/promo-small-440x280.png) |
 | Marquee promo tile | 1400x560 | Done (optional): [`docs/store/promo-marquee-1400x560.png`](store/promo-marquee-1400x560.png) |
-| Screenshots | 1280x800 (or 640x400), 1–5 | **Maintainer: still needed (required).** Real side panel on a real results page, few overlaid words, no mock-ups. Suggested: (1) compare cards on Sunweb, (2) rating weights in Settings, (3) map with cities and airports, (4) Top 5 deals, (5) dark theme. Crop any personal details. |
+| Screenshots | 1280x800 (or 640x400), 1–5 | Done for the first submission: `docs/store/screenshot-{1,2,3}-*.png` (real panel, example data). **Maintainer: replace with real-page captures when possible.** Real side panel on a real results page, few overlaid words, no mock-ups. Suggested: (1) compare cards on Sunweb, (2) rating weights in Settings, (3) map with cities and airports, (4) Top 5 deals, (5) dark theme. Crop any personal details. |
 
 The marquee tile shows an illustrative card ("Example resort · March"). It is promotional artwork, so don't use it as a screenshot, and make sure the listing text doesn't claim figures it implies.
 
@@ -26,6 +96,7 @@ The marquee tile shows an illustrative card ("Example resort · March"). It is p
 > Open a ski-holiday results page, click Analyse, and compare every deal at a glance: colour-coded mountain ratings for snow-sureness, value, altitude, slope access and what's included, weighted by what matters to you. Snow-sureness is grounded in years of historical weather for your travel month, with the AI's reasoning and red flags a tap away.
 >
 > • Works on any booking site: the extension learns each site's layout once, then reads pages locally.
+> • Ski pass included? Shown for every deal, with a clearly labelled estimate of the pass price when it isn't.
 > • Top 5 deals this session, across different sites.
 > • A map of the resorts on the page, with cities and airports.
 > • Light, dark or system theme.
@@ -42,28 +113,9 @@ Keep third-party names (Claude, ChatGPT, Gemini, DeepSeek) to factual compatibil
 
 The extension ships `_locales/` for 11 locales (see README). The store dashboard takes a separate listing per language, so paste the translated `extDescription` (short description, at most 132 characters; a test enforces this) from `static/_locales/<locale>/messages.json`, and translate the long description above. Chrome Web Store language codes are `en-GB`, `en-US`, `en-CA`, `fr`, `fr-CA`, `es`, `de`, `de-CH`, `de-AT`, `it`, `ca`. **All translations are machine-drafted and need native-speaker review before release**, particularly the regional variants (fr_CA, de_CH, de_AT) and ski terms (lift pass / forfait / Skipass / skipass / forfet). Screenshots should be re-taken per language if you want them localised.
 
-## 3. Privacy policy (draft)
+## 3. Privacy policy
 
-**Maintainer:** publish this on a public URL (e.g. GitHub Pages or a page in the public repo) and paste the URL in the developer dashboard. Put a real contact email in; have it reviewed if you want legal comfort.
-
-> **Ski Holiday Assistant – Privacy Policy** (last updated: DATE)
->
-> **What the extension does with data.** Ski Holiday Assistant analyses ski-holiday listings on the page you are viewing.
->
-> **Data sent to third parties, only on your action.**
-> - *Your chosen AI provider* (Anthropic, OpenAI, Google, DeepSeek, or an endpoint you configure): when you click Analyse or Re-learn (or have enabled auto-analyse for a page you already analysed), the extension sends a reduced sample of the page's listing markup and the extracted listing details (names, locations, dates, prices, board type) together with your API key, which is used as that provider's credential. The provider's own privacy policy applies to that data. The extension does not send cookies, form contents or anything outside the listing area.
-> - *Open-Meteo* (open-meteo.com): resort/place names (geocoding) and coordinates (historical weather) to fetch snow and temperature history. No key or identifier is sent.
-> - *SnowSure* (snowsure.ai), **only if you switch it on** in Settings > Snow data: a request for SnowSure's public resort list, then, for each resort on the analysed page that matches that list, requests for that resort's data using SnowSure's own resort id. No listing text, prices, page content, key or identifier is sent; as with any web request, SnowSure receives your IP address. Replies are cached on your device. SnowSure's terms and privacy policy (snowsure.ai/terms, snowsure.ai/privacy) apply.
-> - *Map tiles (only if you configure a tile URL)*: tile requests go to the provider you entered.
-> - *The booking site's image servers*: listing photos are loaded directly from the site you are viewing, without sending a Referer.
->
-> **Data stored on your device.** Your settings and API key (Chrome extension storage, local), learned page layouts, the latest debug log, preferences, and, in memory only for the browser session, your top deals and the auto-analyse counter. Deals you pin (up to 10: name, resort, price, dates, ratings, photo link, page link and date saved) are kept in Chrome extension local storage on your device until you unpin them or remove the extension; they are never synced, never sent to the AI provider or to us. If you turn on "Back up settings to my Chrome account", your settings including the API key are stored in Chrome sync storage, controlled by your Google account.
->
-> **What we collect.** Nothing. The developer operates no server, receives no data, uses no analytics or advertising and sells no data.
->
-> **Your choices.** You can delete everything by removing the extension, clear a site's learned layout with Re-learn, and turn off sync backup and auto-analyse at any time. Avoid analysing logged-in or checkout pages.
->
-> **Contact.** EMAIL
+The policy is [`PRIVACY.md`](../PRIVACY.md) in the repository root; link its public URL in the Privacy tab (section 0). Keep it in step with what the extension sends whenever a feature adds a new destination.
 
 ## 4. Permission justifications
 
