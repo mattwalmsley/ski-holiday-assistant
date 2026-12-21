@@ -18,7 +18,8 @@
     "https://api.openai.com/*",
     "https://generativelanguage.googleapis.com/*",
     "https://api.anthropic.com/*",
-    "https://api.deepseek.com/*"
+    "https://api.deepseek.com/*",
+    "https://openrouter.ai/*"
   ],
   "optional_host_permissions": [
     "https://www.snowsure.ai/*",

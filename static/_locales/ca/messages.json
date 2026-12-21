@@ -513,7 +513,7 @@
     "message": "S'estan carregant els models…"
   },
   "modelsFallback": {
-    "message": "Es mostra una llista integrada ($ARG1$). Tria «Altres» per escriure qualsevol model.",
+    "message": "No s'ha pogut carregar la llista de models ($ARG1$). Tria «Altres» per escriure qualsevol model.",
     "placeholders": {
       "arg1": {
         "content": "$1"
@@ -620,6 +620,26 @@
   "modelTestNotJson": {
     "message": "El model ha respost, però no en JSON."
   },
+  "labelThinking": {
+    "message": "Raonament"
+  },
+  "thinkingDefault": {
+    "message": "Per defecte: el més baix ($ARG1$)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "thinkingProviderDefault": {
+    "message": "Valor per defecte del proveïdor"
+  },
+  "thinkingFromList": {
+    "message": "Nivells que indica el proveïdor per a aquest model. El raonament es cobra com a sortida, així que més baix és més barat."
+  },
+  "thinkingGeneric": {
+    "message": "La llista de models d'aquest proveïdor no diu quins nivells accepta aquest model, així que s'ofereixen els habituals. Si el model rebutja un nivell, s'omet automàticament. Més baix és més barat."
+  },
   "modelDefaultCheapest": {
     "message": "Per defecte: el més barat, $ARG1$ ($ARG2$ per milió de tokens)",
     "placeholders": {
@@ -631,13 +651,8 @@
       }
     }
   },
-  "modelPricesNote": {
-    "message": "Preus en USD per milió de tokens d'entrada / sortida, d'una taula integrada revisada el $ARG1$. Poden haver canviat.",
-    "placeholders": {
-      "arg1": {
-        "content": "$1"
-      }
-    }
+  "modelPricesSource": {
+    "message": "Preus en USD per milió de tokens d'entrada / sortida, de la llista pública de models d'OpenRouter (actualitzada cada dia)."
   },
   "btnAnalyse": {
     "message": "Analitza la pàgina"

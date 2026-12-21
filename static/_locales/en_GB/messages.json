@@ -513,7 +513,7 @@
     "message": "Loading models…"
   },
   "modelsFallback": {
-    "message": "Showing a built-in list ($ARG1$). Pick \"Other\" to type any model.",
+    "message": "Couldn't load the model list ($ARG1$). Pick \"Other\" to type any model.",
     "placeholders": {
       "arg1": {
         "content": "$1"
@@ -620,6 +620,26 @@
   "modelTestNotJson": {
     "message": "The model answered, but not with JSON."
   },
+  "labelThinking": {
+    "message": "Thinking"
+  },
+  "thinkingDefault": {
+    "message": "Default: lowest ($ARG1$)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "thinkingProviderDefault": {
+    "message": "Provider's own default"
+  },
+  "thinkingFromList": {
+    "message": "Levels as reported by the provider for this model. Thinking is billed as output, so lower is cheaper."
+  },
+  "thinkingGeneric": {
+    "message": "This provider's model list doesn't say which levels this model accepts, so the usual ones are offered. A level the model refuses is dropped automatically. Lower is cheaper."
+  },
   "modelDefaultCheapest": {
     "message": "Default: cheapest, $ARG1$ ($ARG2$ per 1M tokens)",
     "placeholders": {
@@ -631,13 +651,8 @@
       }
     }
   },
-  "modelPricesNote": {
-    "message": "Prices are USD per 1M input / output tokens from a built-in table checked on $ARG1$. They may have changed.",
-    "placeholders": {
-      "arg1": {
-        "content": "$1"
-      }
-    }
+  "modelPricesSource": {
+    "message": "Prices are USD per 1M input / output tokens, from OpenRouter's public model list (updated daily)."
   },
   "btnAnalyse": {
     "message": "Analyse page"

@@ -6,6 +6,8 @@ export interface ProviderEntry {
   readonly apiKey: string;
   readonly model: string;
   readonly baseUrl?: string;
+  /** Thinking level ("" = default); see Settings.thinking. */
+  readonly thinking?: string;
 }
 
 /**
@@ -43,8 +45,9 @@ function parseEntry(value: unknown): ProviderEntry | null {
   const apiKey = asString(raw["apiKey"]) ?? "";
   const model = asString(raw["model"]) ?? "";
   const baseUrl = asString(raw["baseUrl"]) ?? "";
+  const thinking = asString(raw["thinking"]) ?? "";
   if (!apiKey && !model && !baseUrl) return null;
-  return { apiKey, model, ...(baseUrl ? { baseUrl } : {}) };
+  return { apiKey, model, ...(baseUrl ? { baseUrl } : {}), ...(thinking ? { thinking } : {}) };
 }
 
 /**
@@ -63,7 +66,7 @@ export function parseBook(value: unknown): ProviderBook | null {
   const entries: Partial<Record<ProviderId, ProviderEntry>> = {};
   for (const id of PROVIDERS) {
     const entry = parseEntry(providers[id]);
-    if (entry) entries[id] = id === "custom" || !entry.baseUrl ? entry : { apiKey: entry.apiKey, model: entry.model };
+    if (entry) entries[id] = id === "custom" ? entry : withoutBaseUrl(entry);
   }
   return { active, entries };
 }
@@ -78,6 +81,7 @@ export function activeSettings(book: ProviderBook | null): Settings | null {
     apiKey: entry.apiKey,
     model: entry.model,
     ...(book.active === "custom" && entry.baseUrl ? { baseUrl: entry.baseUrl } : {}),
+    ...(entry.thinking ? { thinking: entry.thinking } : {}),
   };
 }
 
@@ -86,11 +90,16 @@ export function parseSettings(value: unknown): Settings | null {
   return activeSettings(parseBook(value));
 }
 
+/** A base URL is kept for the custom provider only. */
+function withoutBaseUrl(entry: ProviderEntry): ProviderEntry {
+  return { apiKey: entry.apiKey, model: entry.model, ...(entry.thinking ? { thinking: entry.thinking } : {}) };
+}
+
 function serialise(book: ProviderBook): Record<string, unknown> {
   const providers: Record<string, ProviderEntry> = {};
   for (const id of PROVIDERS) {
     const entry = parseEntry(book.entries[id]);
-    if (entry) providers[id] = id === "custom" || !entry.baseUrl ? entry : { apiKey: entry.apiKey, model: entry.model };
+    if (entry) providers[id] = id === "custom" ? entry : withoutBaseUrl(entry);
   }
   return { format: FORMAT, provider: book.active, providers };
 }
@@ -123,7 +132,10 @@ export class ChromeSettingsRepository implements SettingsRepository {
 
   async save(settings: Settings): Promise<void> {
     const current = await this.loadBook();
-    const entry: ProviderEntry = { apiKey: settings.apiKey, model: settings.model, ...(settings.baseUrl ? { baseUrl: settings.baseUrl } : {}) };
+    const entry: ProviderEntry = {
+      apiKey: settings.apiKey, model: settings.model,
+      ...(settings.baseUrl ? { baseUrl: settings.baseUrl } : {}), ...(settings.thinking ? { thinking: settings.thinking } : {}),
+    };
     await this.saveBook({ active: settings.provider, entries: { ...(current?.entries ?? {}), [settings.provider]: entry } });
   }
 

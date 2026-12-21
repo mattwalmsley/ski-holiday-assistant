@@ -7,6 +7,8 @@ export interface AdapterConfig {
   readonly apiKey: string;
   readonly model: string;
   readonly baseUrl?: string;
+  /** Thinking/effort level to request, as the provider names it; absent = send none (provider default). */
+  readonly thinking?: string;
 }
 
 export interface RetryPolicy {
@@ -210,9 +212,6 @@ function completeJson(text: string): boolean {
   }
 }
 
-/** OpenAI reasoning models: hidden reasoning shares max_completion_tokens; effort can be lowered. */
-export const isOpenAiReasoningModel = (model: string): boolean => /^(o\d|gpt-[5-9])/i.test(model);
-
 /** OpenAI, and anything OpenAI-compatible (Ollama, OpenRouter, LM Studio...) via baseUrl. */
 export class OpenAiAdapter extends HttpAdapter {
   readonly id: string = "openai";
@@ -233,7 +232,6 @@ export class OpenAiAdapter extends HttpAdapter {
 
   async complete(request: LlmRequest): Promise<string> {
     const base = (this.config.baseUrl ?? this.defaultBaseUrl()).replace(/\/+$/, "");
-    const reasoning = this.isOpenAi() && isOpenAiReasoningModel(this.config.model);
     const body: Record<string, unknown> = {
       model: this.config.model,
       messages: [
@@ -244,10 +242,11 @@ export class OpenAiAdapter extends HttpAdapter {
     };
     if (request.json) body["response_format"] = { type: "json_object" };
     if (request.maxTokens) {
-      if (this.isOpenAi()) body["max_completion_tokens"] = request.maxTokens + (reasoning ? THINKING_HEADROOM : 0);
+      // OpenAI's reasoning models count hidden reasoning against this limit; the headroom is only a cap.
+      if (this.isOpenAi()) body["max_completion_tokens"] = request.maxTokens + THINKING_HEADROOM;
       else body["max_tokens"] = request.maxTokens;
     }
-    if (reasoning) body["reasoning_effort"] = "low";
+    if (this.config.thinking) body["reasoning_effort"] = this.config.thinking;
 
     const startedAt = Date.now();
     const data = asRecord(
@@ -319,21 +318,6 @@ export class DeepSeekAdapter extends OpenAiAdapter {
   }
 }
 
-/**
- * Thinking settings for a Gemini model, or null to send none. Gemini 3 and later (including names
- * without a number, such as gemini-helium) take a thinking level; 2.5 takes a token budget; older
- * models don't think. "low" is accepted by every Gemini 3+/4 model; "minimal" is not.
- */
-export function geminiThinking(model: string): Record<string, unknown> | null {
-  const id = model.toLowerCase().replace(/^models\//, "");
-  if (!id.startsWith("gemini-")) return null; // gemma, learnlm...
-  if (/^gemini-(1\.|2\.0)/.test(id)) return null;
-  if (/^gemini-2\.5-flash-lite/.test(id)) return null; // doesn't think unless asked to
-  if (/^gemini-2\.5-pro/.test(id)) return { thinkingBudget: 128 }; // can't be switched off; 128 is its minimum
-  if (/^gemini-2\.5/.test(id)) return { thinkingBudget: 0 };
-  return { thinkingLevel: "low" };
-}
-
 const GEMINI_BLOCKED = new Set(["SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII", "IMAGE_SAFETY", "LANGUAGE"]);
 
 export class GeminiAdapter extends HttpAdapter {
@@ -341,14 +325,12 @@ export class GeminiAdapter extends HttpAdapter {
 
   async complete(request: LlmRequest): Promise<string> {
     const base = (this.config.baseUrl ?? "https://generativelanguage.googleapis.com/v1beta").replace(/\/+$/, "");
-    const thinking = geminiThinking(this.config.model);
     // Gemini counts thinking tokens against maxOutputTokens: without headroom a thinking model
     // can spend the whole limit reasoning and stop with MAX_TOKENS and little or no answer.
-    const thinks = thinking !== null && !("thinkingBudget" in thinking && thinking["thinkingBudget"] === 0);
     const generationConfig: Record<string, unknown> = {
       ...(request.json ? { responseMimeType: "application/json" } : {}),
-      ...(request.maxTokens ? { maxOutputTokens: request.maxTokens + (thinks ? THINKING_HEADROOM : 0) } : {}),
-      ...(thinking ? { thinkingConfig: thinking } : {}),
+      ...(request.maxTokens ? { maxOutputTokens: request.maxTokens + THINKING_HEADROOM } : {}),
+      ...(this.config.thinking ? { thinkingConfig: { thinkingLevel: this.config.thinking } } : {}),
     };
     const body = {
       systemInstruction: { parts: [{ text: request.system }] },
@@ -398,27 +380,20 @@ function geminiUsage(raw: unknown): TokenUsage | null {
   });
 }
 
-/**
- * Claude models that think by default (4.6 and later, all 5-series): their thinking shares
- * max_tokens, and `output_config.effort` is the only way to keep it short.
- */
-export const anthropicThinksByDefault = (model: string): boolean =>
-  /^claude-(?:fable|mythos|opus|sonnet|haiku)-(?:[5-9]|4-[6-9])(?:\b|-|$)/i.test(model);
-
 export class AnthropicAdapter extends HttpAdapter {
   readonly id = "anthropic";
 
   async complete(request: LlmRequest): Promise<string> {
     const base = (this.config.baseUrl ?? "https://api.anthropic.com/v1").replace(/\/+$/, "");
-    const thinks = anthropicThinksByDefault(this.config.model);
     const body: Record<string, unknown> = {
       model: this.config.model,
-      max_tokens: (request.maxTokens ?? 4096) + (thinks ? THINKING_HEADROOM : 0),
+      // Thinking shares max_tokens on Claude models that think; the headroom is only a cap.
+      max_tokens: (request.maxTokens ?? 4096) + THINKING_HEADROOM,
       // The system prompt holds the stable instructions; marking it lets repeated calls within
       // five minutes read it from the prompt cache (silently ignored when it is too short to cache).
       system: [{ type: "text", text: request.system, cache_control: { type: "ephemeral" } }],
       messages: [{ role: "user", content: request.user }],
-      ...(thinks ? { output_config: { effort: "low" } } : {}),
+      ...(this.config.thinking ? { output_config: { effort: this.config.thinking } } : {}),
     };
     const startedAt = Date.now();
     const data = asRecord(

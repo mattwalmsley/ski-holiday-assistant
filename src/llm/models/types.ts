@@ -1,10 +1,19 @@
 import type { ProviderId } from "../../types";
 
-/** USD per 1M tokens. `provider`: the list endpoint said so; `table`: our dated table (pricing.ts). */
+/** USD per 1M tokens. `provider`: the model list itself said so; `catalog`: the live public price list (prices.ts). */
 export interface ModelPrice {
   readonly input: number;
   readonly output: number;
-  readonly source: "provider" | "table";
+  readonly source: "provider" | "catalog";
+}
+
+/**
+ * What the model list says about thinking. `supported`: null when the list doesn't say.
+ * `levels`: the effort/thinking levels the provider reports for this model, in its order; null when not reported.
+ */
+export interface ThinkingInfo {
+  readonly supported: boolean | null;
+  readonly levels: readonly string[] | null;
 }
 
 export interface ModelInfo {
@@ -13,6 +22,7 @@ export interface ModelInfo {
   /** Friendlier name for the dropdown (falls back to the id). */
   readonly label: string;
   readonly price?: ModelPrice;
+  readonly thinking?: ThinkingInfo;
 }
 
 /** Lists the chat models a provider offers to this API key. One implementation per provider. */

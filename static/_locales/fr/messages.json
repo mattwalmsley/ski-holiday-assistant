@@ -513,7 +513,7 @@
     "message": "Chargement des modèles…"
   },
   "modelsFallback": {
-    "message": "Affichage d'une liste intégrée ($ARG1$). Choisissez « Autre » pour saisir n'importe quel modèle.",
+    "message": "Impossible de charger la liste des modèles ($ARG1$). Choisissez « Autre » pour saisir n'importe quel modèle.",
     "placeholders": {
       "arg1": {
         "content": "$1"
@@ -620,6 +620,26 @@
   "modelTestNotJson": {
     "message": "Le modèle a répondu, mais pas en JSON."
   },
+  "labelThinking": {
+    "message": "Réflexion"
+  },
+  "thinkingDefault": {
+    "message": "Par défaut : le plus bas ($ARG1$)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "thinkingProviderDefault": {
+    "message": "Valeur par défaut du fournisseur"
+  },
+  "thinkingFromList": {
+    "message": "Niveaux indiqués par le fournisseur pour ce modèle. La réflexion est facturée comme sortie : plus bas coûte moins cher."
+  },
+  "thinkingGeneric": {
+    "message": "La liste de modèles de ce fournisseur n'indique pas les niveaux acceptés par ce modèle : les niveaux habituels sont proposés. Un niveau refusé est retiré automatiquement. Plus bas coûte moins cher."
+  },
   "modelDefaultCheapest": {
     "message": "Par défaut : le moins cher, $ARG1$ ($ARG2$ par million de jetons)",
     "placeholders": {
@@ -631,13 +651,8 @@
       }
     }
   },
-  "modelPricesNote": {
-    "message": "Prix en USD par million de jetons d'entrée / de sortie, d'après une table intégrée vérifiée le $ARG1$. Ils ont pu changer.",
-    "placeholders": {
-      "arg1": {
-        "content": "$1"
-      }
-    }
+  "modelPricesSource": {
+    "message": "Prix en USD par million de jetons d'entrée / de sortie, d'après la liste publique de modèles d'OpenRouter (mise à jour chaque jour)."
   },
   "btnAnalyse": {
     "message": "Analyser la page"

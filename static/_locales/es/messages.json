@@ -513,7 +513,7 @@
     "message": "Cargando modelos…"
   },
   "modelsFallback": {
-    "message": "Mostrando una lista integrada ($ARG1$). Elige «Otro» para escribir cualquier modelo.",
+    "message": "No se pudo cargar la lista de modelos ($ARG1$). Elige «Otro» para escribir cualquier modelo.",
     "placeholders": {
       "arg1": {
         "content": "$1"
@@ -620,6 +620,26 @@
   "modelTestNotJson": {
     "message": "El modelo respondió, pero no con JSON."
   },
+  "labelThinking": {
+    "message": "Razonamiento"
+  },
+  "thinkingDefault": {
+    "message": "Predeterminado: el más bajo ($ARG1$)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "thinkingProviderDefault": {
+    "message": "Valor predeterminado del proveedor"
+  },
+  "thinkingFromList": {
+    "message": "Niveles que indica el proveedor para este modelo. El razonamiento se cobra como salida, así que más bajo es más barato."
+  },
+  "thinkingGeneric": {
+    "message": "La lista de modelos de este proveedor no dice qué niveles acepta este modelo, así que se ofrecen los habituales. Si el modelo rechaza un nivel, se omite automáticamente. Más bajo es más barato."
+  },
   "modelDefaultCheapest": {
     "message": "Predeterminado: el más barato, $ARG1$ ($ARG2$ por millón de tokens)",
     "placeholders": {
@@ -631,13 +651,8 @@
       }
     }
   },
-  "modelPricesNote": {
-    "message": "Precios en USD por millón de tokens de entrada / salida, de una tabla integrada revisada el $ARG1$. Pueden haber cambiado.",
-    "placeholders": {
-      "arg1": {
-        "content": "$1"
-      }
-    }
+  "modelPricesSource": {
+    "message": "Precios en USD por millón de tokens de entrada / salida, de la lista pública de modelos de OpenRouter (actualizada a diario)."
   },
   "btnAnalyse": {
     "message": "Analizar página"

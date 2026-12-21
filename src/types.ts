@@ -121,6 +121,11 @@ export interface Settings {
   readonly model: string;
   /** Only used by the "custom" (OpenAI-compatible) provider. */
   readonly baseUrl?: string;
+  /**
+   * Thinking/effort level to request ("low", "high"... as the provider names them). Empty or absent:
+   * the lowest level the model reports, else "low". "off": send no thinking setting (provider default).
+   */
+  readonly thinking?: string;
 }
 
 export interface ClimateYear {

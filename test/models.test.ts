@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { FALLBACK_MODELS, ModelCatalog } from "../src/llm/models/catalog";
+import { ModelCatalog } from "../src/llm/models/catalog";
 import {
   AnthropicLister, GeminiLister, OpenAiCompatibleLister, createModelLister, isOpenAiChatModel,
 } from "../src/llm/models/listers";
@@ -90,12 +90,12 @@ describe("ModelCatalog", () => {
     expect(calls).toBe(3);
   });
 
-  it("falls back to the curated list with the reason, and never caches a failure", async () => {
+  it("has no built-in list: reports why the list is unavailable, and never caches a failure", async () => {
     const store = new MemoryStore();
     const failing = new ModelCatalog(() => ({ list: async () => { throw new ModelListError("Could not load models (401) (check the API key)"); } }), store);
     const result = await failing.get(config);
-    expect(result.source).toBe("fallback");
-    expect(result.models.map((m) => m.id)).toEqual([...FALLBACK_MODELS.anthropic]);
+    expect(result.source).toBe("unavailable");
+    expect(result.models).toEqual([]);
     expect(result.problem).toContain("401");
     expect(store.data.size).toBe(0);
   });
@@ -104,7 +104,7 @@ describe("ModelCatalog", () => {
     const store = new MemoryStore();
     let called = false;
     const catalog = new ModelCatalog(() => ({ list: async () => { called = true; return live.list(); } }), store);
-    expect((await catalog.get({ provider: "openai", apiKey: "" })).source).toBe("fallback");
+    expect((await catalog.get({ provider: "openai", apiKey: "" })).source).toBe("unavailable");
     expect(called).toBe(false);
     await catalog.get({ provider: "openai", apiKey: "sk-secret" });
     expect(JSON.stringify([...store.data.entries()])).not.toContain("sk-secret");

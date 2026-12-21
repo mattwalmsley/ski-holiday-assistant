@@ -2,6 +2,7 @@ import { enabledInterests, type TravellerProfile } from "../compare/interests";
 import { createProvider } from "../llm/factory";
 import { DefaultModelProvider } from "../llm/defaultModel";
 import { ModelCatalog } from "../llm/models/catalog";
+import { OpenRouterPriceSource } from "../llm/models/prices";
 import { createModelLister } from "../llm/models/listers";
 import type { LlmObserver } from "../llm/provider";
 import { OpenMeteoClient } from "../climate/openMeteo";
@@ -37,7 +38,9 @@ const profile = async (): Promise<TravellerProfile> => {
 const usage = new UsageMeter(sessionArea());
 
 /** Same cache as the settings page, so "Default" resolves without listing models again. */
-const catalog = new ModelCatalog((config) => createModelLister(config, fetcher), new ChromeKeyValueStore());
+const modelStore = new ChromeKeyValueStore();
+// Prices come live from OpenRouter's public model list (no key sent), cached for a day.
+const catalog = new ModelCatalog((config) => createModelLister(config, fetcher), modelStore, Date.now, undefined, new OpenRouterPriceSource(fetcher, modelStore));
 
 /** Every reply goes into the debug report (text clipped and redacted there) and its token counts into the meter. */
 const observer: LlmObserver = {

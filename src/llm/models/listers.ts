@@ -1,5 +1,5 @@
 import { asNumber, asRecord, asString, type Fetcher } from "../../util";
-import { ModelListError, type ListerConfig, type ModelInfo, type ModelLister, type ModelPrice } from "./types";
+import { ModelListError, type ListerConfig, type ModelInfo, type ModelLister, type ModelPrice, type ThinkingInfo } from "./types";
 
 const MAX_PAGES = 5;
 
@@ -35,7 +35,10 @@ export class OpenAiCompatibleLister implements ModelLister {
       const id = asString(r?.["id"]);
       if (!id || !this.accept(id)) continue;
       const price = routerPrice(r?.["pricing"]);
-      models.push({ id, label: asString(r?.["name"]) ?? id, ...(price ? { price } : {}) });
+      // Routers such as OpenRouter say which models take a reasoning setting; OpenAI's own list doesn't.
+      const params = r?.["supported_parameters"];
+      const thinking: ThinkingInfo | null = Array.isArray(params) ? { supported: params.includes("reasoning"), levels: null } : null;
+      models.push({ id, label: asString(r?.["name"]) ?? id, ...(price ? { price } : {}), ...(thinking ? { thinking } : {}) });
     }
     return models.sort((a, b) => a.id.localeCompare(b.id));
   }
@@ -60,6 +63,23 @@ function routerPrice(raw: unknown): ModelPrice | undefined {
 export const isOpenAiChatModel = (id: string): boolean =>
   /^(gpt-|o\d|chatgpt-)/.test(id) && !/(embedding|whisper|tts|dall-e|moderation|transcribe|realtime|audio|image|search|instruct)/.test(id);
 
+/**
+ * Anthropic's model list reports capabilities, including which effort levels each model accepts:
+ * {"effort": {"supported": true, "low": {"supported": true}, ...}}. The levels keep the API's order.
+ */
+export function anthropicThinking(raw: unknown): ThinkingInfo | null {
+  const caps = asRecord(raw);
+  if (!caps) return null;
+  const effort = asRecord(caps["effort"]);
+  const thinking = asRecord(caps["thinking"]);
+  const levels = effort
+    ? Object.entries(effort).filter(([key, v]) => key !== "supported" && asRecord(v)?.["supported"] === true).map(([key]) => key)
+    : null;
+  const supported = typeof thinking?.["supported"] === "boolean" ? (thinking["supported"] as boolean)
+    : typeof effort?.["supported"] === "boolean" ? (effort["supported"] as boolean) : null;
+  return { supported, levels: levels && levels.length > 0 ? levels : null };
+}
+
 export class AnthropicLister implements ModelLister {
   constructor(private readonly fetcher: Fetcher, private readonly apiKey: string, private readonly baseUrl = "https://api.anthropic.com/v1") {}
 
@@ -76,7 +96,9 @@ export class AnthropicLister implements ModelLister {
       for (const item of array(body["data"])) {
         const r = asRecord(item);
         const id = asString(r?.["id"]);
-        if (id) models.push({ id, label: asString(r?.["display_name"]) ?? id });
+        if (!id) continue;
+        const thinking = anthropicThinking(r?.["capabilities"]);
+        models.push({ id, label: asString(r?.["display_name"]) ?? id, ...(thinking ? { thinking } : {}) });
       }
       after = body["has_more"] === true ? asString(body["last_id"]) : null;
       if (after === null) break;
@@ -102,7 +124,10 @@ export class GeminiLister implements ModelLister {
         const methods = array(r?.["supportedGenerationMethods"]);
         if (!name || !methods.includes("generateContent")) continue;
         const id = name.replace(/^models\//, "");
-        models.push({ id, label: asString(r?.["displayName"]) ?? id });
+        // Gemini's list says whether a model thinks, but not which thinking levels it accepts.
+        const thinks = r?.["thinking"];
+        const thinking: ThinkingInfo | null = typeof thinks === "boolean" ? { supported: thinks, levels: null } : null;
+        models.push({ id, label: asString(r?.["displayName"]) ?? id, ...(thinking ? { thinking } : {}) });
       }
       token = asString(body["nextPageToken"]);
       if (!token) break;

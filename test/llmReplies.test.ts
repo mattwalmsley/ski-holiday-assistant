@@ -1,7 +1,7 @@
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
-import { anthropicThinksByDefault, geminiThinking, isOpenAiReasoningModel, THINKING_HEADROOM } from "../src/llm/adapters";
+import { THINKING_HEADROOM } from "../src/llm/adapters";
 import { createProvider } from "../src/llm/factory";
 import { completeJson, repairNote } from "../src/llm/json";
 import { testModel } from "../src/llm/modelTest";
@@ -34,8 +34,8 @@ function queueFetch(...replies: Array<unknown | [number, unknown]>): { fetcher: 
 const noWait = { maxAttempts: 1, baseDelayMs: 1, sleep: async () => undefined };
 const req: LlmRequest = { system: "sys", user: "usr", json: true, maxTokens: 3000 };
 
-function llm(provider: ProviderId, model: string, fetcher: Fetcher, seen: ReplyInfo[] = []): LlmProvider {
-  return createProvider({ provider, apiKey: "k", model }, fetcher, noWait, { reply: (info) => seen.push(info) });
+function llm(provider: ProviderId, model: string, fetcher: Fetcher, seen: ReplyInfo[] = [], thinking?: string): LlmProvider {
+  return createProvider({ provider, apiKey: "k", model, ...(thinking ? { thinking } : {}) }, fetcher, noWait, { reply: (info) => seen.push(info) });
 }
 
 async function failure(promise: Promise<unknown>): Promise<LlmReplyError> {
@@ -45,28 +45,19 @@ async function failure(promise: Promise<unknown>): Promise<LlmReplyError> {
 }
 
 describe("Gemini replies (the 'No JSON object found' bug)", () => {
-  it("gives thinking models a low thinking level and headroom, since thinking counts against maxOutputTokens", async () => {
+  it("sends the chosen thinking level and headroom, since thinking counts against maxOutputTokens", async () => {
     const { fetcher, sent } = queueFetch(fixture("gemini-fenced"));
-    await llm("gemini", "gemini-helium", fetcher).complete(req);
+    await llm("gemini", "gemini-helium", fetcher, [], "low").complete(req);
     const config = sent[0]?.body["generationConfig"] as Record<string, unknown>;
     expect(config).toMatchObject({ responseMimeType: "application/json", thinkingConfig: { thinkingLevel: "low" } });
     expect(config["maxOutputTokens"]).toBe(3000 + THINKING_HEADROOM);
   });
 
-  it("chooses thinking settings per model family", () => {
-    expect(geminiThinking("gemini-4-hydrogen")).toEqual({ thinkingLevel: "low" });
-    expect(geminiThinking("gemini-3.8-flash")).toEqual({ thinkingLevel: "low" });
-    expect(geminiThinking("gemini-2.5-flash")).toEqual({ thinkingBudget: 0 });
-    expect(geminiThinking("gemini-2.5-pro")).toEqual({ thinkingBudget: 128 });
-    expect(geminiThinking("gemini-2.5-flash-lite")).toBeNull();
-    expect(geminiThinking("gemini-2.0-flash")).toBeNull();
-    expect(geminiThinking("gemma-3-27b-it")).toBeNull();
-  });
-
-  it("adds no headroom when thinking is switched off", async () => {
-    const { fetcher, sent } = queueFetch(fixture("gemini-fenced"));
-    await llm("gemini", "gemini-2.5-flash", fetcher).complete(req);
-    expect((sent[0]?.body["generationConfig"] as Record<string, unknown>)["maxOutputTokens"]).toBe(3000);
+  it("sends no thinking setting when none is chosen ('off' = provider default)", async () => {
+    const { fetcher, sent } = queueFetch(fixture("gemini-fenced"), fixture("gemini-fenced"));
+    await llm("gemini", "gemini-2.0-flash", fetcher).complete(req);
+    await llm("gemini", "gemini-2.0-flash", fetcher, [], "off").complete(req);
+    for (const s of sent) expect((s.body["generationConfig"] as Record<string, unknown>)["thinkingConfig"]).toBeUndefined();
   });
 
   it("reports a cut-off reply as truncated, with the finish reason and the thinking tokens it spent", async () => {
@@ -115,7 +106,7 @@ describe("Gemini replies (the 'No JSON object found' bug)", () => {
   it("drops thinkingConfig once if the model refuses it, and doesn't send it again", async () => {
     const refused = [400, { error: { code: 400, message: "Thinking level is not supported for this model." } }];
     const { fetcher, sent } = queueFetch(refused, fixture("gemini-fenced"), fixture("gemini-fenced"));
-    const model = llm("gemini", "gemini-test-no-thinking", fetcher);
+    const model = llm("gemini", "gemini-test-no-thinking", fetcher, [], "low");
     await model.complete(req);
     await model.complete(req);
     expect(sent).toHaveLength(3);
@@ -132,10 +123,10 @@ describe("Gemini replies (the 'No JSON object found' bug)", () => {
 });
 
 describe("Anthropic replies", () => {
-  it("reads the text after a thinking block, asks for low effort and caches the system prompt", async () => {
+  it("reads the text after a thinking block, sends the chosen effort and caches the system prompt", async () => {
     const seen: ReplyInfo[] = [];
     const { fetcher, sent } = queueFetch(fixture("anthropic-thinking-then-text"));
-    expect(await llm("anthropic", "claude-sonnet-5-5", fetcher, seen).complete(req)).toBe('{"summary": "ok", "verdicts": []}');
+    expect(await llm("anthropic", "claude-sonnet-5-5", fetcher, seen, "low").complete(req)).toBe('{"summary": "ok", "verdicts": []}');
     expect(sent[0]?.body).toMatchObject({
       max_tokens: 3000 + THINKING_HEADROOM,
       output_config: { effort: "low" },
@@ -145,14 +136,10 @@ describe("Anthropic replies", () => {
     expect(seen[0]?.usage).toMatchObject({ inputTokens: 2100, cachedInputTokens: 1800, outputTokens: 420 });
   });
 
-  it("leaves effort out for models that don't think by default", async () => {
-    expect(anthropicThinksByDefault("claude-haiku-5-5")).toBe(true);
-    expect(anthropicThinksByDefault("claude-opus-4-6")).toBe(true);
-    expect(anthropicThinksByDefault("claude-haiku-4-5")).toBe(false);
+  it("leaves effort out when no level is chosen", async () => {
     const { fetcher, sent } = queueFetch(fixture("anthropic-thinking-then-text"));
     await llm("anthropic", "claude-haiku-4-5", fetcher).complete(req);
     expect(sent[0]?.body["output_config"]).toBeUndefined();
-    expect(sent[0]?.body["max_tokens"]).toBe(3000);
   });
 
   it("reports max_tokens as truncated and refusals as blocked", async () => {
@@ -167,22 +154,18 @@ describe("Anthropic replies", () => {
       [400, { type: "error", error: { type: "invalid_request_error", message: "output_config.effort: not supported on this model" } }],
       fixture("anthropic-thinking-then-text"),
     );
-    await llm("anthropic", "claude-sonnet-5-9-test", fetcher).complete(req);
+    await llm("anthropic", "claude-sonnet-5-9-test", fetcher, [], "low").complete(req);
     expect(sent[1]?.body["output_config"]).toBeUndefined();
   });
 });
 
 describe("OpenAI-compatible replies", () => {
-  it("uses max_completion_tokens with headroom and low reasoning effort for reasoning models", async () => {
-    expect(isOpenAiReasoningModel("gpt-6-luna")).toBe(true);
-    expect(isOpenAiReasoningModel("o4-mini")).toBe(true);
-    expect(isOpenAiReasoningModel("gpt-4o-mini")).toBe(false);
+  it("uses max_completion_tokens with headroom, and reasoning_effort only when a level is chosen", async () => {
     const ok = { choices: [{ message: { content: "{}" }, finish_reason: "stop" }] };
     const { fetcher, sent } = queueFetch(ok, ok);
-    await llm("openai", "gpt-5.4-mini", fetcher).complete(req);
-    expect(sent[0]?.body).toMatchObject({ max_completion_tokens: 3000 + THINKING_HEADROOM, reasoning_effort: "low" });
+    await llm("openai", "gpt-5.4-mini", fetcher, [], "medium").complete(req);
+    expect(sent[0]?.body).toMatchObject({ max_completion_tokens: 3000 + THINKING_HEADROOM, reasoning_effort: "medium" });
     await llm("openai", "gpt-4o-mini", fetcher).complete(req);
-    expect(sent[1]?.body).toMatchObject({ max_completion_tokens: 3000 });
     expect(sent[1]?.body["reasoning_effort"]).toBeUndefined();
     expect(sent[1]?.body["max_tokens"]).toBeUndefined();
   });

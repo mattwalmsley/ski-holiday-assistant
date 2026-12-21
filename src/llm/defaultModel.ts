@@ -1,30 +1,38 @@
 import type { Settings } from "../types";
 import type { ModelChoices } from "./models/catalog";
-import { pickDefaultModel } from "./models/pricing";
-import type { ListerConfig } from "./models/types";
+import { pickDefaultModel } from "./models/prices";
+import type { ListerConfig, ModelInfo } from "./models/types";
 import { LlmError, type LlmProvider, type LlmRequest } from "./provider";
+import { resolveThinking, THINKING_OFF } from "./thinking";
 
 /** Where the model list comes from: the shared, cached ModelCatalog in the extension. */
 export type ModelSource = (config: ListerConfig) => Promise<ModelChoices>;
 
-/** The model to use: the user's choice, or else the cheapest suitable model the provider lists. */
-export async function resolveModel(settings: Settings, models: ModelSource): Promise<string> {
-  if (settings.model) return settings.model;
-  const choices = await models({
-    provider: settings.provider,
-    apiKey: settings.apiKey,
-    ...(settings.baseUrl ? { baseUrl: settings.baseUrl } : {}),
-  });
-  const pick = pickDefaultModel(settings.provider, choices.models);
-  if (!pick) {
-    throw new LlmError(`No ${settings.provider} model is chosen and none could be picked from the provider's list. Choose one in Settings.`);
+/**
+ * The model and thinking level a run uses: the user's choices, with "Default" filled in from the
+ * live model list (cheapest priced model; lowest thinking level the model reports).
+ */
+export async function resolveSettings(settings: Settings, models: ModelSource): Promise<Settings> {
+  const needsList = !settings.model || !settings.thinking;
+  const listed: readonly ModelInfo[] = needsList
+    ? (await models({ provider: settings.provider, apiKey: settings.apiKey, ...(settings.baseUrl ? { baseUrl: settings.baseUrl } : {}) })).models
+    : [];
+  let model = settings.model;
+  if (!model) {
+    const pick = pickDefaultModel(listed);
+    if (!pick) {
+      throw new LlmError(`No ${settings.provider} model is chosen and the provider's model list couldn't be loaded. Choose one in Settings.`);
+    }
+    model = pick.model.id;
   }
-  return pick.model.id;
+  const info = listed.find((m) => m.id === model)?.thinking;
+  const thinking = resolveThinking(settings.thinking, info);
+  return { ...settings, model, thinking: thinking ?? THINKING_OFF };
 }
 
 /**
- * A provider whose model is decided on first use, so "Default" follows the live model list and
- * prices instead of a model name written into the code.
+ * A provider whose model and thinking level are decided on first use, so "Default" follows the
+ * live model list and prices instead of anything written into the code.
  */
 export class DefaultModelProvider implements LlmProvider {
   readonly id: string;
@@ -39,7 +47,7 @@ export class DefaultModelProvider implements LlmProvider {
   }
 
   async complete(request: LlmRequest): Promise<string> {
-    this.inner ??= resolveModel(this.settings, this.models).then((model) => this.make({ ...this.settings, model }));
+    this.inner ??= resolveSettings(this.settings, this.models).then((resolved) => this.make(resolved));
     let provider: LlmProvider;
     try {
       provider = await this.inner;

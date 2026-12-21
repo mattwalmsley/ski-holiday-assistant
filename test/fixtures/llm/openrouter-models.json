@@ -1,0 +1,18 @@
+{
+  "data": [
+    { "id": "google/gemini-helium", "canonical_slug": "google/gemini-helium", "name": "Google: Gemini Helium",
+      "architecture": { "input_modalities": ["text", "image"], "output_modalities": ["text"] },
+      "pricing": { "prompt": "0.0000015", "completion": "0.0000075" }, "supported_parameters": ["max_tokens", "reasoning", "response_format"] },
+    { "id": "google/gemini-2.5-flash", "name": "Google: Gemini 2.5 Flash",
+      "architecture": { "output_modalities": ["text"] },
+      "pricing": { "prompt": "0.0000003", "completion": "0.0000025" }, "supported_parameters": ["reasoning"] },
+    { "id": "google/gemini-2.5-flash:free", "name": "free variant", "pricing": { "prompt": "0", "completion": "0" } },
+    { "id": "google/gemini-2.5-flash-image", "name": "image model",
+      "architecture": { "output_modalities": ["image", "text"] }, "pricing": { "prompt": "0.0000003", "completion": "0.0000025" } },
+    { "id": "google/gemini-imagen", "architecture": { "output_modalities": ["image"] }, "pricing": { "prompt": "0.0000001", "completion": "0.0000001" } },
+    { "id": "anthropic/claude-sonnet-4.5", "name": "Anthropic: Claude Sonnet 4.5",
+      "pricing": { "prompt": "0.000003", "completion": "0.000015" }, "supported_parameters": ["reasoning"] },
+    { "id": "openai/gpt-4o-mini", "pricing": { "prompt": "0.00000015", "completion": "0.0000006" }, "supported_parameters": ["max_tokens"] },
+    { "id": "openrouter/auto", "pricing": { "prompt": "-1", "completion": "-1" } }
+  ]
+}

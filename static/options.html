@@ -81,6 +81,11 @@
       <input id="model" type="text" data-i18n-attr="placeholder:modelTypePlaceholder;aria-label:modelCustomLabel" placeholder="Type a model name" hidden aria-label="Custom model name" />
       <span id="modelHint" class="hint"></span>
       <div id="modelTestStatus" class="key-status" role="status" aria-live="polite" hidden></div>
+      <div id="thinkingRow">
+        <label for="thinkingSelect" data-i18n="labelThinking">Thinking</label>
+        <select id="thinkingSelect" aria-describedby="thinkingHint"></select>
+        <span id="thinkingHint" class="hint"></span>
+      </div>
       <div id="baseUrlRow" hidden>
         <label for="baseUrl" data-i18n="labelBaseUrl">Base URL</label>
         <input id="baseUrl" type="url" placeholder="http://localhost:11434/v1" />
