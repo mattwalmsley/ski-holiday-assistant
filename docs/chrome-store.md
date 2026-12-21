@@ -37,33 +37,78 @@ of your own or make the repo public before submitting.
 
 ### Privacy tab
 
-**Single purpose description:**
-> Analyse ski-holiday listings on the booking-site page the user is viewing and rate each one for snow reliability, value and what's included, using the user's own AI provider and historical weather data.
+The fields below are in the order the dashboard shows them. Each text box takes up to 1,000 characters.
 
-**Permission justifications:**
+**Single purpose description**
+```
+Analyse ski-holiday listings on the booking-site page the user is viewing and rate each deal for snow reliability, value and what is included, using the user's own AI provider and historical weather data.
+```
 
-| Permission | Justification to paste |
-|---|---|
-| `activeTab` | Lets the extension read the booking page the user is looking at when they click the toolbar icon and press Analyse. |
-| `tabs` | Reads the address of the active tab to know which site is being analysed, checks the tab is still on the same page before showing results, and, only if the user switches on auto-analyse, watches that tab so it can pause when the user leaves the site. |
-| `scripting` | Injects the extension's own bundled content script into the booking page, only after the user presses Analyse, to read the listing cards. Nothing is injected automatically. |
-| `storage` | Saves the user's settings and API key, the layout learned for each booking site, preferences, pinned deals and the last run's log, all on the user's device. |
-| `sidePanel` | The whole interface is a side panel opened from the toolbar icon. |
-| Host permissions | Open-Meteo (geocoding and archive APIs) for historical snow and temperature data; api.openai.com, generativelanguage.googleapis.com, api.anthropic.com and api.deepseek.com to send the analysis to the AI provider the user chose and list its models. Optional `https://*/*` is requested one booking site at a time, from a user click, because the extension works on any booking site; optional snowsure.ai only when the user switches on that data source; optional `http://localhost/*` only for a local model server such as Ollama. |
+**activeTab justification**
+```
+Lets the extension read the booking page the user is looking at, only after they click the toolbar icon and press Analyse. This is how it reads the holiday listings on that page.
+```
 
-**Are you using remote code?** **No, I am not using remote code.** (All JavaScript, Leaflet and map data are bundled; no `eval`.)
+**tabs justification**
+```
+Reads the address of the active tab so the side panel knows which booking site and results page it is analysing, and checks the tab is still on the same page before showing results so ratings are never shown for the wrong page. If the user switches on the optional auto-analyse feature, it watches that one tab's address so it can analyse the next results page and pause itself when the user leaves the site. The extension does not read or store browsing history.
+```
 
-**Data usage, tick:**
-- **Website content**: listing text and markup from the page are sent to the user's chosen AI provider when they press Analyse.
-- **Authentication information**: the user's own AI API key is stored locally and sent only to that provider.
-- **Web history**: the address (without query string) of the analysed page is sent to the AI provider when it learns a site's layout. Ticking this is the cautious reading.
+**scripting justification**
+```
+Injects the extension's own bundled content script into the booking page, only after the user presses Analyse, to find the listing cards and read their name, resort, dates and price. No remote code is injected and nothing is injected automatically.
+```
 
-Leave the others unticked (personally identifiable information, health, financial and payment, personal communications, location, user activity).
+**storage justification**
+```
+Saves the user's settings and AI API key, the listing layout learned for each booking site (so the AI is not needed again for that site), the user's preferences and profile, up to 10 pinned deals, and the log of the last run for the optional debug report. Everything is stored on the user's device; Chrome sync is used only if the user switches on the settings backup option.
+```
 
-**Certify all three:** not sold or transferred to third parties outside the approved use cases; not used for purposes unrelated to the single purpose; not used to determine creditworthiness or for lending.
+**sidePanel justification**
+```
+The extension's whole interface is a side panel, opened from the toolbar icon next to the booking page, so the user can compare the rated deals while still browsing the results.
+```
 
-**Privacy policy URL:** `https://github.com/mattwalmsley/ski-holiday-assistant/blob/fix/sunweb-card-sampling/PRIVACY.md`
-(needs the repo to be public; use the `main` path once that branch is merged to `main`).
+**Host permission justification**
+```
+Required hosts: geocoding-api.open-meteo.com and archive-api.open-meteo.com supply historical snowfall and temperature data for each resort. api.openai.com, generativelanguage.googleapis.com, api.anthropic.com and api.deepseek.com receive the analysis request for the AI provider the user chose with their own API key, and list that provider's models. Optional hosts are never granted at install: https://*/* is requested for one booking site at a time, from the user's click, because the extension works on any ski-holiday booking site and the sites cannot be known in advance; https://www.snowsure.ai/* only if the user switches on the optional SnowSure snow data; http://localhost/* only if the user points the extension at a local AI server such as Ollama.
+```
+
+> **"Because of the host permission, your extension may require an in-depth review that will delay publishing."**
+> This warning appears because the extension can ask for access to any https site (the optional `https://*/*`) and
+> lists several AI provider hosts. It is expected for an extension that works on any booking site. It means the first
+> review will probably take longer than the usual one to three days; Google doesn't promise a time, and a week or more
+> is possible. Clear justifications (above), a working test key (Test instructions tab) and an honest privacy policy
+> are what make that review go smoothly. Later updates that don't add permissions are usually reviewed faster.
+
+**Data usage: "What user data do you plan to collect from users now or in the future?"**
+
+| Checkbox | Tick? | Why |
+|---|---|---|
+| Personally identifiable information | No | No names, emails or ages are read or sent (search birthdates are dropped after counting travellers). |
+| Health information | No | |
+| Financial and payment information | No | Holiday prices are listing data, not the user's finances; pages with payment fields are refused. |
+| Authentication information | **Yes** | The user's own AI API key is stored locally and sent only to their chosen provider. |
+| Personal communications | No | |
+| Location | No | Resort locations only, never the user's location. |
+| Web history | **Yes** | The address (without query string) of the analysed page is sent to the AI provider when it learns a site. Cautious reading. |
+| User activity | No | No clicks, keystrokes or browsing are monitored. |
+| Website content | **Yes** | Listing text and markup are sent to the user's AI provider when they press Analyse. |
+
+**"I certify that the following disclosures are true"**: tick all three (all are true for this extension, and all three
+are required):
+- I do not sell or transfer user data to third parties, apart from the approved use cases
+- I do not use or transfer user data for purposes that are unrelated to my item's single purpose
+- I do not use or transfer user data to determine creditworthiness or for lending purposes
+
+(Sending listing data and the key to the user's own chosen AI provider is the extension's single purpose, which is an approved use.)
+
+**Privacy policy URL**
+```
+https://github.com/mattwalmsley/ski-holiday-assistant/blob/fix/sunweb-card-sampling/PRIVACY.md
+```
+It only opens for reviewers once the repository is public and PR 11 is merged. If you'd rather not make the repo public
+yet, publish the text of [`PRIVACY.md`](../PRIVACY.md) on any public page you control and use that URL instead.
 
 ### Test instructions tab
 > The extension needs the user's own AI API key. Settings (gear icon in the side panel) -> choose a provider -> paste the test key provided below -> Save. Then open a ski-holiday results page (for example a search on sunweb.co.uk/ski), click the toolbar icon to open the side panel, and press "Analyse page". Allow access to the site when Chrome asks.
@@ -119,6 +164,8 @@ The policy is [`PRIVACY.md`](../PRIVACY.md) in the repository root; link its pub
 
 ## 4. Permission justifications
 
+Background notes; the exact text to paste is in section 0 (Privacy tab).
+
 Paste into the "Privacy practices" tab. Be ready for a reviewer to ask about `tabs` and broad optional hosts.
 
 | Permission | Why |
@@ -141,6 +188,7 @@ No remote code: all scripts, Leaflet, and map data are bundled in the package; t
 2. **Make the four AI provider hosts optional** and request only the chosen provider when saving Settings. Fewer install-time warnings ("Read and change data on api.openai.com…"). Also needs a real-browser test.
 
 ## 4b. Data usage disclosures (dashboard form)
+Superseded by the table in section 0 (Privacy tab).
 Likely answers; confirm against the final build:
 - Handles: *Website content* (listing text and markup, sent to the user's AI provider on request) and *Authentication information* (the user's own API key, stored locally). Not collected by the developer.
 - Certify: not sold to third parties, not used for unrelated purposes, not used for creditworthiness/lending.
