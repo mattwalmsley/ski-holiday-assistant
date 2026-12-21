@@ -31,6 +31,16 @@ Nothing is sent until you use the extension on a page. Then:
   page, without the page address) is sent to your AI provider in one extra request, to note the board, ski pass,
   distance to the lifts and what the price includes. What it found is kept in memory until you close the browser.
   This needs no extra browser permission.
+
+  With the same setting, the extension also reads the **guest reviews** on those deal pages, and follows at most one
+  "see all reviews" link per deal when it stays on the same booking site (never review sites such as TripAdvisor or
+  Trustpilot). Reviewer names and avatars are dropped, e-mail addresses, phone numbers
+  and @handles are masked, and up to 12 short reviews per deal (at most 300 characters each, about 2,400 per deal),
+  with only their month and year, go to your AI provider in the same request, to summarise what guests liked and
+  disliked. The site's guest score (for example "8.2/10 from 184 reviews") is read on your device and sent as a number.
+- **Guest scores on the results page** (for example Sunweb's "7/10" or a TripAdvisor rating with its review count) are
+  read on your device from the listing cards, like the price, whether or not "Read deal pages" is on; they are
+  included in the listing data sent to your AI provider when you press Analyse.
 - **Open-Meteo** (open-meteo.com): resort or place names (to look up coordinates) and coordinates (to fetch
   historical snow and temperature data). No key or identifier is sent.
 - **SnowSure** (snowsure.ai), **only if you switch it on** in Settings: a request for SnowSure's public resort list, then
@@ -51,7 +61,8 @@ As with any web request, each of these services can see your IP address.
 - The log of the latest run, used for the optional debug report. It contains page HTML from the page you analysed and
   never your API key. It is only shared if you download or copy it yourself.
 - For the current browser session only, in memory: your top deals (with their links), the auto-analyse state, the AI
-  request counter and, if you use "Read deal pages", the details noted from each deal page.
+  request counter and, if you use "Read deal pages", the details noted from each deal page (including the guest score
+  and the AI's review summary; the review text itself is not kept).
 
 If you switch on **"Back up these settings, including the API key, to my Chrome account"** (off by default), your
 settings, including the API key, are also stored in Chrome sync storage, which your Google account controls.

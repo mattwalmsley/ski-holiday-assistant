@@ -1,6 +1,7 @@
 import { PageGuard } from "../context/pageGuard";
 import { spacedText } from "../schema/extractor";
 import type { Fetcher } from "../util";
+import { hasReviews, mergeReviews, readReviews, type PageReviews } from "../reviews/pageReviews";
 
 /** Most text kept from one deal page, so five pages fit one modest AI request. */
 export const MAX_PAGE_TEXT = 3500;
@@ -48,6 +49,10 @@ export interface ReadPage {
   /** Null when the page could not be read; `reason` says why (for the debug report). */
   readonly text: string | null;
   readonly reason?: "other-site" | "blocked" | "http" | "not-html" | "timeout" | "too-little-text" | "sensitive" | "error";
+  /** Guest reviews found on the page and on its "more reviews" page, when any. */
+  readonly reviews?: PageReviews;
+  /** Whether a same-site "more reviews" page was read too (for the debug report). */
+  readonly reviewsPage?: "read" | "failed";
 }
 
 export interface ReaderOptions {
@@ -63,7 +68,8 @@ const DEFAULT_OPTIONS: ReaderOptions = { timeoutMs: 10_000, gapMs: 600, sleep: (
  * Reads deal pages from inside the results page (content script), one at a time. Only pages on the results
  * page's own origin are fetched, with that site's normal same-origin cookies, exactly as a click would load
  * them: no extra host permission is involved and nothing goes to any other site. Checkout, account and
- * sign-in pages, and pages with password or card fields, are never read.
+ * sign-in pages, and pages with password or card fields, are never read. Each page's guest reviews are read too,
+ * and its own "See all reviews" link is followed once when it stays on the same site (one hop, never further).
  */
 export class SameOriginPageReader {
   constructor(
@@ -85,24 +91,49 @@ export class SameOriginPageReader {
   }
 
   private async readOne(url: string): Promise<ReadPage> {
-    if (!this.sameOrigin(url)) return { url, text: null, reason: "other-site" };
-    if (this.guard.checkUrl(url) !== null) return { url, text: null, reason: "blocked" };
+    const got = await this.fetchDoc(url);
+    if ("reason" in got) return { url, text: null, reason: got.reason };
+    const text = readableText(got.doc);
+    const onPage = readReviews(got.doc, got.landed);
+    let reviews: PageReviews | undefined = onPage;
+    let reviewsPage: ReadPage["reviewsPage"];
+    // One hop only: the deal page's own "See all reviews" link, on the same site, never a link found there.
+    if (onPage.moreUrl) {
+      await this.options.sleep(this.options.gapMs);
+      const more = await this.fetchDoc(onPage.moreUrl);
+      if ("doc" in more) {
+        reviews = mergeReviews(onPage, readReviews(more.doc, more.landed));
+        reviewsPage = "read";
+      } else {
+        reviews = mergeReviews(onPage, { snippets: [] });
+        reviewsPage = "failed";
+      }
+    }
+    const withReviews = { ...(hasReviews(reviews) ? { reviews: mergeReviews(reviews, { snippets: [] }) } : {}), ...(reviewsPage ? { reviewsPage } : {}) };
+    if (text.length >= MIN_PAGE_TEXT) return { url, text, ...withReviews };
+    // A script-built page can still carry its reviews in structured data.
+    return hasReviews(reviews) ? { url, text: "", ...withReviews } : { url, text: null, reason: "too-little-text" };
+  }
+
+  /** Fetches one same-site page and parses it, or says why it can't be read. */
+  private async fetchDoc(url: string): Promise<{ doc: Document; landed: string } | { reason: NonNullable<ReadPage["reason"]> }> {
+    if (!this.sameOrigin(url)) return { reason: "other-site" };
+    if (this.guard.checkUrl(url) !== null) return { reason: "blocked" };
     const controller = new AbortController();
     const timer = setTimeout(() => controller.abort(), this.options.timeoutMs);
     try {
       const response = await this.fetcher(url, { credentials: "same-origin", redirect: "follow", signal: controller.signal, headers: { Accept: "text/html" } });
       // A redirect to another site or to a sign-in page is not the deal page.
       const landed = response.url || url;
-      if (!this.sameOrigin(landed)) return { url, text: null, reason: "other-site" };
-      if (this.guard.checkUrl(landed) !== null) return { url, text: null, reason: "blocked" };
-      if (!response.ok) return { url, text: null, reason: "http" };
-      if (!/html/i.test(response.headers.get("content-type") ?? "text/html")) return { url, text: null, reason: "not-html" };
+      if (!this.sameOrigin(landed)) return { reason: "other-site" };
+      if (this.guard.checkUrl(landed) !== null) return { reason: "blocked" };
+      if (!response.ok) return { reason: "http" };
+      if (!/html/i.test(response.headers.get("content-type") ?? "text/html")) return { reason: "not-html" };
       const doc = this.parse((await response.text()).slice(0, MAX_HTML));
-      if (isSensitive(doc)) return { url, text: null, reason: "sensitive" };
-      const text = readableText(doc);
-      return text.length < MIN_PAGE_TEXT ? { url, text: null, reason: "too-little-text" } : { url, text };
+      if (isSensitive(doc)) return { reason: "sensitive" };
+      return { doc, landed };
     } catch (err) {
-      return { url, text: null, reason: err instanceof Error && err.name === "AbortError" ? "timeout" : "error" };
+      return { reason: err instanceof Error && err.name === "AbortError" ? "timeout" : "error" };
     } finally {
       clearTimeout(timer);
     }

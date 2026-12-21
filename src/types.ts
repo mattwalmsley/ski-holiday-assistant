@@ -1,6 +1,7 @@
 import type { SearchContext } from "./context/searchContext";
 import type { PriceTerms } from "./schema/priceTerms";
 import type { LiftPassInfo } from "./pass/liftPass";
+import type { GuestRating } from "./reviews/guestRating";
 
 /** A rule for pulling one field out of a listing card. */
 export interface FieldRule {
@@ -36,6 +37,8 @@ export interface Listing {
   readonly detailUrl?: string;
   /** Details the AI read from the deal's own page (opt-in "Read deal pages"); absent when not read. */
   readonly pageDetails?: DealPageDetails;
+  /** Guest review score shown on the results card (read without AI), when there is one. */
+  readonly guestRating?: GuestRating;
 }
 
 /** What the AI found on a deal's own page. Every field is optional: pages differ and the AI may not know. */
@@ -52,6 +55,31 @@ export interface DealPageDetails {
   readonly inclusions?: readonly string[];
   /** Anything else that matters for the comparison (short). */
   readonly notes?: string;
+  /** Guest score from the deal page's structured data or reviews section (read without AI). */
+  readonly guestRating?: GuestRating;
+  /** What guests say, summarised by the user's AI from the reviews on the deal page. */
+  readonly reviews?: ReviewSummary;
+}
+
+/** Sentiment of one recurring topic in the reviews. */
+export type ReviewTone = "good" | "mixed" | "poor";
+
+/** Topics the review summary reports on, when guests mention them. */
+export const REVIEW_THEMES = ["slopeAccess", "snow", "food", "cleanliness", "noise", "staff", "rooms", "families", "beginners", "value"] as const;
+export type ReviewTheme = (typeof REVIEW_THEMES)[number];
+
+/** The AI's summary of the guest reviews on one deal page. Text fields are short and in the AI's words. */
+export interface ReviewSummary {
+  /** One sentence, at most ~25 words. */
+  readonly summary?: string;
+  /** Up to 4 each, short. */
+  readonly pros: readonly string[];
+  readonly cons: readonly string[];
+  readonly themes: Readonly<Partial<Record<ReviewTheme, ReviewTone>>>;
+  /** Individual reviews the extension read and sent (counted by the extension, not the AI). */
+  readonly reviewsRead: number;
+  /** Newest review date seen (YYYY-MM), when the reviews were dated. */
+  readonly newest?: string;
 }
 
 /** What a schema actually hit on the live page – the key evidence when learning fails. */

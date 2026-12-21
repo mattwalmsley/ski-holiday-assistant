@@ -1,6 +1,7 @@
 import type { ExtractionDiagnostics, ExtractionResult, ExtractionSchema, FieldRule, Listing } from "../types";
 import { PriceTermsClassifier } from "./priceTerms";
 import { findDealUrl, LINK_FIELDS } from "../dom/dealLink";
+import { findGuestRating } from "../reviews/cardRating";
 
 const CURRENCIES: Readonly<Record<string, string>> = { "£": "GBP", "€": "EUR", "$": "USD", CHF: "CHF" };
 const PRICE = /(£|€|\$|CHF)\s?(\d[\d.,]*)/;
@@ -24,7 +25,9 @@ export class SchemaExtractor {
       for (const key of Object.keys(values)) fieldHits[key] = (fieldHits[key] ?? 0) + 1;
       const learnedLink = Object.entries(schema.fields).find(([key]) => LINK_FIELDS.has(key))?.[1];
       const listing = this.toListing(values, findImageUrl(card), findDealUrl(card, values["name"] ?? null, learnedLink));
-      if (listing) listings.push(this.withTerms(listing, card, schema));
+      if (!listing) continue;
+      const guestRating = findGuestRating(card, values);
+      listings.push(this.withTerms(guestRating ? { ...listing, guestRating } : listing, card, schema));
     }
     const diagnostics: ExtractionDiagnostics = { cardsMatched: cards.length, fieldHits };
     return { listings, diagnostics };

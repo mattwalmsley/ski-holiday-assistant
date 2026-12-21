@@ -127,6 +127,19 @@
     .pass-chip.pass-ai { background: transparent; border: 1px dashed currentColor; }
     .pass-src { color: var(--muted); }
     .pass-est { color: var(--muted); font-style: italic; border: 1px dashed var(--border-strong); border-radius: var(--r-badge); padding: 0 6px; }
+    .reviews-line { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: -4px 0 8px; font-size: var(--fs-sm); }
+    .reviews-chip { display: inline-flex; align-items: center; padding: 1px 8px; border-radius: var(--r-badge); font-weight: 600; white-space: nowrap; background: var(--surface-2); color: var(--text); }
+    .reviews-few { color: var(--muted); font-size: var(--fs-xs); border: 1px dashed var(--border-strong); border-radius: var(--r-badge); padding: 0 6px; white-space: nowrap; }
+    .reviews-summary { color: var(--muted); font-style: italic; }
+    .reviews-detail h4 { margin: 10px 0 4px; font-size: var(--fs-sm); }
+    .reviews-detail ul { margin: 2px 0 6px; padding-left: 18px; }
+    .reviews-list-label { margin: 6px 0 0; font-weight: 600; font-size: var(--fs-sm); }
+    .reviews-pros li::marker { content: "+ "; color: var(--good-fg); }
+    .reviews-cons li::marker { content: "− "; color: var(--mid-fg); }
+    .reviews-themes { display: flex; flex-wrap: wrap; gap: 4px; }
+    .reviews-theme { font-size: var(--fs-xs); padding: 0 6px; border-radius: var(--r-badge); background: var(--surface-2); }
+    .reviews-theme.tone-good { background: var(--good-bg); color: var(--good-fg); }
+    .reviews-theme.tone-poor { background: var(--mid-bg); color: var(--mid-fg); }
     .pass-sum { color: inherit; font-weight: 600; }
     .compare-view td.estimate { font-style: italic; }
     .badge { font-weight: 700; padding: 3px 10px; border-radius: var(--r-badge); white-space: nowrap; font-size: var(--fs-sm); }

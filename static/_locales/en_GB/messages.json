@@ -1353,10 +1353,10 @@
     "message": "Deal pages"
   },
   "labelDealPages": {
-    "message": "Read the deals' own pages for more detail when I analyse"
+    "message": "Read the deals' own pages, and their guest reviews, for more detail when I analyse"
   },
   "dealPagesHint": {
-    "message": "Off by default. When on, each analysis reads up to 5 deal pages linked from the results page, only on the same booking site and from inside that tab, as if you had opened them. Their trimmed text (e-mail addresses and phone numbers removed, no links) goes to your AI provider in one extra request, and the facts it finds (board, ski pass, distance to the lifts, what is included) feed the ranking. Pages are read only when you click Analyse, never by auto-analyse or by themselves, and what was read is kept until you close the browser. Checkout, account and sign-in pages are never read. No extra browser permission is needed."
+    "message": "Off by default. When on, each analysis reads up to 5 deal pages linked from the results page, only on the same booking site and from inside that tab, as if you had opened them. Their trimmed text (e-mail addresses and phone numbers removed, no links) goes to your AI provider in one extra request, and the facts it finds (board, ski pass, distance to the lifts, what is included) feed the ranking. Pages are read only when you click Analyse, never by auto-analyse or by themselves, and what was read is kept until you close the browser. Checkout, account and sign-in pages are never read. No extra browser permission is needed. Guest reviews on those pages are read too, plus at most one same-site \"all reviews\" page per deal: up to 12 short reviews per deal, with reviewer names removed, go to your AI in the same request so it can summarise what guests liked and disliked. Review sites such as TripAdvisor are never contacted."
   },
   "progDealPages": {
     "message": "Reading $ARG1$ deal pages for more detail…",
@@ -1395,5 +1395,137 @@
         "content": "$1"
       }
     }
+  },
+  "catReviews": {
+    "message": "Guest reviews"
+  },
+  "srcReviews": {
+    "message": "The site's own guest score (few reviews count for less); what guests say, if deal pages are read"
+  },
+  "reviewsScore": {
+    "message": "Guests $ARG1$/$ARG2$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "reviewsCount": {
+    "message": "$ARG1$ reviews",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reviewsFew": {
+    "message": "Few reviews"
+  },
+  "reviewsFewTitle": {
+    "message": "Fewer than 10 reviews, so the rating is pulled toward an average score."
+  },
+  "reviewsFromCard": {
+    "message": "Guest score shown on the results page"
+  },
+  "reviewsFromPage": {
+    "message": "Guest score read from the deal's own page"
+  },
+  "reviewsAiTitle": {
+    "message": "Your AI's summary of the guest reviews on the deal page"
+  },
+  "reviewsHeading": {
+    "message": "Guest reviews"
+  },
+  "reviewsStarsLine": {
+    "message": "$ARG1$ gives $ARG2$/5 here. Most hotels score 7.4 to 8.8 out of 10, so that band is spread across the stars and a typical 8/10 gives 3/5.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "reviewsAiTag": {
+    "message": "AI summary"
+  },
+  "reviewsPros": {
+    "message": "Guests liked"
+  },
+  "reviewsCons": {
+    "message": "Guests complained about"
+  },
+  "reviewsBasis": {
+    "message": "Summary of $ARG1$ reviews read from the deal page (newest $ARG2$); recent reviews count for more.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "reviewsBasisUndated": {
+    "message": "Summary of $ARG1$ reviews read from the deal page.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reviewsLowSample": {
+    "message": "Only $ARG1$ reviews were read, so treat this summary with care.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "themeSlopeAccess": {
+    "message": "Lift access"
+  },
+  "themeSnow": {
+    "message": "Snow and slopes"
+  },
+  "themeFood": {
+    "message": "Food"
+  },
+  "themeCleanliness": {
+    "message": "Cleanliness"
+  },
+  "themeNoise": {
+    "message": "Peace and quiet"
+  },
+  "themeStaff": {
+    "message": "Staff"
+  },
+  "themeRooms": {
+    "message": "Rooms"
+  },
+  "themeFamilies": {
+    "message": "Families"
+  },
+  "themeBeginners": {
+    "message": "Beginners"
+  },
+  "themeValue": {
+    "message": "Value"
+  },
+  "toneGood": {
+    "message": "good"
+  },
+  "toneMixed": {
+    "message": "mixed"
+  },
+  "tonePoor": {
+    "message": "poor"
+  },
+  "cmpGuestScore": {
+    "message": "Guest score (site)"
   }
 }

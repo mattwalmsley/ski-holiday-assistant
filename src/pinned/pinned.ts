@@ -1,4 +1,5 @@
-import { overallRating, ratingsFor, type Weights } from "../compare/ratings";
+import { listingGuestRating, overallRating, ratingsFor, type Weights } from "../compare/ratings";
+import { parseGuestRating, type GuestRating } from "../reviews/guestRating";
 import { overallScore, scoreText } from "../compare/rank";
 import type { Deal } from "../deals/deals";
 import type { StorageAreaLike } from "../settings/repository";
@@ -49,6 +50,8 @@ export interface PinnedDeal {
   readonly withPassPerPerson?: number;
   /** withPassPerPerson contains an AI estimate. */
   readonly withPassEstimated?: boolean;
+  /** The site's guest score at the time of pinning, when there was one. */
+  readonly guestRating?: GuestRating;
   /** ISO timestamp. */
   readonly pinnedAt: string;
 }
@@ -80,6 +83,7 @@ export function pinFromListing(report: AnalysisReport, index: number, pageUrl: s
   const verdict = report.verdicts.find((v) => v.index === index);
   const liftPass = verdict?.liftPass ?? resolveLiftPass(listing.terms, null, listing.currency);
   const withPass = priceWithPass(listing.terms, liftPass);
+  const guest = listingGuestRating(listing);
   return {
     id: pinnedId(site, listing.name, listing.dates, listing.priceText),
     site, pageUrl, name: listing.name, location: listing.location, dates: listing.dates,
@@ -94,6 +98,7 @@ export function pinFromListing(report: AnalysisReport, index: number, pageUrl: s
     ...(place?.locationConfidence === "unverified" ? { locationUnverified: true } : {}),
     liftPass,
     ...(withPass?.perPerson != null ? { withPassPerPerson: withPass.perPerson, withPassEstimated: withPass.estimated } : {}),
+    ...(guest ? { guestRating: guest } : {}),
     pinnedAt: now.toISOString(),
   };
 }
@@ -110,6 +115,7 @@ export function pinFromDeal(deal: Deal, weights: Weights, now: Date = new Date()
     ...(deal.imageUrl ? { imageUrl: deal.imageUrl } : {}),
     ...(deal.latitude !== undefined && deal.longitude !== undefined ? { latitude: deal.latitude, longitude: deal.longitude } : {}),
     ...(deal.locationUnverified ? { locationUnverified: true } : {}),
+    ...(deal.guestRating ? { guestRating: deal.guestRating } : {}),
     pinnedAt: now.toISOString(),
   };
 }
@@ -164,7 +170,9 @@ function parsePinned(item: unknown): PinnedDeal | null {
   const image = asString(r["imageUrl"]);
   const board = asString(r["board"]);
   const dealUrl = httpUrl(asString(r["dealUrl"]));
+  const guestRating = parseGuestRating(r["guestRating"]);
   return {
+    ...(guestRating ? { guestRating } : {}),
     ...(board ? { board } : {}),
     ...(dealUrl ? { dealUrl } : {}),
     id, site, pageUrl, name, pinnedAt, ratings,
