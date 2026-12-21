@@ -68,13 +68,14 @@ Then, about 15 minutes of clicking:
 
 ### 1. Create a Google Cloud project and turn on the API
 1. Open <https://console.cloud.google.com/> signed in with the Google account that owns the store listing.
-2. Project picker (top bar) → **New project** → name it e.g. `ski-assistant-release` → **Create**, and select it.
+2. Project picker (top bar) → **New project** → name it `ski-holiday-assistant` → **Create**, and select it. (Done for this repo: project ID `ski-holiday-assistant`.)
 3. Search the top bar for **Chrome Web Store API** → open it → **Enable**.
 
 ### 2. Create a service account (a robot login for GitHub)
 1. Search for **Service accounts** (under IAM & Admin) → **Create service account**.
 2. Name: `release-bot` → **Create and continue**. Skip the "grant access" steps (no roles needed) → **Done**.
-3. Copy its email address, which looks like `release-bot@ski-assistant-release.iam.gserviceaccount.com`.
+3. Copy its email address. For this repo it is `release-bot@ski-holiday-assistant.iam.gserviceaccount.com`
+   (an address, not a secret; the key file in the next step is the secret).
 4. Click the service account → **Keys** tab → **Add key** → **Create new key** → **JSON** → **Create**.
    A `.json` file downloads. Treat it like a password: don't email it, don't commit it, and delete it after step 4.
    (If your Google Cloud organisation blocks key creation, the policy is called
@@ -82,7 +83,7 @@ Then, about 15 minutes of clicking:
 
 ### 3. Let that service account manage your store items
 1. In the [developer dashboard](https://chrome.google.com/webstore/devconsole), open **Account**.
-2. In the service account section, paste the email from step 2.3 and save. Only one service account can be added per publisher.
+2. In the service account section, paste `release-bot@ski-holiday-assistant.iam.gserviceaccount.com` and save. Only one service account can be added per publisher.
 3. Note your **Publisher ID**: in the dashboard's publisher **Settings** (if you belong to several publishers, switch to the right one first).
 4. Open your extension's item and note its **Item ID** (32 lowercase letters, shown on the item's **Package** tab and in
    the store URL). This is the store's ID, not the dev ID `ijoejmaaiijapjbjmdplijgpjkahonlf`.
