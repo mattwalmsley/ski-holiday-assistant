@@ -1,0 +1,1 @@
+{ "candidates": [{ "content": { "role": "model", "parts": [{ "text": "Here you go:\n```json\n{\"summary\": \"fenced\", \"verdicts\": []}\n```" }] }, "finishReason": "STOP" }] }

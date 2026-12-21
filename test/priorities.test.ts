@@ -91,7 +91,8 @@ describe("analyser prompt", () => {
   it("names only the enabled priorities and the capped note", async () => {
     const llm = new Scripted(JSON.stringify({ summary: "s", verdicts: [] }));
     await run(llm, profile(["family", "food"], "two teens"));
-    const prompt = llm.requests[0]?.user ?? "";
+    // The traveller's priorities are stable per run, so they live in the (cacheable) system prompt.
+    const prompt = llm.requests[0]?.system ?? "";
     expect(prompt).toContain("- family:");
     expect(prompt).toContain("- food:");
     for (const other of INTEREST_CATEGORIES.filter((c) => !["family", "food"].includes(c.id))) expect(prompt).not.toContain(`- ${other.id}:`);
@@ -102,16 +103,16 @@ describe("analyser prompt", () => {
   it("adds nothing when no priorities or note are set", async () => {
     const llm = new Scripted(JSON.stringify({ summary: "s", verdicts: [] }));
     await run(llm, profile([]));
-    expect(llm.requests[0]?.user).not.toContain("priorities");
-    expect(llm.requests[0]?.user).not.toContain("interests");
+    expect(llm.requests[0]?.system).not.toContain("priorities");
+    expect(llm.requests[0]?.system).not.toContain("interests");
   });
 
   it("keeps the prompt bounded even with everything on and a huge note", async () => {
     const llm = new Scripted(JSON.stringify({ summary: "s", verdicts: [] }));
     await run(llm, profile([]));
-    const base = llm.requests[0]?.user.length ?? 0;
+    const base = llm.requests[0]?.system.length ?? 0;
     await run(llm, profile(INTEREST_CATEGORIES.slice(0, MAX_ACTIVE_INTERESTS).map((c) => c.id), cleanNote("n".repeat(5000))));
-    expect((llm.requests[1]?.user.length ?? 0) - base).toBeLessThan(1800);
+    expect((llm.requests[1]?.system.length ?? 0) - base).toBeLessThan(1800);
   });
 
   it("parses priority ratings, clamps stars, drops unrequested ids and treats unknown evidence as a guess", async () => {

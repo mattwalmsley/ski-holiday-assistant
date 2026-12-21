@@ -1,0 +1,17 @@
+{
+  "candidates": [
+    {
+      "content": {
+        "role": "model",
+        "parts": [
+          { "text": "**Weighing altitude** I compare the resorts...", "thought": true },
+          { "text": "{\"summary\": \"ok\", " },
+          { "text": "\"verdicts\": []}", "thoughtSignature": "c2lnbmF0dXJl" }
+        ]
+      },
+      "finishReason": "STOP",
+      "index": 0
+    }
+  ],
+  "usageMetadata": { "promptTokenCount": 5200, "cachedContentTokenCount": 4096, "candidatesTokenCount": 12, "thoughtsTokenCount": 300 }
+}

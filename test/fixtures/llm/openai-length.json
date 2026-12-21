@@ -1,0 +1,4 @@
+{
+  "choices": [{ "index": 0, "message": { "role": "assistant", "content": "{\"summary\": \"cut" }, "finish_reason": "length" }],
+  "usage": { "prompt_tokens": 2100, "completion_tokens": 11192, "prompt_tokens_details": { "cached_tokens": 1792 }, "completion_tokens_details": { "reasoning_tokens": 11000 } }
+}

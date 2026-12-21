@@ -29,7 +29,7 @@ on the extension card; removing the extension wipes its local settings (includin
 | `src/content/content.ts` | Content script, injected on demand. Runs CardFinder, DomReducer and SchemaExtractor on the page. |
 | `src/dom/` | `cardFinder` (repeated priced blocks), `reducer` (shrinks cards for the prompt), `pageSampler`. |
 | `src/schema/` | `validator` (syntax only, DOM-free), `extractor` (selector checks + per-field diagnostics), `discovery` (LLM loop with feedback), `cache` / `chromeStore`. |
-| `src/llm/` | Provider adapters behind `LlmProvider` (OpenAI-compatible, Gemini, Anthropic, DeepSeek) with retry/backoff; `models/` lists models per provider. |
+| `src/llm/` | Provider adapters behind `LlmProvider` (OpenAI-compatible, Gemini, Anthropic, DeepSeek) with retry/backoff, thinking limits and specific reply errors (`LlmReplyError`: truncated / blocked / empty); `json.ts` = one repair retry; `models/` lists models per provider, `models/pricing.ts` = dated price table, "Default" = cheapest suitable model (`defaultModel.ts`); `modelTest.ts` backs Settings > Test model. |
 | `src/shared/resortFacts.ts`, `src/resorts/` | Stable `ResortFactsProvider` contract; curated `resorts.json` (ski-area altitude range, village altitude, coordinates) and the tolerant-matching `CuratedResortFactsProvider` (unknown resort -> `undefined`). |
 | `src/analysis/`, `src/climate/`, `src/compare/` | Analyser, Open-Meteo client, ratings and value scoring. |
 | `src/snow/` | Optional SnowSure source (REST, cached, retried, off by default) and `CompositeSnowSource`, which keeps Open-Meteo as the base. See `docs/snow-score.md#sources`. |
@@ -111,3 +111,10 @@ It is a public key and safe to commit. Never commit a `.pem` private key. Chrome
 - `CardWatcher` (content script) reports lazy-loaded cards; the panel only offers "Analyse again". "Analyse next
   page" follows the URL's paging, one page per click. Nothing crawls by itself.
 - Debug reports redact key-shaped strings (`clipLongStrings` in `src/debug.ts`).
+
+## LLM calls (0.8.0)
+- Thinking models count hidden thinking against the output limit (Gemini `maxOutputTokens`, Claude `max_tokens`, OpenAI
+  `max_completion_tokens`). Adapters ask for low thinking and add `THINKING_HEADROOM`; a field a model refuses (400) is
+  dropped once and remembered. Every reply is recorded as `llm-reply` in the debug report (finish reason, usage, text).
+- Prompts put stable instructions in the system prompt and per-batch data last, so prefix caching can apply; a repair
+  retry appends to the end. No list endpoint returns prices: update `PRICES_CHECKED` and the table when prices move.

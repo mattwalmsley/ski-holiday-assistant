@@ -569,6 +569,76 @@
   "modelOther": {
     "message": "Otro (escribe un nombre)…"
   },
+  "testModel": {
+    "message": "Probar modelo"
+  },
+  "modelTesting": {
+    "message": "Pidiendo una respuesta breve a $ARG1$…",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "modelTestOk": {
+    "message": "$ARG1$ respondió en $ARG2$ s.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "modelTestFailed": {
+    "message": "$ARG1$ no respondió correctamente: $ARG2$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "modelTestNoKey": {
+    "message": "Introduce primero una clave API."
+  },
+  "modelTestNoModel": {
+    "message": "Elige primero un modelo."
+  },
+  "modelTestAuth": {
+    "message": "El proveedor rechazó la clave API."
+  },
+  "modelTestBusy": {
+    "message": "El modelo está ocupado o limitado; inténtalo de nuevo en breve."
+  },
+  "modelTestNotFound": {
+    "message": "Puede que el proveedor no ofrezca este modelo a tu clave (revisa el nombre)."
+  },
+  "modelTestNotJson": {
+    "message": "El modelo respondió, pero no con JSON."
+  },
+  "modelDefaultCheapest": {
+    "message": "Predeterminado: el más barato, $ARG1$ ($ARG2$ por millón de tokens)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "modelPricesNote": {
+    "message": "Precios en USD por millón de tokens de entrada / salida, de una tabla integrada revisada el $ARG1$. Pueden haber cambiado.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
   "btnAnalyse": {
     "message": "Analizar página"
   },
@@ -672,6 +742,38 @@
   },
   "reasonNetwork": {
     "message": "No se pudo conectar con $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonTruncated": {
+    "message": "$ARG1$ se quedó sin tokens de salida antes de terminar la respuesta.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonBlocked": {
+    "message": "$ARG1$ rechazó o bloqueó la respuesta.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonEmpty": {
+    "message": "$ARG1$ devolvió una respuesta vacía.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonNotJson": {
+    "message": "La respuesta de $ARG1$ no se pudo leer como JSON.",
     "placeholders": {
       "arg1": {
         "content": "$1"

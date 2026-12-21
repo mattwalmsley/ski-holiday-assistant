@@ -5,6 +5,7 @@ import { SchemaExtractor } from "../src/schema/extractor";
 import { SchemaError, SchemaValidator } from "../src/schema/validator";
 import type { ExtractionSchema, PageSample } from "../src/types";
 import { GOOD_SCHEMA, ScriptedLlm, loadFixture } from "./helpers";
+import { LlmError, LlmReplyError } from "../src/llm/provider";
 
 const validator = new SchemaValidator();
 
@@ -92,6 +93,28 @@ describe("SchemaDiscovery", () => {
     expect(tester.calls).toBe(2);
     expect(llm.requests[1]?.user).toContain("Your previous attempt failed");
     expect(llm.requests[1]?.user).toContain("matched 0 elements");
+  });
+
+  it("retries with feedback when the reply was cut off at the token limit, keeping the page sample first", async () => {
+    let calls = 0;
+    const requests: string[] = [];
+    const cutOff = {
+      id: "gemini",
+      complete: async (request: { user: string }) => {
+        requests.push(request.user);
+        if (++calls === 1) throw new LlmReplyError("gemini (gemini-helium) hit its output-token limit", "truncated", "MAX_TOKENS", "{\"card\":");
+        return JSON.stringify(GOOD_SCHEMA);
+      },
+    };
+    const schema = await new SchemaDiscovery(cutOff, validator).discover(sample, new DomTester(doc));
+    expect(schema.card).toBe("article.result-card");
+    expect(requests[1]).toContain("output-token limit");
+    expect(requests[1]?.startsWith(requests[0] ?? "x")).toBe(true); // same start: cacheable
+  });
+
+  it("does not retry an auth failure", async () => {
+    const llm = { id: "x", complete: async () => { throw new LlmError("bad key", 401); } };
+    await expect(new SchemaDiscovery(llm, validator).discover(sample, new DomTester(doc))).rejects.toMatchObject({ status: 401 });
   });
 
   it("retries when the card selector is too narrow", async () => {

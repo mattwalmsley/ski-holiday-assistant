@@ -76,9 +76,11 @@
       <div class="row">
         <select id="modelSelect" aria-describedby="modelHint"></select>
         <button id="refreshModels" type="button" class="icon" data-i18n-attr="aria-label:refreshModels;title:refreshModels" aria-label="Refresh model list" title="Refresh model list"><span data-icon="refresh"></span></button>
+        <button id="testModel" type="button" data-i18n="testModel">Test model</button>
       </div>
       <input id="model" type="text" data-i18n-attr="placeholder:modelTypePlaceholder;aria-label:modelCustomLabel" placeholder="Type a model name" hidden aria-label="Custom model name" />
       <span id="modelHint" class="hint"></span>
+      <div id="modelTestStatus" class="key-status" role="status" aria-live="polite" hidden></div>
       <div id="baseUrlRow" hidden>
         <label for="baseUrl" data-i18n="labelBaseUrl">Base URL</label>
         <input id="baseUrl" type="url" placeholder="http://localhost:11434/v1" />

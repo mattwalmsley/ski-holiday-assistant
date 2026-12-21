@@ -569,6 +569,76 @@
   "modelOther": {
     "message": "Other (type a name)…"
   },
+  "testModel": {
+    "message": "Test model"
+  },
+  "modelTesting": {
+    "message": "Asking $ARG1$ for a short reply…",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "modelTestOk": {
+    "message": "$ARG1$ answered in $ARG2$ s.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "modelTestFailed": {
+    "message": "$ARG1$ did not answer properly: $ARG2$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "modelTestNoKey": {
+    "message": "Enter an API key first."
+  },
+  "modelTestNoModel": {
+    "message": "Choose a model first."
+  },
+  "modelTestAuth": {
+    "message": "The provider rejected the API key."
+  },
+  "modelTestBusy": {
+    "message": "The model is busy or rate-limited; try again shortly."
+  },
+  "modelTestNotFound": {
+    "message": "The provider may not offer this model to your key (check the name)."
+  },
+  "modelTestNotJson": {
+    "message": "The model answered, but not with JSON."
+  },
+  "modelDefaultCheapest": {
+    "message": "Default: cheapest, $ARG1$ ($ARG2$ per 1M tokens)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "modelPricesNote": {
+    "message": "Prices are USD per 1M input / output tokens from a built-in table checked on $ARG1$. They may have changed.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
   "btnAnalyse": {
     "message": "Analyse page"
   },
@@ -672,6 +742,38 @@
   },
   "reasonNetwork": {
     "message": "$ARG1$ could not be reached",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonTruncated": {
+    "message": "$ARG1$ ran out of output tokens before finishing the reply.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonBlocked": {
+    "message": "$ARG1$ refused or blocked the reply.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonEmpty": {
+    "message": "$ARG1$ sent back an empty reply.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonNotJson": {
+    "message": "The reply from $ARG1$ could not be read as JSON.",
     "placeholders": {
       "arg1": {
         "content": "$1"

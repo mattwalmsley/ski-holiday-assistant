@@ -1,5 +1,5 @@
-import { asRecord, asString, type Fetcher } from "../../util";
-import { ModelListError, type ListerConfig, type ModelInfo, type ModelLister } from "./types";
+import { asNumber, asRecord, asString, type Fetcher } from "../../util";
+import { ModelListError, type ListerConfig, type ModelInfo, type ModelLister, type ModelPrice } from "./types";
 
 const MAX_PAGES = 5;
 
@@ -31,11 +31,29 @@ export class OpenAiCompatibleLister implements ModelLister {
     });
     const models: ModelInfo[] = [];
     for (const item of array(body["data"])) {
-      const id = asString(asRecord(item)?.["id"]);
-      if (id && this.accept(id)) models.push({ id, label: id });
+      const r = asRecord(item);
+      const id = asString(r?.["id"]);
+      if (!id || !this.accept(id)) continue;
+      const price = routerPrice(r?.["pricing"]);
+      models.push({ id, label: asString(r?.["name"]) ?? id, ...(price ? { price } : {}) });
     }
     return models.sort((a, b) => a.id.localeCompare(b.id));
   }
+}
+
+/**
+ * Some OpenAI-compatible routers (OpenRouter) price each model in the list: USD per token, as
+ * strings. Turned into USD per 1M tokens; anything unreadable or negative ("-1" = variable) is ignored.
+ */
+function routerPrice(raw: unknown): ModelPrice | undefined {
+  const p = asRecord(raw);
+  const perToken = (v: unknown): number | null => {
+    const n = typeof v === "string" ? Number(v) : asNumber(v);
+    return n !== null && Number.isFinite(n) && n >= 0 ? n * 1_000_000 : null;
+  };
+  const input = perToken(p?.["prompt"]);
+  const output = perToken(p?.["completion"]);
+  return input !== null && output !== null ? { input, output, source: "provider" } : undefined;
 }
 
 /** OpenAI's list also holds embeddings, speech, image and moderation models that can't answer a prompt. */

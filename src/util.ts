@@ -13,16 +13,60 @@ export function asNumber(value: unknown): number | null {
   return typeof value === "number" && Number.isFinite(value) ? value : null;
 }
 
+/** Why a reply could not be read as JSON; the message is shown to the user, so it says what to do. */
+export type JsonProblem = "empty" | "no-json" | "unfinished" | "invalid";
+
+export class JsonReplyError extends Error {
+  constructor(message: string, readonly problem: JsonProblem) {
+    super(message);
+    this.name = "JsonReplyError";
+  }
+}
+
+/** The first characters of a reply, on one line, for an error message. */
+export function replyPreview(text: string, max = 80): string {
+  const flat = text.replace(/\s+/g, " ").trim();
+  return flat.length > max ? `${flat.slice(0, max)}…` : flat;
+}
+
+/** True when every { and [ outside strings is closed (a cut-off reply is not). */
+function balanced(text: string): boolean {
+  let depth = 0;
+  let inString = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (inString) {
+      if (c === "\\") i++;
+      else if (c === '"') inString = false;
+    } else if (c === '"') inString = true;
+    else if (c === "{" || c === "[") depth++;
+    else if (c === "}" || c === "]") depth--;
+  }
+  return depth <= 0 && !inString;
+}
+
 /** Pull the first JSON object out of an LLM reply (handles ``` fences and chatter). */
 export function extractJson(text: string): unknown {
   const fenced = /```(?:json)?\s*([\s\S]*?)```/i.exec(text);
   const body = fenced?.[1] ?? text;
+  if (body.trim() === "") throw new JsonReplyError("The AI's reply was empty.", "empty");
   const start = body.indexOf("{");
-  const end = body.lastIndexOf("}");
-  if (start === -1 || end <= start) {
-    throw new Error("No JSON object found in model reply");
+  if (start === -1) {
+    throw new JsonReplyError(`No JSON object found in the AI's reply (it began: "${replyPreview(body)}").`, "no-json");
   }
-  return JSON.parse(body.slice(start, end + 1)) as unknown;
+  const end = body.lastIndexOf("}");
+  const unfinished = new JsonReplyError(
+    "The AI's reply stopped before its JSON was finished (it was probably cut off at the output limit).",
+    "unfinished",
+  );
+  if (end <= start) throw unfinished;
+  try {
+    return JSON.parse(body.slice(start, end + 1)) as unknown;
+  } catch (err) {
+    if (!balanced(body.slice(start))) throw unfinished;
+    const reason = err instanceof Error ? err.message : String(err);
+    throw new JsonReplyError(`The AI's reply was not valid JSON (${reason}).`, "invalid");
+  }
 }
 
 export type Fetcher = (url: string, init?: RequestInit) => Promise<Response>;

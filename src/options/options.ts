@@ -1,8 +1,12 @@
 import { CATEGORIES } from "../compare/ratings";
 import { PrioritiesEditor } from "../ui/priorities";
 import { ProfileEditor } from "../ui/profileEditor";
-import { DEFAULT_MODELS } from "../llm/factory";
+import { createProvider } from "../llm/factory";
 import { FALLBACK_MODELS, ModelCatalog } from "../llm/models/catalog";
+import { formatPrice, pickDefaultModel, PRICES_CHECKED, withPrices } from "../llm/models/pricing";
+import type { ModelInfo } from "../llm/models/types";
+import { testModel } from "../llm/modelTest";
+import { describeModelTestFailure, renderModelTest } from "./modelTestView";
 import { createModelLister } from "../llm/models/listers";
 import { ChromeKeyValueStore } from "../schema/chromeStore";
 import { createChromeSettings } from "../settings/chrome";
@@ -34,6 +38,8 @@ const apiKey = $<HTMLInputElement>("apiKey");
 const modelSelect = $<HTMLSelectElement>("modelSelect");
 const model = $<HTMLInputElement>("model");
 const modelHint = $<HTMLSpanElement>("modelHint");
+const modelTestStatus = $<HTMLDivElement>("modelTestStatus");
+const testModelButton = $<HTMLButtonElement>("testModel");
 const baseUrl = $<HTMLInputElement>("baseUrl");
 const baseUrlRow = $<HTMLDivElement>("baseUrlRow");
 const theme = $<HTMLSelectElement>("theme");
@@ -76,15 +82,29 @@ const keyField = new KeyFieldController(
   },
 );
 
-/** Fills the dropdown; `selected` is the saved model id ("" = provider default). */
-function showModels(ids: ReadonlyArray<{ id: string; label: string }>, selected: string): void {
+/** The models in the dropdown now (with prices where known), for picking and testing the default. */
+let listed: readonly ModelInfo[] = [];
+
+/** "gemini-helium · $1.50 / $7.50" when a price is known. */
+function optionLabel(m: ModelInfo): string {
+  const name = m.label === m.id ? m.id : `${m.label} (${m.id})`;
+  return m.price ? `${name} · ${formatPrice(m.price)}` : name;
+}
+
+/** Fills the dropdown; `selected` is the saved model id ("" = provider default: the cheapest suitable model listed). */
+function showModels(ids: ReadonlyArray<ModelInfo>, selected: string): void {
   modelSelect.replaceChildren();
   const id = provider.value as ProviderId;
-  const fallbackDefault = DEFAULT_MODELS[id];
-  modelSelect.add(new Option(fallbackDefault ? t("modelDefault", fallbackDefault) : t("modelChoose"), DEFAULT_CHOICE));
-  for (const m of ids) modelSelect.add(new Option(m.label === m.id ? m.id : `${m.label} (${m.id})`, m.id));
+  listed = withPrices(id, ids);
+  const pick = pickDefaultModel(id, listed);
+  const defaultLabel = !pick ? t("modelChoose")
+    : pick.basis === "price" && pick.model.price ? t("modelDefaultCheapest", pick.model.id, formatPrice(pick.model.price))
+    : t("modelDefault", pick.model.id);
+  modelSelect.add(new Option(defaultLabel, DEFAULT_CHOICE));
+  for (const m of listed) modelSelect.add(new Option(optionLabel(m), m.id));
   modelSelect.add(new Option(t("modelOther"), OTHER_CHOICE));
-  const known = selected === "" || ids.some((m) => m.id === selected);
+  modelSelect.title = listed.some((m) => m.price?.source === "table") ? t("modelPricesNote", PRICES_CHECKED) : "";
+  const known = selected === "" || listed.some((m) => m.id === selected);
   if (known) {
     modelSelect.value = selected;
     model.hidden = true;
@@ -92,6 +112,39 @@ function showModels(ids: ReadonlyArray<{ id: string; label: string }>, selected:
     modelSelect.value = OTHER_CHOICE;
     model.value = selected;
     model.hidden = false;
+  }
+}
+
+/** The model a run would use: the choice, or the default picked from the list. */
+function effectiveModel(): string {
+  const chosen = chosenModel();
+  if (chosen !== "") return chosen;
+  return pickDefaultModel(provider.value as ProviderId, listed)?.model.id ?? "";
+}
+
+/** Sends one tiny request to the model in the form (unsaved key included) and shows how it went. */
+async function runModelTest(): Promise<void> {
+  const config = keyConfig();
+  const modelId = effectiveModel();
+  if (config.apiKey === "" && config.provider !== "custom") return renderModelTest(modelTestStatus, "bad", t("modelTestNoKey"));
+  if (modelId === "") return renderModelTest(modelTestStatus, "bad", t("modelTestNoModel"));
+  const origin = config.provider === "custom" && config.baseUrl ? originOf(config.baseUrl) : null;
+  if (origin && !(await chrome.permissions.request({ origins: [origin] }).catch(() => false))) {
+    return renderModelTest(modelTestStatus, "bad", t("permDenied"));
+  }
+  renderModelTest(modelTestStatus, "checking", t("modelTesting", modelId));
+  testModelButton.disabled = true;
+  try {
+    // One quick retry only: this is a check, not a run.
+    const llm = createProvider({ ...config, model: modelId }, (url, init) => fetch(url, init), {
+      maxAttempts: 2, baseDelayMs: 1000, sleep: (ms) => new Promise((r) => setTimeout(r, ms)),
+    });
+    const result = await testModel(llm);
+    const seconds = (result.latencyMs / 1000).toFixed(1);
+    if (result.ok) renderModelTest(modelTestStatus, "ok", t("modelTestOk", modelId, seconds));
+    else renderModelTest(modelTestStatus, "bad", t("modelTestFailed", modelId, describeModelTestFailure(result.error, t)));
+  } finally {
+    testModelButton.disabled = false;
   }
 }
 
@@ -186,7 +239,8 @@ function showProvider(id: ProviderId): void {
 function syncUi(): void {
   const id = provider.value as ProviderId;
   baseUrlRow.hidden = id !== "custom";
-  model.placeholder = DEFAULT_MODELS[id] || t("modelPlaceholderFallback");
+  model.placeholder = t("modelPlaceholderFallback");
+  modelTestStatus.hidden = true;
 }
 
 async function init(): Promise<void> {
@@ -236,6 +290,9 @@ modelSelect.addEventListener("change", () => {
   if (!model.hidden) model.focus();
 });
 $("refreshModels").addEventListener("click", () => void loadModels(true));
+testModelButton.addEventListener("click", () => {
+  runModelTest().catch((err: unknown) => renderModelTest(modelTestStatus, "bad", err instanceof Error ? err.message : String(err)));
+});
 // Saved at once (not with "Save"): the permission prompt has to come straight from this click.
 snowSure.addEventListener("change", () => {
   void (async () => {
