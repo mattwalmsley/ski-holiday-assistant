@@ -61,8 +61,13 @@ upload `ski-holiday-assistant-<version>.zip` by hand in the dashboard instead.
 
 **Before you start:** the extension must already exist in the store. The API can only update an item, not create one,
 so the **first** submission is manual: in the [developer dashboard](https://chrome.google.com/webstore/devconsole)
-click **New item**, upload the store zip from `npm run package` or a GitHub Release, and fill in the listing, privacy
-tab and distribution (see [docs/chrome-store.md](docs/chrome-store.md)). Submit it once by hand.
+click **New item**, upload the **store** zip (`ski-holiday-assistant-<version>.zip` from `npm run package` or a GitHub
+Release), and fill in the listing, privacy tab and distribution (see [docs/chrome-store.md](docs/chrome-store.md)).
+Submit it once by hand.
+
+> **"key field is not allowed in manifest"** means you uploaded a zip whose `manifest.json` still has the dev `key`:
+> the `-unpacked.zip`, a zip of your `dist/` folder, or an older hand-made zip (0.6.1 and earlier all have it).
+> Upload the store zip instead; `npm run package` removes the `key` from it. The store then gives the item its own ID.
 
 Then, about 15 minutes of clicking:
 
@@ -82,7 +87,8 @@ Then, about 15 minutes of clicking:
    `iam.disableServiceAccountKeyCreation`; a personal Google account normally doesn't have it.)
 
 ### 3. Let that service account manage your store items
-1. In the [developer dashboard](https://chrome.google.com/webstore/devconsole), open **Account**.
+1. In the [developer dashboard](https://chrome.google.com/webstore/devconsole), open **Settings** in the left menu
+   (under *Publisher*; Google's docs call this the Account section).
 2. In the service account section, paste `release-bot@ski-holiday-assistant.iam.gserviceaccount.com` and save. Only one service account can be added per publisher.
 3. Note your **Publisher ID**: in the dashboard's publisher **Settings** (if you belong to several publishers, switch to the right one first).
 4. Open your extension's item and note its **Item ID** (32 lowercase letters, shown on the item's **Package** tab and in

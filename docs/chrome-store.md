@@ -95,7 +95,7 @@ Likely answers; confirm against the final build:
 
 ## 5. Manifest key and extension ID
 - `static/manifest.json` carries a fixed `key`, which pins the **unpacked** extension ID (`ijoejmaaiijapjbjmdplijgpjkahonlf`) so settings survive reloads.
-- The Web Store assigns its **own** ID and replaces the key. `npm run package` builds the store zip **without** the `key` field (removed from the packaged manifest only), so expect the store install to have a different ID. Automated uploads: see [RELEASING.md](../RELEASING.md).
+- The Web Store assigns its **own** ID and replaces the key. `npm run package` builds the store zip **without** the `key` field (removed from the packaged manifest only), so expect the store install to have a different ID. Automated uploads: see [RELEASING.md](../RELEASING.md). Uploading a zip that still has the `key` (the `-unpacked.zip`, a zip of `dist/`, or zips made before 0.6.2) fails with *"key field is not allowed in manifest"*.
 - Consequence: settings and the API key stored by the unpacked version are **not** carried over to the store version. The optional "back up to my Chrome account" setting is the migration path; tell testers.
 - The `key` is a public key and safe in a public repo; it only pins the dev build's ID. Never commit a `.pem` private key (`.gitignore` blocks `*.pem`).
 
