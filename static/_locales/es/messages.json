@@ -1322,5 +1322,55 @@
   },
   "cmpWithPass": {
     "message": "Precio p.p. con forfait"
+  },
+  "dealOpenDealTitle": {
+    "message": "Abrir la página de esta oferta"
+  },
+  "sectionDealPages": {
+    "message": "Páginas de las ofertas"
+  },
+  "labelDealPages": {
+    "message": "Leer la página de cada oferta para obtener más detalles al analizar"
+  },
+  "dealPagesHint": {
+    "message": "Desactivado por defecto. Si lo activas, cada análisis lee hasta 5 páginas de ofertas enlazadas desde la página de resultados, solo del mismo sitio de reservas y desde esa pestaña, como si las hubieras abierto tú. Su texto recortado (sin correos electrónicos, teléfonos ni enlaces) se envía a tu proveedor de IA en una petición adicional, y los datos que encuentra (régimen, forfait, distancia a los remontes, qué incluye) mejoran la clasificación. Las páginas solo se leen cuando pulsas Analizar, nunca con el análisis automático ni por sí solas, y lo leído se guarda hasta que cierras el navegador. Nunca se leen páginas de pago, de cuenta ni de inicio de sesión. No hace falta ningún permiso adicional."
+  },
+  "progDealPages": {
+    "message": "Leyendo $ARG1$ páginas de ofertas para obtener más detalles…",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteDealPagesRead": {
+    "message": "Se usaron detalles de las páginas de $ARG1$ ofertas.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteDealPagesFailed": {
+    "message": "No se pudieron leer $ARG1$ páginas de ofertas (algunos sitios solo muestran los detalles con sus propios scripts).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteDealPagesOtherSite": {
+    "message": "Estas ofertas enlazan a otro sitio, así que sus páginas no se leyeron."
+  },
+  "noteDealPagesNoLinks": {
+    "message": "No se encontraron enlaces a las páginas de las ofertas, así que no se leyó ninguna."
+  },
+  "noteDealPagesError": {
+    "message": "No se pudieron usar las páginas de las ofertas: $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
   }
 }

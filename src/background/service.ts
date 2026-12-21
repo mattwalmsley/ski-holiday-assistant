@@ -16,8 +16,11 @@ import { PageGuard, type BlockReason } from "../context/pageGuard";
 import { EMPTY_SEARCH_CONTEXT } from "../context/searchContext";
 import { PriceTermsClassifier } from "../schema/priceTerms";
 import { withSiteLiftPass } from "../pass/liftPass";
-import { MeteredLlm, type UsageMeter } from "../llm/usage";
+import { MeteredLlm, UsageLimitError, type UsageMeter } from "../llm/usage";
 import { normaliseUrl } from "../auto/runTracker";
+import type { KeyValueStore } from "../schema/cache";
+import { DealPageEnricher } from "../enrich/dealPages";
+import type { ReadPage } from "../enrich/pageText";
 import type {
   AnalysisReport, ExtractionResult, ExtractionSchema, Listing, PageSample, ReportNotice, Settings,
 } from "../types";
@@ -30,6 +33,8 @@ export interface PageGateway {
   currentUrl?(tabId: number): Promise<string | null>;
   /** Asks the page to report listings that appear later (lazy load); optional, failures are ignored. */
   watch?(tabId: number, schema: ExtractionSchema, known: number): Promise<void>;
+  /** Reads deal pages from inside the tab (same origin only). Optional: without it deal pages are never read. */
+  readPages?(tabId: number, urls: readonly string[]): Promise<readonly ReadPage[]>;
 }
 
 export interface ServiceDeps {
@@ -54,6 +59,10 @@ export interface ServiceDeps {
   /** Counts and caps AI requests per browser session. */
   readonly usage?: UsageMeter;
   readonly terms?: PriceTermsClassifier;
+  /** Whether the user switched on "Read deal pages" (Settings); read on every run. Omitted = off. */
+  readonly dealPages?: () => Promise<boolean>;
+  /** Session cache for what was read from deal pages; required for reading them. */
+  readonly dealPageCache?: KeyValueStore;
 }
 
 /** Thrown when the page has no priced listings; the panel keys off the type, not the (translated) text. */
@@ -101,7 +110,8 @@ export class AnalysisService {
   /** Page loads (tab + load id) on which the layout was already re-learned or learning failed. */
   private readonly learnedOnLoad: string[] = [];
 
-  async analyse(tabId: number, month: number | null, forceRelearn: boolean): Promise<AnalysisReport> {
+  /** `readDealPages`: the user started this run, so the opt-in deal-page step may run (never on auto-analyse). */
+  async analyse(tabId: number, month: number | null, forceRelearn: boolean, run: { readonly readDealPages?: boolean } = {}): Promise<AnalysisReport> {
     const { settings, cache, gateway, progress, debug } = this.deps;
     debug.begin(`${forceRelearn ? "relearn" : "analyse"} tab ${tabId}`);
     const tr = await (this.deps.translate?.() ?? Promise.resolve(englishTranslator()));
@@ -161,7 +171,10 @@ export class AnalysisService {
     await this.ensureSamePage(tabId, startUrl, tr);
 
     const search = sample.search ?? EMPTY_SEARCH_CONTEXT;
-    const listings = result.listings.map((l) => this.withSearchTerms(l, search, sample.host));
+    const extracted = result.listings.map((l) => this.withSearchTerms(l, search, sample.host));
+    const extraNotices: ReportNotice[] = [];
+    const listings = run.readDealPages ? await this.withDealPages(tabId, extracted, startUrl ?? sample.url, llm, tr, extraNotices) : extracted;
+    await this.ensureSamePage(tabId, startUrl, tr);
     const monthFromSearch = month === null && search.month !== null;
     const travelMonth = month ?? search.month;
     debug.record("search-context", { search, travelMonth, monthFromSearch });
@@ -173,9 +186,46 @@ export class AnalysisService {
     await this.ensureSamePage(tabId, startUrl, tr);
     const watched = schema;
     await gateway.watch?.(tabId, watched, result.diagnostics?.cardsMatched ?? listings.length).catch(() => undefined);
-    if (!monthFromSearch || search.departureFrom === null) return report;
-    const notice: ReportNotice = { id: "month-from-search", severity: "info", text: tr.t("noteMonthFromSearch", search.departureFrom) };
-    return { ...report, notes: [notice.text, ...report.notes], notices: [notice, ...(report.notices ?? [])] };
+    if (monthFromSearch && search.departureFrom !== null) {
+      extraNotices.unshift({ id: "month-from-search", severity: "info", text: tr.t("noteMonthFromSearch", search.departureFrom) });
+    }
+    if (extraNotices.length === 0) return report;
+    return { ...report, notes: [...extraNotices.map((n) => n.text), ...report.notes], notices: [...extraNotices, ...(report.notices ?? [])] };
+  }
+
+  /**
+   * The opt-in "Read deal pages" step: only when the user switched it on, the tab can read pages and a cache
+   * exists. Failures never stop the analysis; they become a notice and the listings stay as extracted.
+   */
+  private async withDealPages(
+    tabId: number, listings: Listing[], pageUrl: string, llm: LlmProvider, tr: Translator, notices: ReportNotice[],
+  ): Promise<Listing[]> {
+    const { gateway, dealPageCache, debug, progress } = this.deps;
+    if (!gateway.readPages || !dealPageCache || !(await this.deps.dealPages?.().catch(() => false))) return listings;
+    if (!listings.some((l) => l.detailUrl)) {
+      notices.push({ id: "deal-pages-none", severity: "info", text: tr.t("noteDealPagesNoLinks") });
+      return listings;
+    }
+    const readPages = gateway.readPages.bind(gateway);
+    const enricher = new DealPageEnricher({
+      llm, cache: dealPageCache, guard: this.guard, debug,
+      read: (urls) => readPages(tabId, urls),
+      progress: (count) => progress(tr.t("progDealPages", count)),
+    });
+    try {
+      const result = await enricher.enrich(listings, pageUrl);
+      debug.record("deal-pages", { enriched: result.enriched, fetched: result.fetched, otherSite: result.otherSite, failed: result.failed });
+      if (result.enriched > 0) notices.push({ id: "deal-pages", severity: "info", text: tr.t("noteDealPagesRead", result.enriched) });
+      if (result.failed > 0) notices.push({ id: "deal-pages-failed", severity: "info", text: tr.t("noteDealPagesFailed", result.failed) });
+      if (result.otherSite > 0 && result.enriched === 0) notices.push({ id: "deal-pages-other-site", severity: "info", text: tr.t("noteDealPagesOtherSite") });
+      return result.listings;
+    } catch (err) {
+      if (err instanceof UsageLimitError) throw err;
+      const reason = err instanceof Error ? err.message : String(err);
+      debug.record("deal-pages-failed", { reason });
+      notices.push({ id: "deal-pages-error", severity: "warning", text: tr.t("noteDealPagesError", reason.slice(0, 200)) });
+      return listings;
+    }
   }
 
   private get guard(): PageGuard {

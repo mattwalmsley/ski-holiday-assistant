@@ -94,6 +94,7 @@ export class SchemaDiscovery {
       '- "name" and "price" are required. "price" must be the CURRENT per-person price, not a struck-through old price.',
       "- The price selector may point at just the number; the currency symbol is read from the surrounding element, so prefer the element holding the per-person amount.",
       "- The HTML sample may be shortened; a part after a <!-- price areas --> comment is where the price was found.",
+      '- Optional "link": {"selector": "<the <a> that opens THIS deal\'s own page>", "attribute": "href"}. Pick the link on the hotel name or the View/Details button, not photos, reviews, maps or flights. An empty href="" in the sample means the URL was too long to show; the link still works.',
       "- You may add up to 5 extra fields with lowercase_snake_case keys (e.g. rating, included, distance_to_lift).",
       "- The card selector must be generic: no :nth-child, no ids that belong to a single card.",
       "- Prefer stable class names; avoid long auto-generated hashes where an alternative exists.",

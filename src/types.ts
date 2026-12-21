@@ -32,6 +32,26 @@ export interface Listing {
   readonly imageUrl?: string;
   /** Typed price semantics (per person or total, party size, flights, board, nights); absent on older data. */
   readonly terms?: PriceTerms;
+  /** Absolute http(s) URL of this deal's own page on the booking site, when the card links to one. Never sent to the AI. */
+  readonly detailUrl?: string;
+  /** Details the AI read from the deal's own page (opt-in "Read deal pages"); absent when not read. */
+  readonly pageDetails?: DealPageDetails;
+}
+
+/** What the AI found on a deal's own page. Every field is optional: pages differ and the AI may not know. */
+export interface DealPageDetails {
+  readonly board?: string;
+  /** True / false only when the page says so. */
+  readonly liftPassIncluded?: boolean;
+  readonly skiInSkiOut?: boolean;
+  /** Distance from the accommodation to the nearest lift or piste, in metres, as the page states it. */
+  readonly distanceToLiftM?: number;
+  readonly transfer?: string;
+  readonly room?: string;
+  /** What the price includes, in the page's words (at most 8 short items). */
+  readonly inclusions?: readonly string[];
+  /** Anything else that matters for the comparison (short). */
+  readonly notes?: string;
 }
 
 /** What a schema actually hit on the live page – the key evidence when learning fails. */

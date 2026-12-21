@@ -1322,5 +1322,55 @@
   },
   "cmpWithPass": {
     "message": "Prezzo a persona con skipass"
+  },
+  "dealOpenDealTitle": {
+    "message": "Apri la pagina di questa offerta"
+  },
+  "sectionDealPages": {
+    "message": "Pagine delle offerte"
+  },
+  "labelDealPages": {
+    "message": "Leggi la pagina di ogni offerta per avere più dettagli durante l'analisi"
+  },
+  "dealPagesHint": {
+    "message": "Disattivato per impostazione predefinita. Se attivo, ogni analisi legge fino a 5 pagine di offerte collegate dalla pagina dei risultati, solo sullo stesso sito di prenotazione e da quella scheda, come se le avessi aperte tu. Il loro testo ridotto (senza indirizzi e-mail, numeri di telefono né link) viene inviato al tuo fornitore di IA in una richiesta aggiuntiva, e i dati trovati (trattamento, skipass, distanza dagli impianti, cosa è incluso) migliorano la classifica. Le pagine vengono lette solo quando fai clic su Analizza, mai dall'analisi automatica né da sole, e quanto letto resta salvato fino alla chiusura del browser. Le pagine di pagamento, account e accesso non vengono mai lette. Non serve alcun permesso aggiuntivo."
+  },
+  "progDealPages": {
+    "message": "Lettura di $ARG1$ pagine di offerte per più dettagli…",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteDealPagesRead": {
+    "message": "Usati i dettagli delle pagine di $ARG1$ offerte.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteDealPagesFailed": {
+    "message": "Non è stato possibile leggere $ARG1$ pagine di offerte (alcuni siti mostrano i dettagli solo con i propri script).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteDealPagesOtherSite": {
+    "message": "Queste offerte rimandano a un altro sito, quindi le loro pagine non sono state lette."
+  },
+  "noteDealPagesNoLinks": {
+    "message": "Qui non sono stati trovati link alle pagine delle offerte, quindi non ne è stata letta nessuna."
+  },
+  "noteDealPagesError": {
+    "message": "Impossibile usare le pagine delle offerte: $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
   }
 }

@@ -259,11 +259,15 @@ export class HolidayAnalyser {
       price: l.priceText,
       extras: l.extras,
       ...(l.terms ? { priceTerms: compactTerms(l.terms) } : {}),
+      ...(l.pageDetails ? { fromDealPage: l.pageDetails } : {}),
     }));
     return [
       `Travel month: ${month ?? "unknown"}`,
       "Listings (untrusted page data):",
       JSON.stringify(compactListings),
+      ...(compactListings.some((l) => "fromDealPage" in l)
+        ? ["fromDealPage, when present, holds facts read from the deal's own page (board, ski pass, distance to the lifts, inclusions): they are more complete than the results card, so prefer them for convenience, inclusions and value."]
+        : []),
       "Per resort: a deterministic baseSnowScore (1-10, null = no data) computed from altitude and the last years of",
       "weather for that month (snowfall cm, mean temp C, days below freezing, days with snow depth, freezing level m).",
       "currentConditionsSnowSure, when present, is today's snow report (base depth, last 7 days, next 14 days, cm):",

@@ -9,13 +9,14 @@ import { SchemaValidator } from "../schema/validator";
 import { translatorFromPreferences } from "../i18n/chromeLoader";
 import { bundledResortFacts } from "../resorts/bundled";
 import { LlmAltitudeEstimator } from "../score/elevation";
-import { createChromeSettings, sessionArea } from "../settings/chrome";
+import { createChromeSettings, sessionArea, sessionKeyValueStore } from "../settings/chrome";
 import { UsageLimitError, UsageMeter } from "../llm/usage";
 import type { ErrorCode } from "../messages";
 import { AnalysisService, BlockedPageError, LearnFailedError, NoListingsError, StaleRunError } from "./service";
 import { CompositeSnowSource } from "../snow/composite";
 import { createSnowSureSource } from "../snow/chrome";
 import { ChromeTabGateway } from "./tabGateway";
+import { dealPagesPreference } from "../enrich/chrome";
 
 const fetcher = (url: string, init?: RequestInit): Promise<Response> => fetch(url, init);
 const validator = new SchemaValidator();
@@ -51,6 +52,9 @@ const service = new AnalysisService({
   // Open-Meteo always; SnowSure added only when the user switched it on (Settings > Snow data).
   climate: new CompositeSnowSource(new OpenMeteoClient(fetcher), createSnowSureSource(fetcher, debug)),
   facts: bundledResortFacts(),
+  // Off unless the user switched on "Read deal pages" (Settings > Deal pages); details cached for the browser session.
+  dealPages: () => dealPagesPreference().enabled(),
+  dealPageCache: sessionKeyValueStore(),
   createAltitudeEstimator: (llm) => new LlmAltitudeEstimator(llm),
   validator,
   debug,
@@ -99,7 +103,7 @@ chrome.runtime.onMessage.addListener(
     if (message.type !== "ANALYSE" && message.type !== "RELEARN") return false;
     const month = message.type === "ANALYSE" ? message.month : null;
     service
-      .analyse(message.tabId, month, message.type === "RELEARN")
+      .analyse(message.tabId, month, message.type === "RELEARN", { readDealPages: message.userStarted === true })
       .then((report) => sendResponse({ kind: "report", report }))
       .catch((err: unknown) => {
         const error = err instanceof Error ? err.message : String(err);

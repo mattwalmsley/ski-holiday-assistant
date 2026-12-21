@@ -20,7 +20,7 @@ const safeUrl = (url: string): string => {
 export function summaryText(pins: readonly PinnedDeal[], tr: Translator, formatDate: (iso: string) => string): string {
   const lines = pins.map((p, i) => {
     const bits = [p.name, p.location, p.dates, p.priceText, overallLabel(p, tr.t("catSnow").toLowerCase())].filter((b): b is string => !!b);
-    const link = safeUrl(p.pageUrl);
+    const link = safeUrl(p.dealUrl ?? p.pageUrl);
     return [`${i + 1}. ${bits.join(" · ")}`, link, tr.t("exportCaveat", formatDate(p.pinnedAt))].filter(Boolean).join("\n   ");
   });
   return [tr.t("exportSummaryTitle"), "", ...lines].join("\n");
@@ -39,7 +39,7 @@ export function pinsCsv(pins: readonly PinnedDeal[], tr: Translator): string {
   const rows = pins.map((p) => [
     p.name, p.location ?? "", p.dates ?? "", p.board ?? "", p.priceText ?? "", p.price === null ? "" : String(p.price), p.currency ?? "",
     p.overall === null ? "" : String(p.overall), p.snowScore === null ? "" : String(Math.round(p.snowScore / 2 * 10) / 10),
-    safeUrl(p.pageUrl), savedDay(p.pinnedAt), tr.t("exportCaveatShort"),
+    safeUrl(p.dealUrl ?? p.pageUrl), savedDay(p.pinnedAt), tr.t("exportCaveatShort"),
   ]);
   return [COLUMNS as readonly string[], ...rows].map((r) => r.map(csvField).join(",")).join("\r\n") + "\r\n";
 }

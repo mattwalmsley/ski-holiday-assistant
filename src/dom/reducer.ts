@@ -84,6 +84,9 @@ export class DomReducer {
         const classes = this.wholeTokens(attr.value);
         if (classes === "") el.removeAttribute("class");
         else el.setAttribute("class", classes);
+      } else if (attr.name === "href" && attr.value.length > this.options.maxAttrChars) {
+        // Keep that it is a link (the AI may pick it as the deal link) without spending tokens on the URL.
+        el.setAttribute("href", "");
       } else if (attr.value.length > this.options.maxAttrChars && !TEST_ID_ATTRS.has(attr.name)) {
         el.removeAttribute(attr.name);
       }
