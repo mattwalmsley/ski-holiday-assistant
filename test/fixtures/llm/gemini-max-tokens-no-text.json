@@ -1,0 +1,5 @@
+{
+  "candidates": [{ "content": { "role": "model" }, "finishReason": "MAX_TOKENS", "index": 0 }],
+  "usageMetadata": { "promptTokenCount": 2140, "thoughtsTokenCount": 3000, "totalTokenCount": 5140 },
+  "modelVersion": "gemini-helium"
+}

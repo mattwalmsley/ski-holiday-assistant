@@ -19,7 +19,7 @@ const req = { system: "sys", user: "usr", json: true } as const;
 describe("LLM adapters", () => {
   it("OpenAI: correct URL/auth/body and parses reply", async () => {
     const { fetcher, calls } = fakeFetch({ choices: [{ message: { content: "hi" } }] });
-    const llm = createProvider({ provider: "openai", apiKey: "k", model: "" }, fetcher);
+    const llm = createProvider({ provider: "openai", apiKey: "k", model: "gpt-4o-mini" }, fetcher);
     expect(await llm.complete(req)).toBe("hi");
     expect(calls[0]?.url).toBe("https://api.openai.com/v1/chat/completions");
     expect((calls[0]?.init.headers as Record<string, string>)["authorization"]).toBe("Bearer k");
@@ -44,12 +44,15 @@ describe("LLM adapters", () => {
 
   it("Anthropic: browser-access header and message shape", async () => {
     const { fetcher, calls } = fakeFetch({ content: [{ type: "text", text: "c" }] });
-    const llm = createProvider({ provider: "anthropic", apiKey: "ak", model: "" }, fetcher);
+    const llm = createProvider({ provider: "anthropic", apiKey: "ak", model: "claude-sonnet-5-5" }, fetcher);
     expect(await llm.complete(req)).toBe("c");
     const headers = calls[0]?.init.headers as Record<string, string>;
     expect(headers["anthropic-dangerous-direct-browser-access"]).toBe("true");
     expect(headers["x-api-key"]).toBe("ak");
-    expect(JSON.parse(String(calls[0]?.init.body))).toMatchObject({ model: "claude-sonnet-5-5", system: "sys" });
+    expect(JSON.parse(String(calls[0]?.init.body))).toMatchObject({
+      model: "claude-sonnet-5-5",
+      system: [{ type: "text", text: "sys", cache_control: { type: "ephemeral" } }],
+    });
   });
 
   it("surfaces HTTP errors and bad shapes as LlmError", async () => {
@@ -63,9 +66,9 @@ describe("LLM adapters", () => {
 describe("DeepSeek adapter", () => {
   const noWait = { maxAttempts: 2, baseDelayMs: 1, sleep: async () => undefined };
 
-  it("uses the DeepSeek endpoint, default model, JSON mode and disables thinking", async () => {
+  it("uses the DeepSeek endpoint, JSON mode and disables thinking", async () => {
     const { fetcher, calls } = fakeFetch({ choices: [{ message: { content: "{}" } }] });
-    const llm = createProvider({ provider: "deepseek", apiKey: "dk", model: "" }, fetcher, noWait);
+    const llm = createProvider({ provider: "deepseek", apiKey: "dk", model: "deepseek-flash" }, fetcher, noWait);
     expect(await llm.complete(req)).toBe("{}");
     expect(calls[0]?.url).toBe("https://api.deepseek.com/chat/completions");
     expect((calls[0]?.init.headers as Record<string, string>)["authorization"]).toBe("Bearer dk");

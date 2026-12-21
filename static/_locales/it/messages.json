@@ -513,7 +513,7 @@
     "message": "Caricamento dei modelli…"
   },
   "modelsFallback": {
-    "message": "Viene mostrato un elenco integrato ($ARG1$). Scegli «Altro» per digitare un modello qualsiasi.",
+    "message": "Impossibile caricare l'elenco dei modelli ($ARG1$). Scegli «Altro» per digitare un modello qualsiasi.",
     "placeholders": {
       "arg1": {
         "content": "$1"
@@ -568,6 +568,91 @@
   },
   "modelOther": {
     "message": "Altro (digita un nome)…"
+  },
+  "testModel": {
+    "message": "Prova modello"
+  },
+  "modelTesting": {
+    "message": "Chiedo una breve risposta a $ARG1$…",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "modelTestOk": {
+    "message": "$ARG1$ ha risposto in $ARG2$ s.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "modelTestFailed": {
+    "message": "$ARG1$ non ha risposto correttamente: $ARG2$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "modelTestNoKey": {
+    "message": "Inserisci prima una chiave API."
+  },
+  "modelTestNoModel": {
+    "message": "Scegli prima un modello."
+  },
+  "modelTestAuth": {
+    "message": "Il fornitore ha rifiutato la chiave API."
+  },
+  "modelTestBusy": {
+    "message": "Il modello è occupato o limitato; riprova tra poco."
+  },
+  "modelTestNotFound": {
+    "message": "Il fornitore potrebbe non offrire questo modello alla tua chiave (controlla il nome)."
+  },
+  "modelTestNotJson": {
+    "message": "Il modello ha risposto, ma non in JSON."
+  },
+  "labelThinking": {
+    "message": "Ragionamento"
+  },
+  "thinkingDefault": {
+    "message": "Predefinito: il più basso ($ARG1$)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "thinkingProviderDefault": {
+    "message": "Impostazione predefinita del fornitore"
+  },
+  "thinkingFromList": {
+    "message": "Livelli indicati dal fornitore per questo modello. Il ragionamento si paga come output, quindi più basso costa meno."
+  },
+  "thinkingGeneric": {
+    "message": "L'elenco dei modelli di questo fornitore non indica i livelli accettati da questo modello, quindi vengono offerti quelli soliti. Un livello rifiutato viene omesso automaticamente. Più basso costa meno."
+  },
+  "modelDefaultCheapest": {
+    "message": "Predefinito: il più economico, $ARG1$ ($ARG2$ per milione di token)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "modelPricesSource": {
+    "message": "Prezzi in USD per milione di token in ingresso / in uscita, dall'elenco pubblico dei modelli di OpenRouter (aggiornato ogni giorno)."
   },
   "btnAnalyse": {
     "message": "Analizza pagina"
@@ -672,6 +757,38 @@
   },
   "reasonNetwork": {
     "message": "Impossibile raggiungere $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonTruncated": {
+    "message": "$ARG1$ ha esaurito i token di uscita prima di finire la risposta.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonBlocked": {
+    "message": "$ARG1$ ha rifiutato o bloccato la risposta.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonEmpty": {
+    "message": "$ARG1$ ha restituito una risposta vuota.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonNotJson": {
+    "message": "La risposta di $ARG1$ non è leggibile come JSON.",
     "placeholders": {
       "arg1": {
         "content": "$1"

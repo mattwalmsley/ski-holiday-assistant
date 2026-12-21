@@ -513,7 +513,7 @@
     "message": "S'estan carregant els models…"
   },
   "modelsFallback": {
-    "message": "Es mostra una llista integrada ($ARG1$). Tria «Altres» per escriure qualsevol model.",
+    "message": "No s'ha pogut carregar la llista de models ($ARG1$). Tria «Altres» per escriure qualsevol model.",
     "placeholders": {
       "arg1": {
         "content": "$1"
@@ -568,6 +568,91 @@
   },
   "modelOther": {
     "message": "Altres (escriu un nom)…"
+  },
+  "testModel": {
+    "message": "Prova el model"
+  },
+  "modelTesting": {
+    "message": "Demanant una resposta breu a $ARG1$…",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "modelTestOk": {
+    "message": "$ARG1$ ha respost en $ARG2$ s.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "modelTestFailed": {
+    "message": "$ARG1$ no ha respost correctament: $ARG2$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "modelTestNoKey": {
+    "message": "Introdueix primer una clau API."
+  },
+  "modelTestNoModel": {
+    "message": "Tria primer un model."
+  },
+  "modelTestAuth": {
+    "message": "El proveïdor ha rebutjat la clau API."
+  },
+  "modelTestBusy": {
+    "message": "El model està ocupat o limitat; torna-ho a provar d'aquí a poc."
+  },
+  "modelTestNotFound": {
+    "message": "Potser el proveïdor no ofereix aquest model a la teva clau (revisa el nom)."
+  },
+  "modelTestNotJson": {
+    "message": "El model ha respost, però no en JSON."
+  },
+  "labelThinking": {
+    "message": "Raonament"
+  },
+  "thinkingDefault": {
+    "message": "Per defecte: el més baix ($ARG1$)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "thinkingProviderDefault": {
+    "message": "Valor per defecte del proveïdor"
+  },
+  "thinkingFromList": {
+    "message": "Nivells que indica el proveïdor per a aquest model. El raonament es cobra com a sortida, així que més baix és més barat."
+  },
+  "thinkingGeneric": {
+    "message": "La llista de models d'aquest proveïdor no diu quins nivells accepta aquest model, així que s'ofereixen els habituals. Si el model rebutja un nivell, s'omet automàticament. Més baix és més barat."
+  },
+  "modelDefaultCheapest": {
+    "message": "Per defecte: el més barat, $ARG1$ ($ARG2$ per milió de tokens)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "modelPricesSource": {
+    "message": "Preus en USD per milió de tokens d'entrada / sortida, de la llista pública de models d'OpenRouter (actualitzada cada dia)."
   },
   "btnAnalyse": {
     "message": "Analitza la pàgina"
@@ -672,6 +757,38 @@
   },
   "reasonNetwork": {
     "message": "No s'ha pogut contactar amb $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonTruncated": {
+    "message": "$ARG1$ s'ha quedat sense tokens de sortida abans d'acabar la resposta.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonBlocked": {
+    "message": "$ARG1$ ha rebutjat o bloquejat la resposta.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonEmpty": {
+    "message": "$ARG1$ ha retornat una resposta buida.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonNotJson": {
+    "message": "La resposta de $ARG1$ no s'ha pogut llegir com a JSON.",
     "placeholders": {
       "arg1": {
         "content": "$1"

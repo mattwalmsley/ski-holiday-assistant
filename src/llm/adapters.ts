@@ -1,10 +1,14 @@
-import { asRecord, asString, type Fetcher } from "../util";
-import { LlmError, type LlmProvider, type LlmRequest } from "./provider";
+import { asNumber, asRecord, asString, extractJson, type Fetcher } from "../util";
+import {
+  LlmError, LlmReplyError, type LlmObserver, type LlmProvider, type LlmRequest, type ReplyInfo, type TokenUsage,
+} from "./provider";
 
 export interface AdapterConfig {
   readonly apiKey: string;
   readonly model: string;
   readonly baseUrl?: string;
+  /** Thinking/effort level to request, as the provider names it; absent = send none (provider default). */
+  readonly thinking?: string;
 }
 
 export interface RetryPolicy {
@@ -45,6 +49,46 @@ export function parseRetryAfter(value: string | null, now: number = Date.now()):
   return Number.isNaN(date) ? null : Math.max(0, date - now);
 }
 
+/**
+ * Extra output tokens allowed for models whose hidden thinking counts against the same limit.
+ * Thinking is billed only as used; the limit just stops a runaway reply. Without this headroom a
+ * thinking model can spend the whole budget reasoning and return an empty or cut-off answer.
+ */
+export const THINKING_HEADROOM = 8192;
+
+/** A request field the model may not accept; dropped (and remembered) when the provider says so. */
+interface OptionalField {
+  readonly path: readonly string[];
+  /** Matches the provider's 400 message when it is this field that was refused. */
+  readonly refusedWhen: RegExp;
+}
+
+/** model + field pairs a provider refused in this worker's lifetime, so they aren't sent again. */
+const refusedFields = new Set<string>();
+
+function withoutPath(body: Record<string, unknown>, path: readonly string[]): Record<string, unknown> {
+  const [head, ...rest] = path;
+  if (head === undefined || !(head in body)) return body;
+  const copy = { ...body };
+  if (rest.length === 0) {
+    delete copy[head];
+    return copy;
+  }
+  const inner = asRecord(copy[head]);
+  if (inner) copy[head] = withoutPath(inner, rest);
+  return copy;
+}
+
+const nonNegative = (value: unknown): number | undefined => {
+  const n = asNumber(value);
+  return n !== null && n >= 0 ? n : undefined;
+};
+
+function compactUsage(usage: TokenUsage): TokenUsage | null {
+  const entries = Object.entries(usage).filter(([, v]) => v !== undefined);
+  return entries.length > 0 ? (Object.fromEntries(entries) as TokenUsage) : null;
+}
+
 abstract class HttpAdapter implements LlmProvider {
   abstract readonly id: string;
 
@@ -52,9 +96,34 @@ abstract class HttpAdapter implements LlmProvider {
     protected readonly config: AdapterConfig,
     protected readonly fetcher: Fetcher,
     protected readonly retry: RetryPolicy = DEFAULT_RETRY,
+    protected readonly observer?: LlmObserver,
   ) {}
 
   abstract complete(request: LlmRequest): Promise<string>;
+
+  /**
+   * Posts `body`, leaving out optional fields this model refused before. If the provider refuses
+   * one now (400 naming it), it is dropped and the request is sent once more without it.
+   */
+  protected async postAdaptive(
+    url: string, headers: Record<string, string>, body: Record<string, unknown>, optional: readonly OptionalField[],
+  ): Promise<unknown> {
+    const key = (f: OptionalField): string => `${this.id}:${this.config.model}:${f.path.join(".")}`;
+    let sent = body;
+    for (const f of optional) if (refusedFields.has(key(f))) sent = withoutPath(sent, f.path);
+    try {
+      return await this.postJson(url, headers, sent);
+    } catch (err) {
+      if (!(err instanceof LlmError) || err.status !== 400) throw err;
+      const refused = optional.filter((f) => !refusedFields.has(key(f)) && f.refusedWhen.test(err.message));
+      if (refused.length === 0) throw err;
+      for (const f of refused) {
+        refusedFields.add(key(f));
+        sent = withoutPath(sent, f.path);
+      }
+      return this.postJson(url, headers, sent);
+    }
+  }
 
   protected async postJson(url: string, headers: Record<string, string>, body: unknown): Promise<unknown> {
     const init: RequestInit = {
@@ -99,9 +168,47 @@ abstract class HttpAdapter implements LlmProvider {
     return Math.round(Math.min(maxDelayMs, Math.max(backoff, retryAfterMs ?? 0)));
   }
 
-  protected requireText(value: string | null, where: string): string {
-    if (value === null) throw new LlmError(`${this.id}: unexpected response shape (${where})`);
-    return value;
+  /**
+   * Reports the reply, then returns its text or throws a specific error. A reply cut off at the
+   * token limit is still accepted when its JSON happens to be complete.
+   */
+  protected settle(
+    text: string, stop: "ok" | "truncated" | "blocked", finishReason: string | null, usage: TokenUsage | null, startedAt: number,
+  ): string {
+    const info: ReplyInfo = {
+      provider: this.id, model: this.config.model, finishReason, usage, text, latencyMs: Date.now() - startedAt,
+    };
+    try {
+      this.observer?.reply(info);
+    } catch {
+      // A listener must never break the call.
+    }
+    const who = `${this.id} (${this.config.model})`;
+    const why = finishReason ? `finish reason ${finishReason}` : "no finish reason given";
+    if (stop === "blocked") {
+      throw new LlmReplyError(`${who} refused or blocked the reply (${why}).`, "blocked", finishReason, text);
+    }
+    if (stop === "truncated" && !completeJson(text)) {
+      const thinking = usage?.thinkingTokens;
+      const spent = thinking ? `; ${thinking} tokens went on hidden thinking` : "";
+      throw new LlmReplyError(
+        `${who} hit its output-token limit before finishing the reply (${why}${spent}).`,
+        "truncated", finishReason, text,
+      );
+    }
+    if (text.trim() === "") {
+      throw new LlmReplyError(`${who} returned an empty reply (${why}).`, "empty", finishReason, text);
+    }
+    return text;
+  }
+}
+
+function completeJson(text: string): boolean {
+  try {
+    extractJson(text);
+    return true;
+  } catch {
+    return false;
   }
 }
 
@@ -118,6 +225,11 @@ export class OpenAiAdapter extends HttpAdapter {
     return "https://api.openai.com/v1";
   }
 
+  /** OpenAI itself only: max_tokens is deprecated there and refused by reasoning models. */
+  protected isOpenAi(): boolean {
+    return this.id === "openai" && this.config.baseUrl === undefined;
+  }
+
   async complete(request: LlmRequest): Promise<string> {
     const base = (this.config.baseUrl ?? this.defaultBaseUrl()).replace(/\/+$/, "");
     const body: Record<string, unknown> = {
@@ -129,16 +241,43 @@ export class OpenAiAdapter extends HttpAdapter {
       ...this.extraBody(),
     };
     if (request.json) body["response_format"] = { type: "json_object" };
-    if (request.maxTokens) body["max_tokens"] = request.maxTokens;
+    if (request.maxTokens) {
+      // OpenAI's reasoning models count hidden reasoning against this limit; the headroom is only a cap.
+      if (this.isOpenAi()) body["max_completion_tokens"] = request.maxTokens + THINKING_HEADROOM;
+      else body["max_tokens"] = request.maxTokens;
+    }
+    if (this.config.thinking) body["reasoning_effort"] = this.config.thinking;
 
+    const startedAt = Date.now();
     const data = asRecord(
-      await this.postJson(`${base}/chat/completions`, { authorization: `Bearer ${this.config.apiKey}` }, body),
+      await this.postAdaptive(`${base}/chat/completions`, { authorization: `Bearer ${this.config.apiKey}` }, body, [
+        { path: ["reasoning_effort"], refusedWhen: /reasoning/i },
+      ]),
     );
     const choices = data?.["choices"];
     const first = Array.isArray(choices) ? asRecord(choices[0] as unknown) : null;
     const message = asRecord(first?.["message"]);
-    return this.requireText(asString(message?.["content"]), "choices[0].message.content");
+    const finishReason = asString(first?.["finish_reason"]);
+    const usage = openAiUsage(data?.["usage"]);
+    const refusal = asString(message?.["refusal"]);
+    const text = asString(message?.["content"]) ?? "";
+    const stop = refusal || finishReason === "content_filter" ? "blocked" : finishReason === "length" ? "truncated" : "ok";
+    return this.settle(text, stop, refusal ? `refusal: ${refusal.slice(0, 120)}` : finishReason, usage, startedAt);
   }
+}
+
+function openAiUsage(raw: unknown): TokenUsage | null {
+  const u = asRecord(raw);
+  if (!u) return null;
+  const prompt = asRecord(u["prompt_tokens_details"]);
+  const completion = asRecord(u["completion_tokens_details"]);
+  return compactUsage({
+    inputTokens: nonNegative(u["prompt_tokens"]),
+    // OpenAI reports prompt_tokens_details.cached_tokens; DeepSeek reports prompt_cache_hit_tokens.
+    cachedInputTokens: nonNegative(prompt?.["cached_tokens"]) ?? nonNegative(u["prompt_cache_hit_tokens"]),
+    outputTokens: nonNegative(u["completion_tokens"]),
+    thinkingTokens: nonNegative(completion?.["reasoning_tokens"]),
+  });
 }
 
 /**
@@ -158,41 +297,87 @@ export class DeepSeekAdapter extends OpenAiAdapter {
   }
 
   override async complete(request: LlmRequest): Promise<string> {
-    for (let attempt = 0; attempt <= DeepSeekAdapter.MAX_BLANK_RETRIES; attempt++) {
-      const text = await super.complete(request);
-      if (text.trim() !== "") return text;
+    for (let attempt = 0; attempt < DeepSeekAdapter.MAX_BLANK_RETRIES; attempt++) {
+      try {
+        return await super.complete(request);
+      } catch (err) {
+        if (!(err instanceof LlmReplyError) || err.kind !== "empty") throw err;
+      }
     }
-    throw new LlmError("deepseek returned blank content repeatedly (its JSON mode blanks output it can't parse as JSON)");
+    try {
+      return await super.complete(request);
+    } catch (err) {
+      if (err instanceof LlmReplyError && err.kind === "empty") {
+        throw new LlmReplyError(
+          "deepseek returned blank content repeatedly (its JSON mode blanks output it can't parse as JSON)",
+          "empty", err.finishReason, "",
+        );
+      }
+      throw err;
+    }
   }
 }
+
+const GEMINI_BLOCKED = new Set(["SAFETY", "RECITATION", "BLOCKLIST", "PROHIBITED_CONTENT", "SPII", "IMAGE_SAFETY", "LANGUAGE"]);
 
 export class GeminiAdapter extends HttpAdapter {
   readonly id = "gemini";
 
   async complete(request: LlmRequest): Promise<string> {
     const base = (this.config.baseUrl ?? "https://generativelanguage.googleapis.com/v1beta").replace(/\/+$/, "");
+    // Gemini counts thinking tokens against maxOutputTokens: without headroom a thinking model
+    // can spend the whole limit reasoning and stop with MAX_TOKENS and little or no answer.
+    const generationConfig: Record<string, unknown> = {
+      ...(request.json ? { responseMimeType: "application/json" } : {}),
+      ...(request.maxTokens ? { maxOutputTokens: request.maxTokens + THINKING_HEADROOM } : {}),
+      ...(this.config.thinking ? { thinkingConfig: { thinkingLevel: this.config.thinking } } : {}),
+    };
     const body = {
       systemInstruction: { parts: [{ text: request.system }] },
       contents: [{ role: "user", parts: [{ text: request.user }] }],
-      generationConfig: {
-        ...(request.json ? { responseMimeType: "application/json" } : {}),
-        ...(request.maxTokens ? { maxOutputTokens: request.maxTokens } : {}),
-      },
+      generationConfig,
     };
+    const startedAt = Date.now();
     const data = asRecord(
-      await this.postJson(
+      await this.postAdaptive(
         `${base}/models/${encodeURIComponent(this.config.model)}:generateContent`,
         { "x-goog-api-key": this.config.apiKey },
         body,
+        [{ path: ["generationConfig", "thinkingConfig"], refusedWhen: /thinking/i }],
       ),
     );
+    const usage = geminiUsage(data?.["usageMetadata"]);
     const candidates = data?.["candidates"];
     const first = Array.isArray(candidates) ? asRecord(candidates[0] as unknown) : null;
-    const content = asRecord(first?.["content"]);
-    const parts = content?.["parts"];
-    const part = Array.isArray(parts) ? asRecord(parts[0] as unknown) : null;
-    return this.requireText(asString(part?.["text"]), "candidates[0].content.parts[0].text");
+    if (!first) {
+      const blockReason = asString(asRecord(data?.["promptFeedback"])?.["blockReason"]);
+      return this.settle("", blockReason ? "blocked" : "ok", blockReason ? `prompt ${blockReason}` : null, usage, startedAt);
+    }
+    const finishReason = asString(first["finishReason"]);
+    const parts = asRecord(first["content"])?.["parts"];
+    // Thought summaries (thought: true) are not the answer; the answer may span several parts.
+    const text = (Array.isArray(parts) ? (parts as unknown[]) : [])
+      .map((p) => asRecord(p))
+      .filter((p): p is Record<string, unknown> => p !== null && p["thought"] !== true)
+      .map((p) => asString(p["text"]) ?? "")
+      .join("");
+    const stop = finishReason === "MAX_TOKENS" ? "truncated" : finishReason && GEMINI_BLOCKED.has(finishReason) ? "blocked" : "ok";
+    return this.settle(text, stop, finishReason, usage, startedAt);
   }
+}
+
+function geminiUsage(raw: unknown): TokenUsage | null {
+  const u = asRecord(raw);
+  if (!u) return null;
+  const answer = nonNegative(u["candidatesTokenCount"]);
+  const thoughts = nonNegative(u["thoughtsTokenCount"]);
+  return compactUsage({
+    inputTokens: nonNegative(u["promptTokenCount"]),
+    cachedInputTokens: nonNegative(u["cachedContentTokenCount"]),
+    // Gemini counts thoughts separately; both are billed as output.
+    outputTokens: answer === undefined && thoughts === undefined ? undefined : (answer ?? 0) + (thoughts ?? 0),
+    thinkingTokens: thoughts,
+  });
 }
 
 export class AnthropicAdapter extends HttpAdapter {
@@ -200,14 +385,19 @@ export class AnthropicAdapter extends HttpAdapter {
 
   async complete(request: LlmRequest): Promise<string> {
     const base = (this.config.baseUrl ?? "https://api.anthropic.com/v1").replace(/\/+$/, "");
-    const body = {
+    const body: Record<string, unknown> = {
       model: this.config.model,
-      max_tokens: request.maxTokens ?? 4096,
-      system: request.system,
+      // Thinking shares max_tokens on Claude models that think; the headroom is only a cap.
+      max_tokens: (request.maxTokens ?? 4096) + THINKING_HEADROOM,
+      // The system prompt holds the stable instructions; marking it lets repeated calls within
+      // five minutes read it from the prompt cache (silently ignored when it is too short to cache).
+      system: [{ type: "text", text: request.system, cache_control: { type: "ephemeral" } }],
       messages: [{ role: "user", content: request.user }],
+      ...(this.config.thinking ? { output_config: { effort: this.config.thinking } } : {}),
     };
+    const startedAt = Date.now();
     const data = asRecord(
-      await this.postJson(
+      await this.postAdaptive(
         `${base}/messages`,
         {
           "x-api-key": this.config.apiKey,
@@ -216,10 +406,33 @@ export class AnthropicAdapter extends HttpAdapter {
           "anthropic-dangerous-direct-browser-access": "true",
         },
         body,
+        [{ path: ["output_config"], refusedWhen: /effort|output_config/i }],
       ),
     );
     const content = data?.["content"];
-    const first = Array.isArray(content) ? asRecord(content[0] as unknown) : null;
-    return this.requireText(asString(first?.["text"]), "content[0].text");
+    // Thinking blocks come first on thinking models; the answer is in the text blocks.
+    const text = (Array.isArray(content) ? (content as unknown[]) : [])
+      .map((b) => asRecord(b))
+      .filter((b): b is Record<string, unknown> => b !== null && b["type"] === "text")
+      .map((b) => asString(b["text"]) ?? "")
+      .join("");
+    const stopReason = asString(data?.["stop_reason"]);
+    const stop = stopReason === "refusal" ? "blocked" : stopReason === "max_tokens" ? "truncated" : "ok";
+    return this.settle(text, stop, stopReason, anthropicUsage(data?.["usage"]), startedAt);
   }
+}
+
+function anthropicUsage(raw: unknown): TokenUsage | null {
+  const u = asRecord(raw);
+  if (!u) return null;
+  const uncached = nonNegative(u["input_tokens"]);
+  const read = nonNegative(u["cache_read_input_tokens"]);
+  const written = nonNegative(u["cache_creation_input_tokens"]);
+  return compactUsage({
+    // Anthropic's input_tokens excludes cache reads and writes; add them so it means "all input", as elsewhere.
+    inputTokens: uncached === undefined ? undefined : uncached + (read ?? 0) + (written ?? 0),
+    cachedInputTokens: read,
+    cacheWriteTokens: written,
+    outputTokens: nonNegative(u["output_tokens"]),
+  });
 }

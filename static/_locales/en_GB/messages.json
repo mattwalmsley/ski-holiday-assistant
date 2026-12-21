@@ -513,7 +513,7 @@
     "message": "Loading models…"
   },
   "modelsFallback": {
-    "message": "Showing a built-in list ($ARG1$). Pick \"Other\" to type any model.",
+    "message": "Couldn't load the model list ($ARG1$). Pick \"Other\" to type any model.",
     "placeholders": {
       "arg1": {
         "content": "$1"
@@ -568,6 +568,91 @@
   },
   "modelOther": {
     "message": "Other (type a name)…"
+  },
+  "testModel": {
+    "message": "Test model"
+  },
+  "modelTesting": {
+    "message": "Asking $ARG1$ for a short reply…",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "modelTestOk": {
+    "message": "$ARG1$ answered in $ARG2$ s.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "modelTestFailed": {
+    "message": "$ARG1$ did not answer properly: $ARG2$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "modelTestNoKey": {
+    "message": "Enter an API key first."
+  },
+  "modelTestNoModel": {
+    "message": "Choose a model first."
+  },
+  "modelTestAuth": {
+    "message": "The provider rejected the API key."
+  },
+  "modelTestBusy": {
+    "message": "The model is busy or rate-limited; try again shortly."
+  },
+  "modelTestNotFound": {
+    "message": "The provider may not offer this model to your key (check the name)."
+  },
+  "modelTestNotJson": {
+    "message": "The model answered, but not with JSON."
+  },
+  "labelThinking": {
+    "message": "Thinking"
+  },
+  "thinkingDefault": {
+    "message": "Default: lowest ($ARG1$)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "thinkingProviderDefault": {
+    "message": "Provider's own default"
+  },
+  "thinkingFromList": {
+    "message": "Levels as reported by the provider for this model. Thinking is billed as output, so lower is cheaper."
+  },
+  "thinkingGeneric": {
+    "message": "This provider's model list doesn't say which levels this model accepts, so the usual ones are offered. A level the model refuses is dropped automatically. Lower is cheaper."
+  },
+  "modelDefaultCheapest": {
+    "message": "Default: cheapest, $ARG1$ ($ARG2$ per 1M tokens)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "modelPricesSource": {
+    "message": "Prices are USD per 1M input / output tokens, from OpenRouter's public model list (updated daily)."
   },
   "btnAnalyse": {
     "message": "Analyse page"
@@ -672,6 +757,38 @@
   },
   "reasonNetwork": {
     "message": "$ARG1$ could not be reached",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonTruncated": {
+    "message": "$ARG1$ ran out of output tokens before finishing the reply.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonBlocked": {
+    "message": "$ARG1$ refused or blocked the reply.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonEmpty": {
+    "message": "$ARG1$ sent back an empty reply.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonNotJson": {
+    "message": "The reply from $ARG1$ could not be read as JSON.",
     "placeholders": {
       "arg1": {
         "content": "$1"

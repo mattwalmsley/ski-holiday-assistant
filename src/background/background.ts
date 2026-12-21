@@ -1,5 +1,10 @@
 import { enabledInterests, type TravellerProfile } from "../compare/interests";
 import { createProvider } from "../llm/factory";
+import { DefaultModelProvider } from "../llm/defaultModel";
+import { ModelCatalog } from "../llm/models/catalog";
+import { OpenRouterPriceSource } from "../llm/models/prices";
+import { createModelLister } from "../llm/models/listers";
+import type { LlmObserver } from "../llm/provider";
 import { OpenMeteoClient } from "../climate/openMeteo";
 import { PersistentDebugSink } from "../debug";
 import type { PanelRequest, PanelResponse, ProgressMessage } from "../messages";
@@ -32,6 +37,19 @@ const profile = async (): Promise<TravellerProfile> => {
 
 const usage = new UsageMeter(sessionArea());
 
+/** Same cache as the settings page, so "Default" resolves without listing models again. */
+const modelStore = new ChromeKeyValueStore();
+// Prices come live from OpenRouter's public model list (no key sent), cached for a day.
+const catalog = new ModelCatalog((config) => createModelLister(config, fetcher), modelStore, Date.now, undefined, new OpenRouterPriceSource(fetcher, modelStore));
+
+/** Every reply goes into the debug report (text clipped and redacted there) and its token counts into the meter. */
+const observer: LlmObserver = {
+  reply(info) {
+    debug.record("llm-reply", info);
+    if (info.usage) void usage.recordReported(info.usage);
+  },
+};
+
 /** The machine-readable cause the panel acts on (open troubleshooting, show the meter, ...). */
 function codeOf(err: unknown): ErrorCode | undefined {
   if (err instanceof NoListingsError) return "no-listings";
@@ -58,7 +76,9 @@ const service = new AnalysisService({
   createAltitudeEstimator: (llm) => new LlmAltitudeEstimator(llm),
   validator,
   debug,
-  createLlm: (settings) => createProvider(settings, fetcher),
+  // "Default" (no model saved) becomes the cheapest suitable model the provider lists, decided on first use.
+  createLlm: (settings) =>
+    new DefaultModelProvider(settings, (config) => catalog.get(config), (resolved) => createProvider(resolved, fetcher, undefined, observer)),
   progress: (text: string): void => {
     const message: ProgressMessage = { type: "PROGRESS", text };
     // Side panel may be closed; ignore "no receiver" errors.

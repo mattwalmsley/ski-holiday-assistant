@@ -47,7 +47,7 @@ describe("slope access guidance", () => {
     const climate = { lookup: () => Promise.resolve(null) };
     const profile = { interests: [], note: "", discipline: "snowboard" as const, ability: "beginner" as const };
     await new HolidayAnalyser(llm, climate, () => undefined, englishTranslator(), profile).analyse([listing()], 3);
-    const prompt = llm.requests[0]?.user ?? "";
+    const prompt = llm.requests[0]?.system ?? "";
     expect(prompt).toContain("a beginner (a snowboarder)");
     expect(prompt).toContain("drag lifts");
   });

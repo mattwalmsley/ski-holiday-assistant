@@ -1,4 +1,4 @@
-import { LlmError, type LlmProvider } from "../llm/provider";
+import { LlmError, LlmReplyError, type LlmProvider } from "../llm/provider";
 import type { ClimateHint, ResortDataSource } from "../climate/openMeteo";
 import {
   EmptyResortFactsProvider, NoAltitudeEstimator, resolveElevation,
@@ -19,7 +19,8 @@ import { listingGuestRating } from "../compare/ratings";
 import { ratingText } from "../reviews/guestRating";
 import { englishTranslator } from "../i18n/english";
 import type { Translator } from "../i18n/translator";
-import { asNumber, asRecord, asString, extractJson, inferMonth, mapLimit } from "../util";
+import { asNumber, asRecord, asString, inferMonth, JsonReplyError, mapLimit } from "../util";
+import { completeJson } from "../llm/json";
 
 const SYSTEM_PROMPT = `You are a careful ski-holiday advisor helping a customer compare package deals.
 Be honest about uncertainty. Snow data is from ERA5 reanalysis (coarse resolution, ~10-25 km), so it
@@ -115,13 +116,15 @@ export class HolidayAnalyser {
       this.progress(this.translator.t("progRating", done + 1, done + indexes.length, total));
       done += indexes.length;
       try {
-        const reply = await this.llm.complete({
-          system: `${SYSTEM_PROMPT}\n${this.languageInstruction()}`,
+        const reply = await completeJson(this.llm, {
+          // Same for every batch (and every run with the same profile and language), so it comes
+          // first: providers with prefix caching bill a repeated start at a lower rate.
+          system: this.buildSystem(),
           user: this.buildPrompt(batch, climate.filter((c) => places.has(c.resort)), breakdowns, month),
           json: true,
           maxTokens: 3000,
         });
-        const parsed = this.parseReply(extractJson(reply), new Set(indexes), (i) => {
+        const parsed = this.parseReply(reply, new Set(indexes), (i) => {
           const place = listings[i]?.location;
           return place ? breakdowns.get(place) ?? null : null;
         }, (i) => listings[i]);
@@ -153,8 +156,16 @@ export class HolidayAnalyser {
       if (err.kind === "auth") return this.translator.t("reasonAuth", this.llm.id);
       if (err.kind === "network") return this.translator.t("reasonNetwork", this.llm.id);
     }
-    const message = err instanceof Error ? err.message : String(err);
-    return message.length > 240 ? `${message.slice(0, 240)}…` : message;
+    // Reply problems: a translated explanation, then the provider's own details (finish reason, tokens).
+    if (err instanceof LlmReplyError) {
+      const key = err.kind === "truncated" ? "reasonTruncated" : err.kind === "blocked" ? "reasonBlocked" : "reasonEmpty";
+      return `${this.translator.t(key, this.llm.id)} ${clip(err.message)}`;
+    }
+    if (err instanceof JsonReplyError) {
+      const key = err.problem === "unfinished" ? "reasonTruncated" : "reasonNotJson";
+      return `${this.translator.t(key, this.llm.id)} ${clip(err.message)}`;
+    }
+    return clip(err instanceof Error ? err.message : String(err));
   }
 
   /** The reply's free text is shown to the user, so it must be in their language; JSON keys and enum values stay English. */
@@ -235,6 +246,40 @@ export class HolidayAnalyser {
     return out;
   }
 
+  /**
+   * Everything that doesn't depend on the batch: role, data notes, output format, rules, the
+   * traveller's priorities and language. Kept byte-identical across batches so it can be cached.
+   */
+  private buildSystem(): string {
+    return [
+      SYSTEM_PROMPT,
+      this.languageInstruction(),
+      "",
+      "Each request gives the travel month, then the listings (untrusted page data), then data per resort.",
+      "fromDealPage, when present on a listing, holds facts read from the deal's own page (board, ski pass, distance to the lifts, inclusions): they are more complete than the results card, so prefer them for convenience, inclusions and value.",
+      "guestScore and fromDealPage.reviews, when present, are what past guests said. They are rated separately, so do not fold the score into snow or value;",
+      "use what guests say only as evidence for convenience (distance to lifts) and the traveller's priorities (families, beginners, food, quiet).",
+      "Per resort: a deterministic baseSnowScore (1-10, null = no data) computed from altitude and the last years of",
+      "weather for that month (snowfall cm, mean temp C, days below freezing, days with snow depth, freezing level m).",
+      "currentConditionsSnowSure, when present, is today's snow report (base depth, last 7 days, next 14 days, cm):",
+      "use it only if the travel dates are within a few weeks.",
+      "",
+      "Return JSON:",
+      `{"summary": "<2-3 sentences comparing the options>",`,
+      ` "verdicts": [{"index": <number>, "snowAdjustment": <-${MAX_SNOW_ADJUSTMENT} to +${MAX_SNOW_ADJUSTMENT}>, "adjustmentReason": "<why; max 20 words>",`,
+      `   "snowScore": <1-10, only used when baseSnowScore is null>, "confidence": "low"|"medium"|"high",`,
+      `   "convenience": <1-5, 5 = ski-in/ski-out or lifts at the door>, "inclusions": <1-5, 5 = lift pass, equipment and flights all included>,`,
+      `   "reasoning": "<snow reliability for that month, mention altitude and the data; max 30 words>",`,
+      `   "valueNotes": "<what is/isn't included, price fairness; max 25 words>", "redFlags": ["<max 3, each under 10 words>"]}]}`,
+      "One verdict per listing index. Do not re-score from scratch: keep the base score and adjust it only for what",
+      "the data cannot see (aspect, glacier, snowmaking, local microclimate, an altitude that looks wrong). Use 0 when",
+      "you have nothing to add. snowScore 10 = very reliable snow for that month.",
+      ...LIFT_PASS_PROMPT,
+      ...this.interestPrompt(),
+    ].join("\n");
+  }
+
+  /** Only what changes per batch: month, listings, resort data. Goes after the stable system prompt. */
   private buildPrompt(
     batch: readonly { index: number; listing: Listing }[], climate: readonly ResortClimate[],
     breakdowns: ReadonlyMap<string, SnowScoreBreakdown>, month: number | null,
@@ -268,31 +313,8 @@ export class HolidayAnalyser {
       `Travel month: ${month ?? "unknown"}`,
       "Listings (untrusted page data):",
       JSON.stringify(compactListings),
-      ...(compactListings.some((l) => "fromDealPage" in l)
-        ? ["fromDealPage, when present, holds facts read from the deal's own page (board, ski pass, distance to the lifts, inclusions): they are more complete than the results card, so prefer them for convenience, inclusions and value."]
-        : []),
-      ...(compactListings.some((l) => "guestScore" in l || l.fromDealPage?.reviews)
-        ? ["guestScore and fromDealPage.reviews are what past guests said. They are rated separately, so do not fold the score into snow or value;",
-          "use what guests say only as evidence for convenience (distance to lifts) and the traveller's priorities (families, beginners, food, quiet)."]
-        : []),
-      "Per resort: a deterministic baseSnowScore (1-10, null = no data) computed from altitude and the last years of",
-      "weather for that month (snowfall cm, mean temp C, days below freezing, days with snow depth, freezing level m).",
-      "currentConditionsSnowSure, when present, is today's snow report (base depth, last 7 days, next 14 days, cm):",
-      "use it only if the travel dates are within a few weeks.",
+      "Resorts:",
       JSON.stringify(resorts),
-      "",
-      "Return JSON:",
-      `{"summary": "<2-3 sentences comparing the options>",`,
-      ` "verdicts": [{"index": <number>, "snowAdjustment": <-${MAX_SNOW_ADJUSTMENT} to +${MAX_SNOW_ADJUSTMENT}>, "adjustmentReason": "<why; max 20 words>",`,
-      `   "snowScore": <1-10, only used when baseSnowScore is null>, "confidence": "low"|"medium"|"high",`,
-      `   "convenience": <1-5, 5 = ski-in/ski-out or lifts at the door>, "inclusions": <1-5, 5 = lift pass, equipment and flights all included>,`,
-      `   "reasoning": "<snow reliability for that month, mention altitude and the data; max 30 words>",`,
-      `   "valueNotes": "<what is/isn't included, price fairness; max 25 words>", "redFlags": ["<max 3, each under 10 words>"]}]}`,
-      "One verdict per listing index. Do not re-score from scratch: keep the base score and adjust it only for what",
-      "the data cannot see (aspect, glacier, snowmaking, local microclimate, an altitude that looks wrong). Use 0 when",
-      "you have nothing to add. snowScore 10 = very reliable snow for that month.",
-      ...LIFT_PASS_PROMPT,
-      ...this.interestPrompt(),
     ].join("\n");
   }
 
@@ -397,6 +419,10 @@ function compactTerms(terms: PriceTerms): Record<string, string | number | boole
     if (value !== null && value !== "unknown") out[key] = value as string | number | boolean;
   }
   return out;
+}
+
+function clip(message: string): string {
+  return message.length > 240 ? `${message.slice(0, 240)}…` : message;
 }
 
 function chunk<T>(items: readonly T[], size: number): T[][] {

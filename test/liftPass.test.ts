@@ -123,7 +123,7 @@ describe("HolidayAnalyser and the lift pass", () => {
   it("asks for the liftPass object and attaches the resolved view to the verdict", async () => {
     const llm = new ScriptedLlm([reply({ included: "no", adultPassPrice: 330, passDays: 6, currency: "GBP" })]);
     const report = await new HolidayAnalyser(llm, noClimate).analyse([listing()], null);
-    expect(llm.requests[0]?.user).toContain("\"liftPass\"");
+    expect(llm.requests[0]?.system).toContain("\"liftPass\"");
     expect(report.verdicts[0]?.liftPass).toEqual({ status: "not-included", source: "ai", estimate: { perPerson: 330, currency: "GBP", days: 6 } });
   });
 

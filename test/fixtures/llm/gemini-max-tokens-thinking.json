@@ -1,0 +1,11 @@
+{
+  "candidates": [
+    {
+      "content": { "role": "model", "parts": [{ "text": "{\"summary\": \"Val Thorens is the most snow-sure of these options because" }] },
+      "finishReason": "MAX_TOKENS",
+      "index": 0
+    }
+  ],
+  "usageMetadata": { "promptTokenCount": 2140, "candidatesTokenCount": 40, "thoughtsTokenCount": 2960, "totalTokenCount": 5140 },
+  "modelVersion": "gemini-helium"
+}
