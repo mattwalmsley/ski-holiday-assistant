@@ -611,6 +611,8 @@ async function togglePin(deal: PinnedDeal): Promise<void> {
 
 /** Ids of the pinned deals ticked for comparing, copying or exporting. */
 const selectedPins = new Set<string>();
+/** Ids of the deals in the open comparison, so it can be redrawn when scores or the order change. */
+let comparedPins: ReadonlySet<string> = new Set();
 
 async function renderPinned(): Promise<void> {
   // Shown, compared and exported in rank order under the current priorities, like the results list and Top 5.
@@ -667,6 +669,13 @@ async function renderPinned(): Promise<void> {
   pinnedPins = pinsFromPinned(pinnedDeals);
   updateMap();
   syncPinButtons();
+  // An open comparison follows the same scores and order (changed priorities, an unpinned deal).
+  const view = $("compare-view");
+  if (!view.hidden) {
+    const chosen = pinnedDeals.filter((p) => comparedPins.has(p.id));
+    if (chosen.length >= MIN_COMPARE) renderComparison(chosen);
+    else view.hidden = true;
+  }
 }
 
 $("pinned-clear").addEventListener("click", () => void pinnedStore.clear().then(renderPinned));
@@ -812,6 +821,7 @@ $("pinned-compare").addEventListener("click", () => {
     return;
   }
   compareMessage("");
+  comparedPins = new Set(chosen.map((p) => p.id));
   renderComparison(chosen);
 });
 
