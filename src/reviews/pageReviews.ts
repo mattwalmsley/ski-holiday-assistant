@@ -1,6 +1,6 @@
 import { spacedText } from "../schema/extractor";
 import { asNumber, asRecord, asString, MONTH_NAMES } from "../util";
-import { findGuestRating } from "./cardRating";
+import { findGuestRating, findProviderRating } from "./cardRating";
 import { makeRating, parseNumber, preferRating, type GuestRating } from "./guestRating";
 
 /** One guest review as sent to the AI: text only, no reviewer name. */
@@ -116,6 +116,9 @@ export function readReviews(doc: Document, pageUrl: string): PageReviews {
       }
     }
   }
+
+  // A review service's score shown on the page (e.g. a TripAdvisor bubble widget), when the site has no own score.
+  if (!rating && doc.body) rating = findProviderRating(doc.body, "deal-page") ?? undefined;
 
   const moreUrl = findMoreReviewsUrl(doc, pageUrl);
   return { ...(rating ? { rating } : {}), snippets: limitSnippets(snippets), ...(moreUrl ? { moreUrl } : {}) };

@@ -12,6 +12,22 @@ export interface GuestRating {
   readonly count?: number;
   /** Where it was read: the results card, or the deal's own page (structured data or the reviews section). */
   readonly from: "card" | "deal-page";
+  /**
+   * The review service behind the score, when the booking site shows one (e.g. Crystal Ski's TripAdvisor bubbles).
+   * Read from the booking site's own page: the review service itself is never contacted.
+   */
+  readonly provider?: ReviewProvider;
+}
+
+export const REVIEW_PROVIDERS = ["tripadvisor", "trustpilot", "feefo"] as const;
+export type ReviewProvider = (typeof REVIEW_PROVIDERS)[number];
+
+/** The review service named in a class, label, alt text or image URL, if any. */
+export function providerIn(text: string): ReviewProvider | undefined {
+  if (/trip-?advisor|tripadvisor|\bta[_-]?rating|\bta_\d/i.test(text)) return "tripadvisor";
+  if (/trustpilot/i.test(text)) return "trustpilot";
+  if (/feefo/i.test(text)) return "feefo";
+  return undefined;
 }
 
 const SCALES = [5, 10, 100] as const;
@@ -118,10 +134,12 @@ export function parseGuestRating(raw: unknown): GuestRating | null {
   const r = asRecord(raw);
   if (!r) return null;
   const from = asString(r["from"]) === "deal-page" ? "deal-page" : "card";
-  return makeRating(asNumber(r["value"]), asNumber(r["scale"]), asNumber(r["count"]), from);
+  const rating = makeRating(asNumber(r["value"]), asNumber(r["scale"]), asNumber(r["count"]), from);
+  const provider = REVIEW_PROVIDERS.find((p) => p === r["provider"]);
+  return rating && provider ? { ...rating, provider } : rating;
 }
 
 /** Plain text such as "7.5/10 (184)", for the AI prompt and exports. */
 export function ratingText(r: GuestRating): string {
-  return `${r.value}/${r.scale}${r.count !== undefined ? ` (${r.count} reviews)` : ""}`;
+  return `${r.provider === "tripadvisor" ? "TripAdvisor " : r.provider === "trustpilot" ? "Trustpilot " : r.provider === "feefo" ? "Feefo " : ""}${r.value}/${r.scale}${r.count !== undefined ? ` (${r.count} reviews)` : ""}`;
 }

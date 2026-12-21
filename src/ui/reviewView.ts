@@ -1,7 +1,10 @@
 import type { LocaleFormat } from "../i18n/format";
 import type { Translator } from "../i18n/translator";
 import { listingGuestRating } from "../compare/ratings";
-import { fewReviews, reviewStars, type GuestRating } from "../reviews/guestRating";
+import { fewReviews, reviewStars, type GuestRating, type ReviewProvider } from "../reviews/guestRating";
+
+/** Brand names stay as they are in every language. */
+const PROVIDER_NAME: Readonly<Record<ReviewProvider, string>> = { tripadvisor: "TripAdvisor", trustpilot: "Trustpilot", feefo: "Feefo" };
 import { REVIEW_THEMES, type Listing, type ReviewSummary, type ReviewTheme, type ReviewTone } from "../types";
 
 /** Fewer reviews read than this and the AI summary carries a "treat with care" line. */
@@ -15,7 +18,10 @@ const TONE_KEY: Readonly<Record<ReviewTone, string>> = { good: "toneGood", mixed
 
 /** "7.5/10 · 184 reviews", for the chip, the comparison table and exports. */
 export function guestRatingLabel(r: GuestRating, tr: Translator, format: Pick<LocaleFormat, "number">): string {
-  const score = tr.t("reviewsScore", format.number(r.value, 1), String(r.scale));
+  const value = format.number(r.value, 1);
+  const score = r.provider
+    ? tr.t("reviewsScoreProvider", PROVIDER_NAME[r.provider], value, String(r.scale))
+    : tr.t("reviewsScore", value, String(r.scale));
   return r.count !== undefined ? `${score} · ${tr.t("reviewsCount", format.number(r.count, 0))}` : score;
 }
 
@@ -35,7 +41,9 @@ export class ReviewView {
     const line = this.node("p", "reviews-line");
     if (rating) {
       const chip = this.node("span", "reviews-chip", guestRatingLabel(rating, this.tr, this.format));
-      chip.title = this.tr.t(rating.from === "deal-page" ? "reviewsFromPage" : "reviewsFromCard");
+      chip.title = rating.provider
+        ? this.tr.t("reviewsFromProvider", PROVIDER_NAME[rating.provider])
+        : this.tr.t(rating.from === "deal-page" ? "reviewsFromPage" : "reviewsFromCard");
       line.append(chip);
       if (fewReviews(rating)) {
         const few = this.node("span", "reviews-few", this.tr.t("reviewsFew"));

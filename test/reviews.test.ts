@@ -73,8 +73,8 @@ describe("guest rating on real results cards", () => {
   it("Crystal Ski: TripAdvisor's data-rating out of 5, with the review count from the card", () => {
     const listings = new SchemaExtractor().extract(loadFixture("crystalski-real.html"), CRYSTAL_SCHEMA).listings;
     expect(listings.map((l) => l.guestRating)).toEqual([
-      { value: 4, scale: 5, count: 184, from: "card" },
-      { value: 3.8, scale: 5, count: 265, from: "card" },
+      { value: 4, scale: 5, count: 184, from: "card", provider: "tripadvisor" },
+      { value: 3.8, scale: 5, count: 265, from: "card", provider: "tripadvisor" },
     ]);
   });
 
@@ -324,5 +324,36 @@ describe("ReviewView", () => {
   it("shows nothing for a listing without reviews", () => {
     expect(view.chip(listing("Plain"))).toBeNull();
     expect(view.details(listing("Plain"))).toBeNull();
+  });
+});
+
+describe("TripAdvisor and other review services, as the booking site shows them", () => {
+  it("deal page: a TripAdvisor widget with bubble alt text and its review count", () => {
+    const doc = parse(`<main><h1>Prestige Residence</h1><div class="tripadvisor-widget"><img alt="4.5 of 5 bubbles" src="https://static.tacdn.com/img2/ratings/traveler/4.5.svg"><a href="https://www.tripadvisor.example/x">312 reviews</a></div></main>`);
+    expect(readReviews(doc, DEAL_URL).rating).toEqual({ value: 4.5, scale: 5, count: 312, from: "deal-page", provider: "tripadvisor" });
+  });
+
+  it("bubble images named like ta_4.0 or bubble_35, and Trustpilot stars", () => {
+    const ta = parse(`<div><span class="ta-rating"><img src="/images/ta_4.0-1234.svg"></span><span>(88 Reviews)</span></div>`).body.firstElementChild;
+    expect(ta && findGuestRating(ta)).toEqual({ value: 4, scale: 5, count: 88, from: "card", provider: "tripadvisor" });
+    const bubbles = parse(`<div><img alt="TripAdvisor" src="https://www.tripadvisor.co.uk/img/cdsi/img2/ratings/traveler/bubble_35.png"></div>`).body.firstElementChild;
+    expect(bubbles && findGuestRating(bubbles)?.value).toBe(3.5);
+    const tp = parse(`<div><div class="trustpilot-stars" aria-label="Rated 4.2 out of 5 on Trustpilot"></div><p>1,024 reviews</p></div>`).body.firstElementChild;
+    expect(tp && findGuestRating(tp)).toEqual({ value: 4.2, scale: 5, count: 1024, from: "card", provider: "trustpilot" });
+  });
+
+  it("the site's own guest score still wins over a review-service widget on the deal page", () => {
+    const doc = parse(`<html><head><script type="application/ld+json">{"aggregateRating":{"ratingValue":8.2,"bestRating":10,"reviewCount":40}}</script></head><body><div class="tripadvisor"><img alt="4 of 5 bubbles"> 900 reviews</div></body></html>`);
+    expect(readReviews(doc, DEAL_URL).rating?.provider).toBeUndefined();
+  });
+
+  it("names the service on the chip, in the prompt text and in storage", () => {
+    const tr = englishTranslator();
+    const r = { value: 4, scale: 5 as const, count: 184, from: "card" as const, provider: "tripadvisor" as const };
+    expect(guestRatingLabel(r, tr, new LocaleFormat(tr))).toBe("TripAdvisor 4/5 · 184 reviews");
+    const chip = new ReviewView(document, tr, new LocaleFormat(tr)).chip({ ...listing("Banyan"), guestRating: r });
+    expect(chip?.querySelector(".reviews-chip")?.getAttribute("title")).toContain("TripAdvisor itself is never contacted");
+    expect(parseGuestRating(r)).toEqual(r);
+    expect(parseGuestRating({ ...r, provider: "evil" })?.provider).toBeUndefined();
   });
 });
