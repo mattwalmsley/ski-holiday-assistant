@@ -9,6 +9,14 @@ export interface Cell {
   readonly text: string;
   /** Present for rating rows, so the UI can draw mountains. */
   readonly stars?: number;
+  /** The value includes an AI estimate (shown with an "AI estimate" tag, never as a scraped fact). */
+  readonly estimate?: boolean;
+}
+
+/** Translated text the comparison needs; without it the ski-pass rows are left out. */
+export interface CompareText {
+  readonly pass: (pin: PinnedDeal) => string | null;
+  readonly money: (value: number, currency: string) => string;
 }
 
 export interface Row {
@@ -39,7 +47,7 @@ const differs = (texts: readonly string[]): boolean => new Set(texts).size > 1;
  * the best value per row marked. Prices are only ranked when every deal is in the same currency.
  * Works entirely from the saved snapshots and the bundled resort dataset: nothing is sent anywhere.
  */
-export function buildComparison(pins: readonly PinnedDeal[], facts: ResortFactsProvider): Row[] {
+export function buildComparison(pins: readonly PinnedDeal[], facts: ResortFactsProvider, text?: CompareText): Row[] {
   const deals = pins.slice(0, MAX_COMPARE);
   const resorts: (ResortFacts | undefined)[] = deals.map((p) => (p.location ? facts.find(p.location) : undefined));
   const rows: Row[] = [];
@@ -70,6 +78,17 @@ export function buildComparison(pins: readonly PinnedDeal[], facts: ResortFactsP
     rows.push({ id: "price", labelKey: "cmpPrice", cells, best: bestOf(priced, false), differs: differs(cells.map((c) => c.text)) });
   } else {
     textRow("price", "cmpPrice", deals.map((p) => p.priceText));
+  }
+  if (text) {
+    textRow("pass", "cmpSkiPass", deals.map((p) => text.pass(p)));
+    // Ranked like the price, but only with one currency; an estimated figure is flagged per cell.
+    const withPass = deals.map((p) => p.withPassPerPerson ?? null);
+    if (withPass.some((v) => v !== null) && deals.some((p) => p.withPassEstimated)) {
+      const cells = deals.map((p): Cell => (p.withPassPerPerson === undefined || !p.currency
+        ? { text: DASH }
+        : { text: text.money(p.withPassPerPerson, p.currency), ...(p.withPassEstimated ? { estimate: true } : {}) }));
+      rows.push({ id: "withPass", labelKey: "cmpWithPass", cells, best: sameCurrency ? bestOf(withPass, false) : new Set(), differs: differs(cells.map((c) => c.text)) });
+    }
   }
   textRow("dates", "cmpDates", deals.map((p) => p.dates));
   textRow("board", "cmpBoard", deals.map((p) => p.board));

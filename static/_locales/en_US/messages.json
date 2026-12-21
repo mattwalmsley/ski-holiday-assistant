@@ -99,5 +99,56 @@
   },
   "keyForbidden": {
     "message": "The key was recognized but isn't allowed to use models. Check its permissions, or that the API is enabled for it."
+  },
+  "passIncluded": {
+    "message": "Lift ticket included"
+  },
+  "passNotIncluded": {
+    "message": "Lift ticket not included"
+  },
+  "passUnknown": {
+    "message": "Lift ticket not stated"
+  },
+  "passEstimate": {
+    "message": "AI estimate: ticket ≈ $ARG1$ pp, $ARG2$ days",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "passEstimateTitle": {
+    "message": "Your AI's estimate of the resort's public lift ticket price. It does not come from the booking site: check before you book."
+  },
+  "passWithPass": {
+    "message": "≈ $ARG1$ pp with ticket",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "passWithPassTotal": {
+    "message": "≈ $ARG1$ pp with ticket ($ARG2$ in total)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "cmpSkiPass": {
+    "message": "Lift ticket"
+  },
+  "cmpWithPass": {
+    "message": "Price pp with ticket"
+  },
+  "passSrcAi": {
+    "message": "AI's judgment, check the site"
   }
 }

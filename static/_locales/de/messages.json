@@ -1235,5 +1235,65 @@
   },
   "exportCaveatShort": {
     "message": "Gespeicherter Preis – kann sich seitdem geändert haben"
+  },
+  "passIncluded": {
+    "message": "Skipass inklusive"
+  },
+  "passNotIncluded": {
+    "message": "Skipass nicht inklusive"
+  },
+  "passUnknown": {
+    "message": "Skipass nicht angegeben"
+  },
+  "passSrcPage": {
+    "message": "laut Angebot"
+  },
+  "passSrcSite": {
+    "message": "Standardpaket der Website"
+  },
+  "passSrcAi": {
+    "message": "Einschätzung der KI, bitte auf der Website prüfen"
+  },
+  "passEstimate": {
+    "message": "KI-Schätzung: Skipass ≈ $ARG1$ p. P., $ARG2$ Tage",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "passEstimateTitle": {
+    "message": "Schätzung deiner KI zum öffentlichen Skipass-Preis des Orts. Sie stammt nicht von der Buchungsseite: vor dem Buchen prüfen."
+  },
+  "passWithPass": {
+    "message": "≈ $ARG1$ p. P. mit Skipass",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "passWithPassTotal": {
+    "message": "≈ $ARG1$ p. P. mit Skipass ($ARG2$ gesamt)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "passAiTag": {
+    "message": "KI-Schätzung"
+  },
+  "cmpSkiPass": {
+    "message": "Skipass"
+  },
+  "cmpWithPass": {
+    "message": "Preis p. P. mit Skipass"
   }
 }

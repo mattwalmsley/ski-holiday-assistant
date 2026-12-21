@@ -92,6 +92,17 @@
     .card-head { display: flex; justify-content: space-between; gap: 10px; align-items: flex-start; }
     .card h3 { font-size: 14px; margin: 0; line-height: 1.3; }
     .meta { color: var(--muted); margin: 4px 0 8px; font-size: 12.5px; }
+    /* Ski pass: facts are solid chips; anything the AI judged or estimated is dashed and labelled. */
+    .pass { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px; margin: -4px 0 8px; font-size: 12px; }
+    .pass-chip { padding: 1px 8px; border-radius: var(--r-badge); font-weight: 600; white-space: nowrap; border: 1px solid transparent; }
+    .pass-included .pass-chip { background: var(--good-bg); color: var(--good-fg); }
+    .pass-not-included .pass-chip { background: var(--mid-bg); color: var(--mid-fg); }
+    .pass-unknown .pass-chip { background: var(--surface-2); color: var(--muted); }
+    .pass-chip.pass-ai { background: transparent; border: 1px dashed currentColor; }
+    .pass-src { color: var(--muted); }
+    .pass-est { color: var(--muted); font-style: italic; border: 1px dashed var(--border-strong); border-radius: var(--r-badge); padding: 0 6px; }
+    .pass-sum { color: inherit; font-weight: 600; }
+    .compare-view td.estimate { font-style: italic; }
     .badge { font-weight: 700; padding: 3px 10px; border-radius: var(--r-badge); white-space: nowrap; font-size: 12.5px; }
     .badge.shigh { background: var(--good-bg); color: var(--good-fg); }
     .badge.smid { background: var(--mid-bg); color: var(--mid-fg); }

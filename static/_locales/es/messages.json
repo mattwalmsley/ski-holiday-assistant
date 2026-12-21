@@ -1235,5 +1235,65 @@
   },
   "exportCaveatShort": {
     "message": "Precio guardado: puede haber cambiado"
+  },
+  "passIncluded": {
+    "message": "Forfait incluido"
+  },
+  "passNotIncluded": {
+    "message": "Forfait no incluido"
+  },
+  "passUnknown": {
+    "message": "Forfait no indicado"
+  },
+  "passSrcPage": {
+    "message": "según el anuncio"
+  },
+  "passSrcSite": {
+    "message": "paquete estándar del sitio"
+  },
+  "passSrcAi": {
+    "message": "criterio de la IA, compruébalo en el sitio"
+  },
+  "passEstimate": {
+    "message": "Estimación IA: forfait ≈ $ARG1$ p.p., $ARG2$ días",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "passEstimateTitle": {
+    "message": "Estimación de tu IA del precio público del forfait de la estación. No procede del sitio de reservas: compruébalo antes de reservar."
+  },
+  "passWithPass": {
+    "message": "≈ $ARG1$ p.p. con forfait",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "passWithPassTotal": {
+    "message": "≈ $ARG1$ p.p. con forfait ($ARG2$ en total)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "passAiTag": {
+    "message": "estimación IA"
+  },
+  "cmpSkiPass": {
+    "message": "Forfait"
+  },
+  "cmpWithPass": {
+    "message": "Precio p.p. con forfait"
   }
 }
