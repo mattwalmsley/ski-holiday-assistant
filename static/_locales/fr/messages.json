@@ -1235,5 +1235,65 @@
   },
   "exportCaveatShort": {
     "message": "Prix enregistré – a pu changer depuis"
+  },
+  "passIncluded": {
+    "message": "Forfait de ski inclus"
+  },
+  "passNotIncluded": {
+    "message": "Forfait de ski non inclus"
+  },
+  "passUnknown": {
+    "message": "Forfait de ski non précisé"
+  },
+  "passSrcPage": {
+    "message": "selon l'annonce"
+  },
+  "passSrcSite": {
+    "message": "formule standard du site"
+  },
+  "passSrcAi": {
+    "message": "avis de l'IA, à vérifier sur le site"
+  },
+  "passEstimate": {
+    "message": "Estimation IA : forfait ≈ $ARG1$ p.p., $ARG2$ jours",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "passEstimateTitle": {
+    "message": "Estimation par votre IA du prix public du forfait de la station. Elle ne vient pas du site de réservation : vérifiez avant de réserver."
+  },
+  "passWithPass": {
+    "message": "≈ $ARG1$ p.p. avec forfait",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "passWithPassTotal": {
+    "message": "≈ $ARG1$ p.p. avec forfait ($ARG2$ au total)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "passAiTag": {
+    "message": "estimation IA"
+  },
+  "cmpSkiPass": {
+    "message": "Forfait de ski"
+  },
+  "cmpWithPass": {
+    "message": "Prix p.p. avec forfait"
   }
 }

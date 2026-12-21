@@ -3,6 +3,7 @@ import { RunTracker } from "../auto/runTracker";
 import { SessionBudget } from "../auto/sessionBudget";
 import { hydrateIcons, iconSvg } from "../ui/icons";
 import { MountainRating } from "../ui/mountainRating";
+import { LiftPassView, liftPassLabel } from "../ui/liftPassView";
 import { englishTranslator } from "../i18n/english";
 import { translatorFromPreferences } from "../i18n/chromeLoader";
 import { LocaleFormat } from "../i18n/format";
@@ -54,6 +55,7 @@ function el<K extends keyof HTMLElementTagNameMap>(tag: K, className?: string, t
 let tr: Translator = englishTranslator();
 let format = new LocaleFormat(tr);
 let mountains = new MountainRating(document, tr);
+let passView = new LiftPassView(document, tr, format);
 const t = (key: string, ...subs: ReadonlyArray<string | number>): string => tr.t(key, ...subs);
 
 const board = new NoticeBoard();
@@ -282,6 +284,7 @@ function render(report: AnalysisReport): void {
     }
     text.append(head);
     text.append(el("p", "meta", [listing.location, listing.dates, listing.priceText].filter(Boolean).join(" · ")));
+    text.append(passView.render(listing, verdict));
     main.append(text);
     card.append(main);
 
@@ -415,6 +418,7 @@ async function initLanguage(): Promise<void> {
   tr = await translatorFromPreferences(preferences);
   format = new LocaleFormat(tr);
   mountains = new MountainRating(document, tr);
+  passView = new LiftPassView(document, tr, format);
   localizeDocument(document, tr);
   noticesView.render();
   const autoOption = monthSelect.options[0];
@@ -818,19 +822,25 @@ function renderComparison(chosen: readonly PinnedDeal[]): void {
   const thead = el("thead");
   thead.append(head);
   const body = el("tbody");
-  for (const row of buildComparison(chosen, bundledResortFacts())) {
+  const compareText = { pass: (p: PinnedDeal) => (p.liftPass ? liftPassLabel(p.liftPass, tr) : null), money: (v: number, c: string) => format.money(v, c) };
+  for (const row of buildComparison(chosen, bundledResortFacts(), compareText)) {
     const tr = el("tr", row.differs ? "diff" : undefined);
     const label = el("th", undefined, t(row.labelKey));
     label.scope = "row";
     tr.append(label);
     row.cells.forEach((cell, i) => {
-      const td = el("td", row.best.has(i) ? "best" : undefined);
+      const td = el("td", [row.best.has(i) ? "best" : "", cell.estimate ? "estimate" : ""].filter(Boolean).join(" ") || undefined);
       if (cell.stars !== undefined) {
         const wrap = el("div", "cell-stars");
         wrap.append(mountains.render(cell.stars, t(row.labelKey)), el("span", "stars-num", `${format.number(cell.stars)}/5`));
         td.append(wrap);
       } else {
         td.append(document.createTextNode(cell.text));
+      }
+      if (cell.estimate) {
+        const tag = el("span", "guess", t("passAiTag"));
+        tag.title = t("passEstimateTitle");
+        td.append(" ", tag);
       }
       if (row.best.has(i)) td.append(el("span", "best-mark", t("cmpBest")));
       tr.append(td);

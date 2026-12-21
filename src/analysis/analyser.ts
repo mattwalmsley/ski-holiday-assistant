@@ -12,6 +12,7 @@ import type {
   AnalysisReport, ElevationSource, InterestRating, Listing, ListingVerdict, ReportNotice, ResortClimate, SnowScoreBreakdown,
 } from "../types";
 import type { PriceTerms } from "../schema/priceTerms";
+import { LIFT_PASS_PROMPT, parseAiLiftPass, resolveLiftPass } from "../pass/liftPass";
 import { EMPTY_PROFILE, type TravellerProfile } from "../compare/interests";
 import { slopeAccessGuidance } from "../compare/profile";
 import { englishTranslator } from "../i18n/english";
@@ -121,7 +122,7 @@ export class HolidayAnalyser {
         const parsed = this.parseReply(extractJson(reply), new Set(indexes), (i) => {
           const place = listings[i]?.location;
           return place ? breakdowns.get(place) ?? null : null;
-        });
+        }, (i) => listings[i]);
         if (parsed.summary) summaries.push(parsed.summary);
         verdicts.push(...parsed.verdicts);
         const missing = batch.filter((x) => !parsed.verdicts.some((v) => v.index === x.index));
@@ -279,6 +280,7 @@ export class HolidayAnalyser {
       "One verdict per listing index. Do not re-score from scratch: keep the base score and adjust it only for what",
       "the data cannot see (aspect, glacier, snowmaking, local microclimate, an altitude that looks wrong). Use 0 when",
       "you have nothing to add. snowScore 10 = very reliable snow for that month.",
+      ...LIFT_PASS_PROMPT,
       ...this.interestPrompt(),
     ].join("\n");
   }
@@ -325,6 +327,7 @@ export class HolidayAnalyser {
 
   private parseReply(
     raw: unknown, allowed: ReadonlySet<number>, breakdownFor: (index: number) => SnowScoreBreakdown | null,
+    listingAt: (index: number) => Listing | undefined,
   ): { summary: string; verdicts: ListingVerdict[] } {
     const obj = asRecord(raw);
     const summary = asString(obj?.["summary"]) ?? "";
@@ -346,6 +349,9 @@ export class HolidayAnalyser {
         const convenience = asNumber(v["convenience"]);
         const inclusions = asNumber(v["inclusions"]);
         const interests = this.parseInterests(v["interests"]);
+        const listing = listingAt(index);
+        // Page facts beat the AI; without either the pass stays "unknown" rather than guessed.
+        const liftPass = resolveLiftPass(listing?.terms, parseAiLiftPass(v["liftPass"]), listing?.currency ?? null);
         verdicts.push({
           index,
           snowScore: snow.finalScore,
@@ -357,6 +363,7 @@ export class HolidayAnalyser {
           ...(inclusions !== null ? { inclusions } : {}),
           ...(interests ? { interests } : {}),
           snow,
+          liftPass,
         });
       }
     }

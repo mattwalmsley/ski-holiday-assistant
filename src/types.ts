@@ -1,5 +1,6 @@
 import type { SearchContext } from "./context/searchContext";
 import type { PriceTerms } from "./schema/priceTerms";
+import type { LiftPassInfo } from "./pass/liftPass";
 
 /** A rule for pulling one field out of a listing card. */
 export interface FieldRule {
@@ -181,6 +182,8 @@ export interface ListingVerdict {
    * breakdown behind it. Absent only for reports from older versions. See docs/snow-score.md.
    */
   readonly snow?: SnowAssessment;
+  /** Whether the price includes the ski pass (fact or AI judgement) and, if not, the AI's pass estimate. */
+  readonly liftPass?: LiftPassInfo;
 }
 
 

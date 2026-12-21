@@ -27,6 +27,15 @@ export class LocaleFormat {
     return new Intl.DateTimeFormat(this.tag, { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2024, month - 1, 15)));
   }
 
+  /** A whole-unit amount of money in an ISO currency, e.g. "£1,140"; unknown codes fall back to "XYZ 1,140". */
+  money(value: number, currency: string): string {
+    try {
+      return new Intl.NumberFormat(this.tag, { style: "currency", currency, maximumFractionDigits: 0, minimumFractionDigits: 0 }).format(value);
+    } catch {
+      return `${currency} ${this.number(value, 0)}`;
+    }
+  }
+
   /** Snowfall given in centimetres. */
   snowfall(cm: number): string {
     return this.translator.units === "imperial" ? this.unit(cm / 2.54, "inch") : this.unit(cm, "centimeter");
