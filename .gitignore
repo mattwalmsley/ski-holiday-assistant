@@ -1,0 +1,27 @@
+# Dependencies and build output
+node_modules/
+dist/
+/release/
+coverage/
+*.tsbuildinfo
+
+# Packaged extensions and release archives (attach these to GitHub Releases instead)
+*.zip
+*.crx
+
+# Private keys and local secrets: never commit these
+*.pem
+.env
+.env.*
+
+# Debug reports from the side panel contain page HTML; turn them into sanitised fixtures instead
+ski-assistant-debug*.json
+
+# Local tool and editor state
+.claude/settings.local.json
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+npm-debug.log*
+*.log

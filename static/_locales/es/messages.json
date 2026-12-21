@@ -1,0 +1,1326 @@
+{
+  "extName": {
+    "message": "Ski Holiday Assistant"
+  },
+  "extDescription": {
+    "message": "Analiza ofertas de esquí en cualquier web de reservas: nieve, precio y alertas en un panel lateral, con tu propia clave de IA."
+  },
+  "actionTitle": {
+    "message": "Ski Holiday Assistant"
+  },
+  "languageEnglishName": {
+    "message": "Spanish (Spain)"
+  },
+  "unitSystem": {
+    "message": "metric"
+  },
+  "themeSystem": {
+    "message": "Sistema"
+  },
+  "themeLight": {
+    "message": "Claro"
+  },
+  "themeDark": {
+    "message": "Oscuro"
+  },
+  "themeButton": {
+    "message": "Tema: $ARG1$. Haz clic para cambiarlo.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "settings": {
+    "message": "Ajustes"
+  },
+  "analysePage": {
+    "message": "Analizar esta página"
+  },
+  "relearnTitle": {
+    "message": "Volver a aprender la estructura de este sitio: olvidarla y preguntar de nuevo a la IA"
+  },
+  "travelMonth": {
+    "message": "Mes del viaje"
+  },
+  "monthAuto": {
+    "message": "Detección automática"
+  },
+  "autoAnalyse": {
+    "message": "Analizar automáticamente al pasar a la página siguiente"
+  },
+  "troubleshooting": {
+    "message": "Solución de problemas"
+  },
+  "downloadReport": {
+    "message": "Descargar informe"
+  },
+  "downloadReportTitle": {
+    "message": "Guardar un informe JSON de la última ejecución para depuración"
+  },
+  "copyReport": {
+    "message": "Copiar informe"
+  },
+  "copyReportTitle": {
+    "message": "Copiar el mismo informe al portapapeles"
+  },
+  "mapTitle": {
+    "message": "Mapa"
+  },
+  "mapLabel": {
+    "message": "Mapa de las estaciones"
+  },
+  "mapTileProblem": {
+    "message": "No se cargaron los mosaicos del mapa. Revisa la URL y la clave de los mosaicos en Ajustes (un bloqueador de anuncios o de privacidad que elimine la cabecera Referer también puede causarlo) o vacía el campo para usar el mapa sin conexión."
+  },
+  "dealsTitle": {
+    "message": "Las 5 mejores ofertas de esta sesión"
+  },
+  "clearDeals": {
+    "message": "Borrar"
+  },
+  "dealsHint": {
+    "message": "La mejor combinación de nieve y precio entre todo lo que has analizado desde que abriste el navegador, en todos los sitios. Se guarda solo en memoria."
+  },
+  "dealsEmpty": {
+    "message": "Aún nada: analiza una página de resultados."
+  },
+  "dealOpenTitle": {
+    "message": "Abrir la página de resultados donde se encontró esto"
+  },
+  "footer": {
+    "message": "Las cifras de nieve son estimaciones de reanálisis histórico, no una previsión. La IA puede equivocarse: consulta los partes de nieve de la propia estación."
+  },
+  "resultsFor": {
+    "message": "Resultados de $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "overall": {
+    "message": "Global"
+  },
+  "ratingLabel": {
+    "message": "$ARG1$: $ARG2$ de 5",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "whyRatings": {
+    "message": "Por qué estas valoraciones"
+  },
+  "valueLine": {
+    "message": "Relación calidad-precio: $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "confidenceLine": {
+    "message": "Confianza de la IA: $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "confLow": {
+    "message": "baja"
+  },
+  "confMedium": {
+    "message": "media"
+  },
+  "confHigh": {
+    "message": "alta"
+  },
+  "snowHistory": {
+    "message": "Historial de nieve ($ARG1$$ARG2$)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "villageAltitude": {
+    "message": " · pueblo ~$ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "thYear": {
+    "message": "Año"
+  },
+  "thSnowfall": {
+    "message": "Nevadas"
+  },
+  "thMeanTemp": {
+    "message": "Temp. media"
+  },
+  "thFreezingDays": {
+    "message": "Días bajo cero"
+  },
+  "catSnow": {
+    "message": "Fiabilidad de la nieve"
+  },
+  "catValue": {
+    "message": "Calidad-precio"
+  },
+  "catAltitude": {
+    "message": "Altitud"
+  },
+  "catConvenience": {
+    "message": "Acceso a pistas"
+  },
+  "catInclusions": {
+    "message": "Qué incluye"
+  },
+  "srcSnow": {
+    "message": "Criterio de la IA + historial de nieve"
+  },
+  "srcValue": {
+    "message": "Precio frente al precio habitual de la página"
+  },
+  "srcAltitude": {
+    "message": "Altitud de la estación (Open-Meteo)"
+  },
+  "srcConvenience": {
+    "message": "Criterio de la IA (pie de pista, remontes)"
+  },
+  "srcInclusions": {
+    "message": "Criterio de la IA (forfait, alquiler de material, vuelos)"
+  },
+  "weightOff": {
+    "message": "Desactivado"
+  },
+  "weightLow": {
+    "message": "Baja"
+  },
+  "weightNormal": {
+    "message": "Normal"
+  },
+  "weightHigh": {
+    "message": "Alta"
+  },
+  "statusNoAccess": {
+    "message": "No se concedió acceso a este sitio, así que no puedo leer las ofertas."
+  },
+  "statusAnalysingAuto": {
+    "message": "Analizando la nueva página…"
+  },
+  "statusRelearning": {
+    "message": "Volviendo a aprender este sitio…"
+  },
+  "statusAnalysing": {
+    "message": "Analizando esta página…"
+  },
+  "statusStale": {
+    "message": "La página cambió mientras la analizaba, así que descarté esos resultados. Vuelve a analizar."
+  },
+  "statusNoTab": {
+    "message": "No hay ninguna pestaña activa."
+  },
+  "debugCopied": {
+    "message": "Informe de depuración copiado ($ARG1$ KB).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "debugDownloaded": {
+    "message": "Informe de depuración descargado (mira tu carpeta de Descargas)."
+  },
+  "hostFallback": {
+    "message": "este sitio"
+  },
+  "autoLeftSite": {
+    "message": "En pausa: has salido de $ARG1$. Analiza una página de resultados para continuar.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "autoLeftResults": {
+    "message": "En pausa: esto no es una página de resultados de $ARG1$. Analiza una para continuar.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "autoNoListings": {
+    "message": "En pausa: no se encontraron ofertas con precio en esa página."
+  },
+  "autoNoAccess": {
+    "message": "En pausa: aún no tengo acceso a este sitio. Pulsa Analizar esta página una vez para permitirlo."
+  },
+  "autoLimit": {
+    "message": "En pausa: se alcanzaron $ARG1$ análisis automáticos en esta sesión. Analiza manualmente o desmarca y vuelve a marcar la casilla para reiniciar.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "autoError": {
+    "message": "En pausa: falló el último análisis automático (consulta el mensaje de arriba)."
+  },
+  "autoWaiting": {
+    "message": "La página cambió; analizando en un momento…"
+  },
+  "autoRunning": {
+    "message": "Analizando la nueva página…"
+  },
+  "autoWatching": {
+    "message": "Vigilando $ARG1$ · $ARG2$ de $ARG3$ análisis automáticos usados en esta sesión.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      }
+    }
+  },
+  "autoOn": {
+    "message": "Activado. Analiza una página de resultados para empezar a vigilarla."
+  },
+  "errNoConfig": {
+    "message": "Elige primero un proveedor de IA y añade tu clave de API en los ajustes de la extensión."
+  },
+  "progLooking": {
+    "message": "Buscando ofertas de viaje en esta página…"
+  },
+  "progRelearning": {
+    "message": "La estructura de este sitio ha cambiado: volviendo a aprenderla…"
+  },
+  "progCached": {
+    "message": "Usando la estructura que aprendí antes para este sitio."
+  },
+  "progLearning": {
+    "message": "Aprendiendo cómo está organizado este sitio (solo una vez)…"
+  },
+  "progFound": {
+    "message": "Se encontraron $ARG1$ ofertas. Consultando el historial de nieve y analizando…",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errNoListings": {
+    "message": "No he encontrado una lista de ofertas de viaje con precio en esta página."
+  },
+  "errUnexpectedReply": {
+    "message": "Respuesta inesperada de la página."
+  },
+  "errTabRead": {
+    "message": "No se pudo leer esta pestaña ($ARG1$). Si dice «Cannot access contents», permite el acceso al sitio cuando se te pida e inténtalo de nuevo.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteTruncated": {
+    "message": "Se analizaron las primeras $ARG1$ de $ARG2$ ofertas de la página.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "noteNoMonth": {
+    "message": "No se pudo determinar el mes del viaje, por lo que no se usaron datos meteorológicos."
+  },
+  "progRating": {
+    "message": "Valorando ofertas $ARG1$–$ARG2$ de $ARG3$…",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      }
+    }
+  },
+  "noteNoVerdict": {
+    "message": "No se devolvió valoración para: $ARG1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteBatchFailed": {
+    "message": "No se pudieron valorar las ofertas $ARG1$–$ARG2$ (lote $ARG3$ de $ARG4$): $ARG5$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      },
+      "arg4": {
+        "content": "$4"
+      },
+      "arg5": {
+        "content": "$5"
+      }
+    }
+  },
+  "noteStopped": {
+    "message": "Detenido tras $ARG1$ lotes fallidos seguidos; las $ARG2$ ofertas restantes no se valoraron.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "errCouldNotRate": {
+    "message": "La IA no pudo valorar ninguna oferta: $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteNoWeather": {
+    "message": "No se encontraron datos meteorológicos para «$ARG1$».",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "unknownPlace": {
+    "message": "desconocido"
+  },
+  "optionsTitle": {
+    "message": "Ski Holiday Assistant – Ajustes"
+  },
+  "sectionAi": {
+    "message": "Proveedor de IA"
+  },
+  "labelProvider": {
+    "message": "Proveedor"
+  },
+  "providerCustom": {
+    "message": "Personalizado (compatible con OpenAI, p. ej. Ollama / OpenRouter)"
+  },
+  "labelApiKey": {
+    "message": "Clave de API"
+  },
+  "apiKeyHint": {
+    "message": "Se guarda en este dispositivo y solo se envía al proveedor que elijas."
+  },
+  "labelModel": {
+    "message": "Modelo"
+  },
+  "refreshModels": {
+    "message": "Actualizar la lista de modelos"
+  },
+  "modelCustomLabel": {
+    "message": "Nombre de modelo personalizado"
+  },
+  "modelTypePlaceholder": {
+    "message": "Escribe el nombre de un modelo"
+  },
+  "modelPlaceholderFallback": {
+    "message": "nombre del modelo"
+  },
+  "labelBaseUrl": {
+    "message": "URL base"
+  },
+  "sectionRatings": {
+    "message": "Valoraciones de comparación"
+  },
+  "ratingsHint": {
+    "message": "Cada oferta recibe de 1 a 5 montañas por categoría, además de una valoración global ponderada según lo que más te importe. «Desactivado» oculta una categoría."
+  },
+  "sectionAppearance": {
+    "message": "Apariencia, idioma y copia de seguridad"
+  },
+  "labelTheme": {
+    "message": "Tema"
+  },
+  "themeFollow": {
+    "message": "Seguir el sistema"
+  },
+  "labelLanguage": {
+    "message": "Idioma"
+  },
+  "languageAuto": {
+    "message": "Idioma del navegador"
+  },
+  "labelTiles": {
+    "message": "Mosaicos del mapa"
+  },
+  "optionalTag": {
+    "message": "(opcional)"
+  },
+  "tileHint": {
+    "message": "El mapa funciona sin conexión por defecto: contornos de países, ciudades principales y aeropuertos. Para ver el detalle de las calles, pega una URL https de mosaicos de un proveedor del que tengas una clave gratuita y sigue sus normas de atribución. Abajo hay ejemplos (consulta las condiciones actuales de cada proveedor). El servidor público de OpenStreetMap bloquea el tráfico de extensiones."
+  },
+  "labelBackup": {
+    "message": "Guardar una copia de estos ajustes, incluida la clave de API, en mi cuenta de Chrome"
+  },
+  "backupHint": {
+    "message": "Los restaura si la extensión se elimina y se vuelve a añadir. Requiere la sincronización de Chrome; desactivado por defecto."
+  },
+  "save": {
+    "message": "Guardar"
+  },
+  "privacyNote": {
+    "message": "El contenido de las páginas de reservas se envía al proveedor elegido cuando haces clic en «Analizar». No se envía nada automáticamente."
+  },
+  "saved": {
+    "message": "Guardado ✓"
+  },
+  "permDenied": {
+    "message": "Se denegó el permiso para ese punto de acceso."
+  },
+  "modelsLoading": {
+    "message": "Cargando modelos…"
+  },
+  "modelsFallback": {
+    "message": "Mostrando una lista integrada ($ARG1$). Elige «Otro» para escribir cualquier modelo.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "liveUnavailable": {
+    "message": "lista en vivo no disponible"
+  },
+  "modelsFromServer": {
+    "message": "$ARG1$ modelos de tu servidor.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "modelsFromProvider": {
+    "message": "$ARG1$ modelos del proveedor.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "modelsFromServerCached": {
+    "message": "$ARG1$ modelos de tu servidor (en caché, ↻ para actualizar).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "modelsFromProviderCached": {
+    "message": "$ARG1$ modelos del proveedor (en caché, ↻ para actualizar).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "modelDefault": {
+    "message": "Predeterminado ($ARG1$)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "modelChoose": {
+    "message": "Elige un modelo…"
+  },
+  "modelOther": {
+    "message": "Otro (escribe un nombre)…"
+  },
+  "btnAnalyse": {
+    "message": "Analizar página"
+  },
+  "btnRelearn": {
+    "message": "Reaprender sitio"
+  },
+  "sectionPriorities": {
+    "message": "Tus prioridades"
+  },
+  "prioritiesHint": {
+    "message": "Elige lo que te importa. La IA valora cada oferta en cada prioridad que actives, a partir del texto de la oferta y lo que sabe de la estación, y marca las valoraciones que estima con pocas pruebas. «Desactivado» deja fuera una prioridad. Se usan hasta 6 por análisis."
+  },
+  "labelNote": {
+    "message": "Lo que me importa (opcional)"
+  },
+  "notePlaceholder": {
+    "message": "p. ej. dos adolescentes, snowboard, noches animadas pero tranquilas"
+  },
+  "noteHint": {
+    "message": "Se envía a tu proveedor de IA junto con las ofertas (máximo $ARG1$ caracteres).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "guessMarker": {
+    "message": "estimación"
+  },
+  "guessTitle": {
+    "message": "La IA tenía pocas pruebas para esta valoración y la está estimando."
+  },
+  "rerunHint": {
+    "message": "Vuelve a analizar para valorar tus nuevas prioridades."
+  },
+  "srcInterest": {
+    "message": "Criterio de la IA a partir de la oferta y su conocimiento de la estación"
+  },
+  "ratingLabelEstimate": {
+    "message": "$ARG1$: $ARG2$ de 5 (estimación)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "catApres": {
+    "message": "Après-ski y vida nocturna"
+  },
+  "catFamily": {
+    "message": "Apto para familias"
+  },
+  "catFood": {
+    "message": "Gastronomía y restaurantes"
+  },
+  "catBars": {
+    "message": "Bares"
+  },
+  "catLuxury": {
+    "message": "Lujo y confort"
+  },
+  "catBeginners": {
+    "message": "Bueno para principiantes"
+  },
+  "catAdvanced": {
+    "message": "Avanzado y fuera de pista"
+  },
+  "catSnowboard": {
+    "message": "Snowboard y snowparks"
+  },
+  "catWellness": {
+    "message": "Spa y bienestar"
+  },
+  "catQuiet": {
+    "message": "Tranquilo y relajado"
+  },
+  "catCrossCountry": {
+    "message": "Esquí de fondo"
+  },
+  "catOffSlope": {
+    "message": "Actividades fuera de las pistas"
+  },
+  "reasonBusy": {
+    "message": "$ARG1$ está ocupado ahora mismo (pidió reintentar más tarde)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonAuth": {
+    "message": "$ARG1$ rechazó tu clave de API",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "reasonNetwork": {
+    "message": "No se pudo conectar con $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteUnverifiedLocation": {
+    "message": "No se pudo confirmar dónde está «$ARG1$», así que se omitieron su historial de nieve y su altitud.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteAltitudeEstimated": {
+    "message": "La altitud de «$ARG1$» es una estimación de la IA (sin verificar), así que toma su puntuación de nieve con cautela.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteAltitudeTown": {
+    "message": "La altitud de «$ARG1$» es la del pueblo, no la de la cota más alta (sin verificar), así que su puntuación de nieve puede ser baja.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteAltitudeEstimateFailed": {
+    "message": "No se pudo estimar la altitud de las estaciones ($ARG1$); las puntuaciones usan la altitud de los pueblos.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noticesTitle": {
+    "message": "Avisos"
+  },
+  "noticesClear": {
+    "message": "Borrar todo"
+  },
+  "noticeDismiss": {
+    "message": "Descartar"
+  },
+  "retryFailed": {
+    "message": "Reintentar ofertas fallidas"
+  },
+  "statusRetrying": {
+    "message": "Valorando las ofertas que faltan…"
+  },
+  "errorRetry": {
+    "message": "Reintentar"
+  },
+  "noticesCountLabel": {
+    "message": "$ARG1$ avisos",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "pinnedTitle": {
+    "message": "Ofertas fijadas"
+  },
+  "pinnedHint": {
+    "message": "Se guardan solo en este dispositivo y nunca se envían a la IA. Los precios cambian: comprueba el sitio antes de reservar."
+  },
+  "pinnedFull": {
+    "message": "Has fijado el máximo de $ARG1$ ofertas. Desfija una para añadir otra.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "pinnedSaved": {
+    "message": "Guardado el $ARG1$: consulta el sitio para ver el precio actual",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "mapHint": {
+    "message": "Los marcadores azules son las estaciones de esta página, los naranjas tus mejores ofertas y los verdes las fijadas. Los marcadores huecos son lugares sin confirmar. Haz clic en un marcador para ir a ella."
+  },
+  "pinButton": {
+    "message": "Fijar oferta"
+  },
+  "unpinButton": {
+    "message": "Desfijar oferta"
+  },
+  "pinnedEmpty": {
+    "message": "Aún no hay nada fijado. Usa la chincheta en una oferta para guardarla aquí."
+  },
+  "panelPriorities": {
+    "message": "Tu perfil"
+  },
+  "profilePreset": {
+    "message": "Punto de partida"
+  },
+  "presetCustom": {
+    "message": "A medida"
+  },
+  "presetCustomHint": {
+    "message": "Tu propia mezcla: ajusta tú las prioridades abajo."
+  },
+  "presetBeginners": {
+    "message": "Principiantes"
+  },
+  "presetBeginnersHint": {
+    "message": "Primera vez o aprendiendo: pistas suaves y buenas escuelas de esquí."
+  },
+  "presetCouple": {
+    "message": "Pareja"
+  },
+  "presetCoupleHint": {
+    "message": "Los dos: buena comida, un pueblo tranquilo, spa y comodidad."
+  },
+  "presetFamily": {
+    "message": "Familia"
+  },
+  "presetFamilyHint": {
+    "message": "Con niños: escuela infantil, pistas fáciles y estación familiar."
+  },
+  "presetFriends": {
+    "message": "Amigos"
+  },
+  "presetFriendsHint": {
+    "message": "Grupo variado: animado pero diverso, con buena comida y cosas que hacer."
+  },
+  "presetApres": {
+    "message": "Après-ski"
+  },
+  "presetApresHint": {
+    "message": "Para la fiesta: après-ski animado, bares y vida nocturna."
+  },
+  "presetKeen": {
+    "message": "Expertos"
+  },
+  "presetKeenHint": {
+    "message": "Seguros en cualquier pista: pendientes fuertes, gran dominio y fuera de pista."
+  },
+  "labelDiscipline": {
+    "message": "Practica"
+  },
+  "disciplineSki": {
+    "message": "Esquí"
+  },
+  "disciplineSnowboard": {
+    "message": "Snowboard"
+  },
+  "disciplineBoth": {
+    "message": "Ambos"
+  },
+  "labelAbility": {
+    "message": "Nivel"
+  },
+  "abilityBeginner": {
+    "message": "Principiante"
+  },
+  "abilityIntermediate": {
+    "message": "Intermedio"
+  },
+  "abilityAdvanced": {
+    "message": "Avanzado"
+  },
+  "filtersTitle": {
+    "message": "Filtros (ocultan ofertas)"
+  },
+  "filterMaxPrice": {
+    "message": "Precio máx."
+  },
+  "filterNoLimit": {
+    "message": "Sin límite"
+  },
+  "filterSkiInOut": {
+    "message": "Solo pie de pista"
+  },
+  "filterBoard": {
+    "message": "Régimen"
+  },
+  "boardAny": {
+    "message": "Cualquiera"
+  },
+  "boardSelfcatering": {
+    "message": "Sin comidas o mejor"
+  },
+  "boardBb": {
+    "message": "Alojamiento y desayuno o mejor"
+  },
+  "boardHalf": {
+    "message": "Media pensión o mejor"
+  },
+  "boardFull": {
+    "message": "Pensión completa o mejor"
+  },
+  "boardAllinc": {
+    "message": "Todo incluido"
+  },
+  "filtersHint": {
+    "message": "Los filtros ocultan ofertas; las prioridades solo cambian el orden. El límite de precio usa la moneda de cada sitio. Se mantienen las ofertas sin precio o sin régimen indicado."
+  },
+  "customise": {
+    "message": "Personalizar"
+  },
+  "conflictDiscipline": {
+    "message": "Tu nota sugiere $ARG1$, pero «Practica» está configurado de otra forma.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "conflictAbility": {
+    "message": "Tu nota sugiere el nivel $ARG1$, pero «Nivel» está configurado de otra forma.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "conflictBoardOff": {
+    "message": "Practicas snowboard, pero la prioridad Snowboard está desactivada. ¿Ponerla en $ARG1$?",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "conflictFix": {
+    "message": "Actualizar ajustes"
+  },
+  "conflictKeep": {
+    "message": "Mantener los míos"
+  },
+  "suggestButton": {
+    "message": "Sugerir ajustes según mi nota"
+  },
+  "suggestHint": {
+    "message": "Envía tu nota a tu proveedor de IA, solo cuando pulsas este botón."
+  },
+  "suggestNeedNote": {
+    "message": "Escribe primero una nota."
+  },
+  "suggestWorking": {
+    "message": "Preguntando a la IA…"
+  },
+  "suggestNone": {
+    "message": "Nada que cambiar: tus ajustes ya coinciden con tu nota."
+  },
+  "suggestProposal": {
+    "message": "La IA sugiere estos cambios:"
+  },
+  "suggestApply": {
+    "message": "Aplicar"
+  },
+  "suggestCancel": {
+    "message": "Cancelar"
+  },
+  "filtersHidden": {
+    "message": "$ARG1$ oferta(s) oculta(s) por tus filtros.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "filtersShowAnyway": {
+    "message": "Mostrar igualmente"
+  },
+  "filtersHide": {
+    "message": "Ocultar de nuevo"
+  },
+  "rankUp": {
+    "message": "Puntos fuertes: $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "rankDown": {
+    "message": "Puntos débiles: $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errSensitivePage": {
+    "message": "Parece una página de reserva, pago o cuenta, así que no se envía nada de ella a la IA. Vuelve a los resultados de búsqueda e inténtalo allí."
+  },
+  "errLearnFailed": {
+    "message": "$ARG1$ Abre Solución de problemas y descarga el informe para ver qué se intentó.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errRelearnOnce": {
+    "message": "El diseño ya se aprendió una vez en esta carga de página, así que no se gastan más solicitudes de IA automáticamente. $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "errLearnAgainHint": {
+    "message": "Recarga la página e inténtalo de nuevo, o pulsa Reaprender sitio."
+  },
+  "errUsageLimit": {
+    "message": "Esta sesión del navegador ha usado sus $ARG1$ solicitudes de IA, así que no se envía nada más. Pulsa Restablecer junto a la línea de uso para continuar.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteMonthFromSearch": {
+    "message": "Mes del viaje tomado de tu búsqueda (salida el $ARG1$).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "usageMeter": {
+    "message": "Solicitudes de IA en esta sesión: $ARG1$ de $ARG2$ (unos $ARG3$ tokens)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      }
+    }
+  },
+  "usageReset": {
+    "message": "Restablecer"
+  },
+  "cardsAppeared": {
+    "message": "Se han cargado $ARG1$ anuncios más en la página desde el análisis.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "btnAnalyseLoaded": {
+    "message": "Analizar de nuevo"
+  },
+  "btnNextPage": {
+    "message": "Analizar la página siguiente"
+  },
+  "noteAltitudeSnowSure": {
+    "message": "La altitud de «$ARG1$» viene de SnowSure (no está en la lista verificada de estaciones).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteSnowSureUnknown": {
+    "message": "SnowSure no incluye «$ARG1$», así que solo se usó Open-Meteo.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "noteSnowSureDown": {
+    "message": "No se pudo contactar con SnowSure, así que solo se usó Open-Meteo para: $ARG1$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "sectionSnowData": {
+    "message": "Datos de nieve"
+  },
+  "snowDataHint": {
+    "message": "El historial de nieve siempre procede de Open-Meteo (reanálisis meteorológico ERA5 gratuito)."
+  },
+  "labelSnowSure": {
+    "message": "Usar también SnowSure (snowsure.ai) para promedios de nevadas, altitudes y el parte de nieve de hoy"
+  },
+  "snowSureHint": {
+    "message": "Desactivado por defecto. Si se activa, la extensión pide a SnowSure su lista de estaciones y luego cada estación de la página que analizas, por el identificador propio de SnowSure. No se envía nada más: ni anuncios, ni precios, ni contenido de la página, ni claves de API. Como en cualquier petición web, SnowSure ve tu dirección IP. Chrome te pide permiso para acceder a www.snowsure.ai. Las condiciones de SnowSure permiten un uso personal y no comercial citando la fuente, que el panel muestra."
+  },
+  "snowSurePermDenied": {
+    "message": "SnowSure sigue desactivado: no se permitió el acceso a www.snowsure.ai."
+  },
+  "snowBreakdown": {
+    "message": "Datos y fuentes de la nota de nieve"
+  },
+  "snowBaseLine": {
+    "message": "Nota base $ARG1$/10, ajuste de la IA $ARG2$, nota final $ARG3$/10 ($ARG4$).",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      },
+      "arg4": {
+        "content": "$4"
+      }
+    }
+  },
+  "srcOpenMeteo": {
+    "message": "Open-Meteo"
+  },
+  "srcSnowSure": {
+    "message": "SnowSure"
+  },
+  "srcResortFacts": {
+    "message": "lista verificada de estaciones"
+  },
+  "srcLlmEstimate": {
+    "message": "estimación de la IA"
+  },
+  "srcGeocoder": {
+    "message": "búsqueda de lugar"
+  },
+  "srcNone": {
+    "message": "sin datos"
+  },
+  "snowSureCredit": {
+    "message": "Data by SnowSure.com"
+  },
+  "snowSureNow": {
+    "message": "SnowSure hoy: base $ARG1$, últimos 7 días $ARG2$, próximos 14 días $ARG3$.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      },
+      "arg3": {
+        "content": "$3"
+      }
+    }
+  },
+  "checkKey": {
+    "message": "Comprobar clave"
+  },
+  "showKey": {
+    "message": "Mostrar clave"
+  },
+  "hideKey": {
+    "message": "Ocultar clave"
+  },
+  "keyChecking": {
+    "message": "Comprobando la clave con el proveedor…"
+  },
+  "keyOk": {
+    "message": "Clave aceptada. $ARG1$ modelos disponibles.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyInvalid": {
+    "message": "El proveedor ha rechazado esta clave. Comprueba que la has copiado entera y sin espacios."
+  },
+  "keyForbidden": {
+    "message": "La clave se ha reconocido, pero no tiene permiso para usar modelos. Revisa sus permisos o que la API esté activada."
+  },
+  "keyQuota": {
+    "message": "La clave funciona, pero no queda crédito o se ha alcanzado el límite de peticiones. Revisa la facturación o inténtalo dentro de un minuto."
+  },
+  "keyNetwork": {
+    "message": "No se ha podido contactar con el proveedor. Comprueba la conexión e inténtalo de nuevo."
+  },
+  "keyServer": {
+    "message": "El proveedor ha tenido un problema ($ARG1$). Inténtalo de nuevo en breve.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyNeedsBaseUrl": {
+    "message": "Introduce la URL base para comprobar esta clave."
+  },
+  "keyWrongProvider": {
+    "message": "Parece una clave de $ARG1$, así que no se ha enviado. Elige ese proveedor o pega la clave de este.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyOther": {
+    "message": "No se ha podido comprobar la clave. Aun así puedes guardarla."
+  },
+  "keyOtherStatus": {
+    "message": "No se ha podido comprobar la clave (error $ARG1$). Aun así puedes guardarla.",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "keyWrongShape": {
+    "message": "No parece una clave de este proveedor, así que no se ha enviado. Comprueba que has elegido el proveedor correcto."
+  },
+  "cmpButton": {
+    "message": "Comparar"
+  },
+  "cmpHint": {
+    "message": "Marca de 2 a 4 ofertas fijadas para compararlas. Copiar y Exportar usan las marcadas, o todas si no hay ninguna."
+  },
+  "cmpPrice": {
+    "message": "Precio"
+  },
+  "cmpDates": {
+    "message": "Fechas"
+  },
+  "cmpBoard": {
+    "message": "Régimen"
+  },
+  "cmpVillageAlt": {
+    "message": "Altitud del pueblo"
+  },
+  "cmpTopAlt": {
+    "message": "Altitud máx. de remontes"
+  },
+  "cmpVertical": {
+    "message": "Desnivel"
+  },
+  "cmpGlacier": {
+    "message": "Esquí en glaciar"
+  },
+  "cmpBest": {
+    "message": "Mejor"
+  },
+  "cmpClose": {
+    "message": "Cerrar"
+  },
+  "cmpDiffNote": {
+    "message": "Las filas sombreadas difieren entre ofertas. Los precios solo se ordenan si todos están en la misma moneda."
+  },
+  "cmpPickMore": {
+    "message": "Marca al menos 2 y como máximo 4 ofertas para comparar."
+  },
+  "cmpSelect": {
+    "message": "Seleccionar $ARG1$",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "copySummary": {
+    "message": "Copiar resumen"
+  },
+  "copiedSummary": {
+    "message": "Copiado"
+  },
+  "exportCsv": {
+    "message": "Exportar CSV"
+  },
+  "exportSummaryTitle": {
+    "message": "Ofertas de esquí que estoy considerando"
+  },
+  "exportCaveat": {
+    "message": "Guardado el $ARG1$: el precio puede haber cambiado",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "exportCaveatShort": {
+    "message": "Precio guardado: puede haber cambiado"
+  },
+  "passIncluded": {
+    "message": "Forfait incluido"
+  },
+  "passNotIncluded": {
+    "message": "Forfait no incluido"
+  },
+  "passUnknown": {
+    "message": "Forfait no indicado"
+  },
+  "passSrcPage": {
+    "message": "según el anuncio"
+  },
+  "passSrcSite": {
+    "message": "paquete estándar del sitio"
+  },
+  "passSrcAi": {
+    "message": "criterio de la IA, compruébalo en el sitio"
+  },
+  "passEstimate": {
+    "message": "Estimación IA: forfait ≈ $ARG1$ p.p., $ARG2$ días",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "passEstimateTitle": {
+    "message": "Estimación de tu IA del precio público del forfait de la estación. No procede del sitio de reservas: compruébalo antes de reservar."
+  },
+  "passWithPass": {
+    "message": "≈ $ARG1$ p.p. con forfait",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      }
+    }
+  },
+  "passWithPassTotal": {
+    "message": "≈ $ARG1$ p.p. con forfait ($ARG2$ en total)",
+    "placeholders": {
+      "arg1": {
+        "content": "$1"
+      },
+      "arg2": {
+        "content": "$2"
+      }
+    }
+  },
+  "passAiTag": {
+    "message": "estimación IA"
+  },
+  "cmpSkiPass": {
+    "message": "Forfait"
+  },
+  "cmpWithPass": {
+    "message": "Precio p.p. con forfait"
+  }
+}

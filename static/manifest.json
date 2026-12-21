@@ -1,0 +1,51 @@
+{
+  "manifest_version": 3,
+  "name": "__MSG_extName__",
+  "version": "0.6.2",
+  "default_locale": "en_GB",
+  "description": "__MSG_extDescription__",
+  "minimum_chrome_version": "116",
+  "permissions": [
+    "activeTab",
+    "tabs",
+    "scripting",
+    "storage",
+    "sidePanel"
+  ],
+  "host_permissions": [
+    "https://geocoding-api.open-meteo.com/*",
+    "https://archive-api.open-meteo.com/*",
+    "https://api.openai.com/*",
+    "https://generativelanguage.googleapis.com/*",
+    "https://api.anthropic.com/*",
+    "https://api.deepseek.com/*"
+  ],
+  "optional_host_permissions": [
+    "https://www.snowsure.ai/*",
+    "https://*/*",
+    "http://localhost/*"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "side_panel": {
+    "default_path": "sidepanel.html"
+  },
+  "options_page": "options.html",
+  "icons": {
+    "16": "icons/icon-16.png",
+    "32": "icons/icon-32.png",
+    "48": "icons/icon-48.png",
+    "128": "icons/icon-128.png"
+  },
+  "action": {
+    "default_title": "__MSG_actionTitle__",
+    "default_icon": {
+      "16": "icons/icon-16.png",
+      "32": "icons/icon-32.png",
+      "48": "icons/icon-48.png",
+      "128": "icons/icon-128.png"
+    }
+  },
+  "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAolSNaO/jIhSpWSsYcXNC2iFqNJwq1e1eJRBSAkj5rYx3eBpmwMI4CvqidaqCB0WyF0cUrs+8nfMncT7vr3CrgrW448QQIJaduZti3WTg9S1BGw2iqSqlEBJTjpUI/1VgxqX3KKXoByf+wVZOEUokUlji02vN8cSAoRmblzkFnQq+uim5oSLbbaSxwkSPDgt3tllBNUQX0tPx5JxeBv/ddAOCE2o1FnCQWDTNfAv7lENATb67fMkVUZt4Qa95SayXrOLSBSTYd9eoX2zcsks6XBMQ32WsNf9GmX0wmvUKCxsvTwYFkt+XLrbj2ZXKzheSuv8ujVGCnKPKgPhjo6db1QIDAQAB"
+}
